@@ -10,4 +10,4 @@ Illustrative menu previews were created with OpenAI image generation; they are n
 
 A Cities Skylines 2 image served only as inspiration for the elevated station structure. No assets from that game are included.
 
-Native double-track builder: selected geometry and lifecycle/preview mechanisms adapted from Parallelism by Imsvale (MIT, copyright 2026 Imsvale). https://github.com/Imsvale/parallelism ; revision 7099a0122e26e87651ea72679b27c7a4936c39d7. Full license: content/licenses/parallelism.txt. No dependency on Parallelism.
+Native double-track builder: planner, geometry/chain helpers, native menu/preview safety and deferred-build lifecycle adapted from Parallelism by Imsvale (MIT, copyright 2026 Imsvale). https://github.com/Imsvale/parallelism ; revision 7099a0122e26e87651ea72679b27c7a4936c39d7. Full license: content/licenses/parallelism.txt. No dependency on Parallelism.

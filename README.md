@@ -80,3 +80,14 @@ The three ZIPs in `dist/` contain the core mod, optional example mod and develop
 ## Publishing
 
 The [publication package](publication/README.md) contains the English mod.io page copy, GitHub release text, a gameplay-based cover layout and the final screenshot capture list. It also records the remaining year-boundary and public-download checks.
+
+
+### Native ULR Light Rail builder (integration awaiting in-game validation)
+
+ULR Light Rail uses the native railway builder with Double (default) or Single,
+fixed 6 m centers, and the existing ULR profile, paving, fences and tram-style
+catenary. The native menu/preview and deferred parallel placement are adapted from
+Imsvale's MIT-licensed Parallelism. The second rail is placed separately after the
+primary is in the world. The temporary selection diagnostic profiles were removed.
+ULR Tram, stations and Station API v1/v2 keep their existing engine resources.
+See `docs/native-light-rail.md` and `docs/parallelism-provenance.json`.

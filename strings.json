@@ -66,18 +66,13 @@
     "ULR_DOUBLE_RAIL_ENDS": "Separate railway ends",
     "ULR_DOUBLE_TRAM_ENDS": "Shared tram/road ends",
     "ULR_NATIVE_NAME": "ULR Light Rail",
-    "ULR_NATIVE_NETWORK": "Network type",
     "ULR_NATIVE_LIGHT_RAIL": "Light Rail",
     "ULR_NATIVE_TRAM": "Tram",
-    "ULR_NATIVE_TRACKS": "Tracks",
     "ULR_NATIVE_DOUBLE": "Double",
     "ULR_NATIVE_SINGLE": "Single",
-    "ULR_NATIVE_PREVIEW": "ULR Double Track: both rails checked, 6 m spacing",
-    "ULR_NATIVE_INVALID": "ULR Double Track cannot be built here",
-    "ULR_NATIVE_WAIT": "ULR is completing the second track. Please wait.",
-    "ULR_NATIVE_PREVIEW_CONFLICT": "Another mod occupies the builder preview. Choose Single Track or disable its extra preview.",
-    "ULR_NATIVE_SECOND_FAILED": "The second ULR track could not be completed. The native first track remains; ULR did not attempt an automatic rollback.",
-    "ULR_NATIVE_CANCELLED": "ULR could not find the newly built first track. The second track was cancelled."
+    "Junctions too close together? Try more spacing.": "Junctions too close together? Try more spacing.",
+    "ULR_NATIVE_NETWORK": "Network type",
+    "ULR_NATIVE_TRACKS": "Tracks"
   },
   "nl": {
     "METRO_TERMINUS_NAME": "Lightrailkopstation",
@@ -146,17 +141,12 @@
     "ULR_DOUBLE_RAIL_ENDS": "Losse treinspooreinden",
     "ULR_DOUBLE_TRAM_ENDS": "Gedeelde tram-/wegaansluiting",
     "ULR_NATIVE_NAME": "ULR Light Rail",
-    "ULR_NATIVE_NETWORK": "Netwerktype",
     "ULR_NATIVE_LIGHT_RAIL": "Light Rail",
     "ULR_NATIVE_TRAM": "Tram",
-    "ULR_NATIVE_TRACKS": "Sporen",
     "ULR_NATIVE_DOUBLE": "Dubbel",
     "ULR_NATIVE_SINGLE": "Enkel",
-    "ULR_NATIVE_PREVIEW": "ULR dubbelspoor: beide sporen gecontroleerd, 6 m afstand",
-    "ULR_NATIVE_INVALID": "ULR-dubbelspoor kan hier niet worden gebouwd",
-    "ULR_NATIVE_WAIT": "ULR legt het tweede spoor aan. Even geduld.",
-    "ULR_NATIVE_PREVIEW_CONFLICT": "Een andere mod gebruikt de bouwpreview. Kies enkelspoor of schakel die extra preview uit.",
-    "ULR_NATIVE_SECOND_FAILED": "Het tweede ULR-spoor kon niet worden voltooid. Het eerste spoor blijft staan; ULR heeft geen automatische rollback uitgevoerd.",
-    "ULR_NATIVE_CANCELLED": "ULR kon het nieuw aangelegde eerste spoor niet vinden. Het tweede spoor is geannuleerd."
+    "Junctions too close together? Try more spacing.": "Liggen de kruisingen te dicht bij elkaar? Probeer meer tussenruimte.",
+    "ULR_NATIVE_NETWORK": "Netwerktype",
+    "ULR_NATIVE_TRACKS": "Sporen"
   }
 }

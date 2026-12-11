@@ -1,126 +1,50 @@
-> Historical experiment notes. The active implementation is now the [native Single/Double builder](native-single-double-builder.md). The fixed construction is load-only for existing test pieces.
+# Native ULR Light Rail builder
 
-# ULR native Light Rail: implementation and test status
+## Implementation
 
-## Scope
+ULR Tram keeps its existing STREET resource and identifiers. ULR Light Rail uses
+the accepted single-lane native TRACK resource, railway signals and native railway
+routing. Double is the default, Single remains available, and centers are fixed at
+6 m. The existing network selector chooses the actual native ULR Rail or ULR Tram
+definition rather than swapping the action type of a copied definition.
 
-The saved `lightrail_fenced.street_template` remains byte-identical. Only its
-localized visible name changes to **ULR Tram**. Its modes, style, fences, costs,
-speed, availability, geometry and resource ID remain unchanged. No station,
-Station API v1/v2, reconfiguration, migration or saved station parameter changed.
+The implementation adapts Parallelism at commit
+`7099a0122e26e87651ea72679b27c7a4936c39d7` (MIT, copyright 2026 Imsvale):
 
-The new resource is `ulr_light_rail.street_template`, displayed as **ULR Light
-Rail** next to ULR Tram by `gui/catalog.lua`. It retains the native definition's
-`ACTION_TRACK_BUILDER_UPGRADER`; it is not a custom construction or street builder.
-It has `roadType="TRACK"`, one centered lane per native segment, 100 km/h,
-and the native electrified railway modes `TRAIN`, `ELECTRIC_TRAIN`, `TRAM_TRACK`,
-`ELECTRIC_TRAM_TRACK`. Ordinary `TRAM`/`ELECTRIC_TRAM` modes are intentionally absent.
+- The planner, geometry and chain helpers retain their upstream algorithms; only
+  module paths and copyright headers differ. Generic graph helpers are kept as
+  dependencies; road-building UI, overlays and experimental selectors are absent.
+- Native menu definitions are augmented in place and the native action receives
+  its selected definition and parameter references unchanged.
+- Live geometry is planned against the native proposal. The joined preview uses
+  the builtin ProposalViewer, strong node registries, stale-reference checks and
+  the upstream children-table guard against duplicate viewers/renderables.
+- Native proposal events validate and place the primary. The imported lifecycle
+  waits for insertion and builds the single extra rail separately. ULR settings
+  events are scoped to this rail resource, capped at two, with fixed right side
+  and 6 m centers. Single, other rails and Tram never start a parallel job.
+- The profile's lane configurations, road style, edge decorations and distance
+  are carried through by the upstream planner. ULR meshes, materials, paving,
+  fences and catenary assets have not changed.
 
-The user has already demonstrated native train-track connections to current ULR
-stations/tram infrastructure in game. That existing functionality is a prerequisite,
-not an unresolved general network-transition question. The new profile itself
-still needs a driving test through such a connection.
+Full attribution is in `content/licenses/parallelism.txt`, `credits.txt` and
+`CREDITS.md`; upstream file hashes are in `parallelism-provenance.json`.
+Parallelism need not be installed. Temporary selection probes and diagnostic
+profiles have been removed from the runtime package and installer.
 
-## Installed native code inspected
+## Validation and remaining manual checks
 
-* `infrastructure/track.zip`: `track/standard/standard_catenary.street_template.lua`
-  supplies the supported rail/tram-train modes and native railway shaping limits.
-* `track/standard/standard.street.lua`: railway geometry and catenary style keys.
-* `infrastructure/street.zip`: `street/tram/tram_new.street_template.lua` is the
-  existing ULR Tram baseline; `tram_new.street.lua` supplies the existing finish.
-* `gui.zip`: `gui/construction/construction_react_util.tl`,
-  `getTrackDefinitions()` creates railway builder definitions from TRACK templates.
-  Its native action creation uses `builtin.type.ConstructionAction.TrackEdgeBuilder`.
-* `base/tealdef/scripts/builtin.d.tl`: that builder has no documented track-count
-  property. `api/tealdef/api/type.d.tl`: StreetTemplate exposes `laneConfigs` and
-  `trackDistance`; neither documentation nor native examples prove multi-lane
-  TRACK shaping or independent signal placement.
+`python scripts/test_native_builder.py --baseline ../baseline` exercises the
+actual imported planner on the ULR profile, native-action identity, collision
+verdicts, duplicate-preview guards, count/spacing limits and deferred placement.
+It also runs the upstream geometry/chain tests. The 284 baseline files outside
+this feature, including stations/API and accepted rail assets, remain identical.
+These tests use Lua API fixtures; they do not simulate TF3's C++ UI/network engine.
 
-## Visual reuse
-
-`ulr_light_rail.street.lua` uses the native TRACK shaper, standard gauge, embedded
-rail height and ULR's existing native tram paving material. Straight pieces repeat
-the existing `tram_ribbon.msh` without stretching its UVs; no duplicate meshes or
-textures are shipped. Curves/switches use the railway shaper's native rail geometry.
-The existing `lightrail_fence.edge` provides both outer fences and already suppresses
-matching fences inside parallel strips. Sleeper/girder adapters are empty visual
-models; they contain no transport metadata or reservations.
-
-`ulr_rail_models.lua` adapts native tram crossbar meshes to the rail pole convention
-with a rigid quarter-turn. After the single-track in-game test confirmed a mast on the track centre, the outer pole adapter moves its foot to the 3 m shoulder and points its arm back towards the wire. Actual native mesh vertices confirm the foot at X=2.85..3.15 m and the arm reaching X=0. Mast vertical scale remains 1. Native railway catenary
-generation uses the tram cable material with zero upper-wire separation. Its
-contact-wire base is 5.20 m, measured from the median Z of the installed native
-tram crossbar endpoint vertices, replacing the incorrect 6.447 m railway default.
-The user accepted the pole position before this height-only correction; the pole
-adapters, track template and electrical modes are unchanged by this correction. This is
-visual configuration, not a change to the electrical transport modes. Contact-wire
-alignment, multi-track pole positioning and the zero upper-wire configuration must
-be inspected in game, including curves, bridges and tunnels.
-
-The signal icon is generated from the existing ULR track preview using the built-in
-image generator. Prompt: preserve the double track, low fences, tram overhead wires,
-angle and materials; add two compact native-looking colour-light railway signals
-(red/green), no text, transparent background. The original icons are unchanged.
-
-## Confirmed engine restriction and crash correction
-
-The first in-game placement crashed on 10 December 2026 at 12:38:21 UTC:
-`StreetShapeFactory.cpp:1116`, `CreateConnectionCtx`, assertion
-`(segment.laneConfigs.size())==(1)`, actual `2 != 1`.
-The loaded staging profile matched the two-lane test candidate. This is a direct
-ULR profile error, not evidence of a conflicting mod. The Lua tests incorrectly
-accepted two TRACK lane configurations; they did not exercise the C++ shaper.
-
-The corrected profile contains one centered rail lane of width 6 m, offset 0,
-forward=true (the native railway convention), with unchanged electrical modes and
-style. Cost/maintenance are now 120/20 per single track, equivalent to 240/40 for
-the proposed pair. `trackDistance=6` remains the intended parallel spacing.
-No visual/network properties other than the invalid lane arrangement were changed.
-The new test explicitly rejects multiple lanes in this TRACK profile. Existing
-tram/station resources and original regression tests remain untouched.
-
-**Automatic default double-track construction is not implemented.** Two separate
-native segments are required. The installed third-party Parallel Tracks mod uses
-post-build proposals, rather than a native builder track-count field. Its code was
-inspected for that distinction only; it was not copied and is not a dependency.
-Do not treat `trackDistance` as automatic construction of the second track.
-
-## Automated evidence and important boundary
-
-The added tests check resource IDs, TRACK mode, exactly one configured rail lane, 6 m
-spacing, native electrical/tram-train modes, reused assets, unscaled masts, menu
-adjacency/idempotence, icon dimensions/transparency, and byte-identical preservation
-of every original file except the catalogue, packaging list and visible track name.
-Original test files are unchanged. Existing native/station and 488 variable-layout
-regressions pass, as does the UI validator. Package validation includes native
-resource existence, complete dependencies and English/Dutch localization.
-
-**These are configuration checks, not a simulation of the C++ railway builder.**
-The rejected two-lane approach cannot provide default double track. The corrected
-single-track profile was accepted in game by the user: placement and rail appearance
-work. The corrected outer pole placement still requires an in-game check. No STREET
-network has been substituted. The requested automatic second segment remains open.
-
-## Required manual TF3 checks before release
-
-1. In a separate test save, enable the updated ULR and open its build menu: ULR Tram
-   and ULR Light Rail are adjacent, retain their correct builder actions and have
-   distinct icons. Existing ULR Tram geometry/connections work as before.
-2. First draw one straight ULR Light Rail section: verify placement no longer hits
-   the lane-count assertion. Then test a curve and a separately built parallel track
-   at 6 m. Verify both are selectable/connectable and usable by railway vehicles;
-   check directionality and native turnouts. The profile does not auto-build a pair.
-3. Place native railway signals on **each** track, in both directions. Run controlled
-   occupied/free block tests and verify independent reservations. Visual signal
-   placement alone is not proof of working railway protection.
-4. Inspect the continuous paving, switch/curve finish, outside-only fences, mast bases,
-   cable height and absence of railway gantries/raised ballast. Repeat on bridge and
-   in tunnel; no tunnel fences or inappropriate above-ground poles should appear.
-5. Drive a known rail-capable Light Rail vehicle across an existing tram/rail connection
-   onto this new profile and back. Check electrical compatibility, pantograph height,
-   depot access and route calculation. Ordinary trams are not a supported test vehicle.
-6. Load an existing save with ULR stations and tram track; check existing lines and
-   station settings. Station code/API resources were not modified.
-
-No version bump, publication or automatic save migration is included. Once built in
-a save, the new rail resource is a dependency; use a test save until validation ends.
+Before release, fully restart TF3 and check selecting ULR Light Rail, a straight
+and a curved Double drag (both previews and both placed rails), extending an open
+pair, collision refusal, switching Single/Tram, railway signals, and vehicles.
+Inspect shared outer fences and catenary for the pair, as well as bridge/tunnel
+appearance. The old selection crash is not considered fixed until this build
+passes the in-game selection check. No version bump, publication or save
+migration is part of this change.
