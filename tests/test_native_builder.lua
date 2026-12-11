@@ -112,6 +112,20 @@ ug_require=function(name)if name:find('construction_react_util',1,true)then retu
 local menu=require(core.."gui/ulr_builder/menu.lua");assert(menu.install()and menu.install())
 local defs=util.getTrackDefinitions();local own=defs[1];assert(defs[2]==foreign)
 local paramsByKey={};for _,p in ipairs(own.params)do paramsByKey[p.key]=p end
+-- Native construction.tl:getNewParamIndices compares both dates numerically.
+local function checkToolbarDates(def)
+ for _,p in ipairs(def.params)do
+  if p.key:find("^ulrRail")then
+   assert(type(p.yearFrom)=="number" and type(p.yearTo)=="number",p.key..": missing native availability dates")
+   for _,year in ipairs({1925,1950,2000})do
+    assert((p.yearFrom==0 or p.yearFrom<=year)and(p.yearTo==0 or p.yearTo>year))
+   end
+   assert(type(p.name)=="string"and type(p.values)=="table",p.key..": incomplete toolbar definition")
+  end
+ end
+end
+checkToolbarDates(own);checkToolbarDates(util.getStreetDefinitions()[1])
+assert(paramsByKey.ulrRailRedraw.uiType==api.type.enum.ScriptParamType.Button)
 assert(paramsByKey.ulrRailNetwork.defaultIndex==1 and paramsByKey.ulrRailTracks.defaultIndex==1)
 assert(not paramsByKey.parallelTracksEnabled)
 local ref={hasExpired=function()return false end,get=function()return{getIdentity=function()return 1 end,getApi=function()return{getParamByKey=function()return{index=1,value=0}end,changeParam=function()end}end}end}
@@ -130,18 +144,27 @@ assert(#builtin.ActionDescriptor{tool="construction-menu-light_rail",children={}
 util.getActionParams(own,{ulrRailNetwork=2,ulrRailTracks=1},nil,false,ref,nil,nil,ref)
 assert(nativeCalls[#nativeCalls].def.resName==tramDef.resName)
 assert(paramsByKey.ulrRailTracks.checkEnabledFn({ulrRailNetwork=2})=="Hidden")
-local selected
-local paramApi={getCategory=function()return 1 end,setActiveDefinition=function(d)selected=d end,
- getParamByKey=function()return{index=1}end,changeParam=function()end,updateVisibility=function()end}
+local selected,networkValue,changes=nil,1,0
+local paramApi
+paramApi={getCategory=function()return 1 end,setActiveDefinition=function(d)selected=d;checkToolbarDates(d);networkValue=1 end,
+ getParamByKey=function()return{index=1,value=networkValue}end,
+ changeParam=function(_,value)
+  changes=changes+1;assert(changes<3,"recursive network callback")
+  networkValue=value
+  -- Native changeParam calls onChangeFn even on programmatic updates.
+  for _,p in ipairs(selected.params)do if p.key=="ulrRailNetwork"then p.onChangeFn(value,paramApi)end end
+ end,updateVisibility=function()end}
 paramsByKey.ulrRailNetwork.onChangeFn(2,paramApi)
 assert(selected==own)
 local back;local hasTram=false
 for _,p in ipairs(own.params)do if p.key=="tramParam"then hasTram=true end;if p.key=="ulrRailNetwork"then back=p end end
 assert(hasTram and back.defaultIndex==1,"fresh Light Rail selection must still default to Light Rail")
+assert(changes==1 and networkValue==2)
 back.onChangeFn(1,paramApi)
 local hasHeight=false
 for _,p in ipairs(own.params)do if p.key=="height"then hasHeight=true end end
 assert(selected==own and hasHeight)
+assert(networkValue==1 and changes==1)
 local untouched={mode=1,parallelTracksEnabled=2}
 util.getActionParams(foreign,untouched);assert(nativeCalls[#nativeCalls].params==untouched)
 print("PASS: native builder planner curves/offsets/guards, collision refusal, open-end snapping, stale refs, deferred second placement, failure notification, duplicate protection, Double defaults, native Tram routing and scoped preview")

@@ -42,6 +42,7 @@ function M.install()
   return p
  end
  local decorate
+ local changingNetwork=false
  local function native(which)
   local source=which==1 and trackDefinitions()or streetDefinitions()
   for _,d in ipairs(source)do if d.resName==(which==1 and P.RAIL or TRAM)then return d end end
@@ -54,22 +55,30 @@ function M.install()
   end
   local enum=api.type.enum
   p[#p+1]={key="ulrRailNetwork",group="ulrRail",name=_("ULR_NATIVE_NETWORK"),values={_("ULR_NATIVE_LIGHT_RAIL"),_("ULR_NATIVE_TRAM")},
-   defaultIndex=def.resName==TRAM and 2 or 1,uiType=enum.ScriptParamType.Button,location=enum.ScriptParamLocation.Toolbar,
+   defaultIndex=def.resName==TRAM and 2 or 1,uiType=enum.ScriptParamType.Button,location=enum.ScriptParamLocation.Toolbar,yearFrom=0,yearTo=0,
    resetOnDefinitionChange=true,resetOnMenuClose=true,resetOnCategoryChange=true,
    onChangeFn=function(value,paramsApi)
+    if changingNetwork then return end
     local base=native(value);if not base then return end
     -- Keep the selected catalogue entry, but replace its native parameter set.
-    def.params=parameters(def,value,base)
-    local category=paramsApi.getCategory()
-    paramsApi.setActiveDefinition(def,category,"light_rail")
-    local info=paramsApi.getParamByKey("ulrRailNetwork");if info then paramsApi.changeParam(info.index,value)end
-    paramsApi.updateVisibility()
+    changingNetwork=true
+    local ok,why=pcall(function()
+     def.params=parameters(def,value,base)
+     local category=paramsApi.getCategory()
+     paramsApi.setActiveDefinition(def,category,"light_rail")
+     local info=paramsApi.getParamByKey("ulrRailNetwork")
+     if info and info.value~=value then paramsApi.changeParam(info.index,value)end
+     paramsApi.updateVisibility()
+    end)
+    changingNetwork=false
+    if not ok then error(why,0)end
    end}
   p[#p+1]={key="ulrRailTracks",group="ulrRail",name=_("ULR_NATIVE_TRACKS"),values={_("ULR_NATIVE_DOUBLE"),_("ULR_NATIVE_SINGLE")},
-   defaultIndex=1,uiType=enum.ScriptParamType.Button,location=enum.ScriptParamLocation.Toolbar,
+   defaultIndex=1,uiType=enum.ScriptParamType.Button,location=enum.ScriptParamLocation.Toolbar,yearFrom=0,yearTo=0,
    resetOnDefinitionChange=true,resetOnMenuClose=true,resetOnCategoryChange=true,
    checkEnabledFn=function(values)return(values.ulrRailNetwork or which)==1 and"Enabled"or"Hidden"end}
-  p[#p+1]={key="ulrRailRedraw",numbers={0},defaultIndex=1,uiType=enum.ScriptParamType.Slider,
+  p[#p+1]={key="ulrRailRedraw",group="ulrRail",name="",values={""},numbers={0},defaultIndex=1,uiType=enum.ScriptParamType.Button,
+   yearFrom=0,yearTo=0,resetOnCategoryChange=true,resetOnMenuClose=true,
    location=enum.ScriptParamLocation.Toolbar,checkEnabledFn=function()return"Hidden"end}
   return p
  end
