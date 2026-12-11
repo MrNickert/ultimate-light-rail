@@ -24,9 +24,11 @@ local function check(param)
  if current.previewConflict then return reject(_("ULR_NATIVE_PREVIEW_CONFLICT"))end
  local ok,answer=pcall(function()
   local good=M.nativeGood(param[2]);if not good then return nil end
+  if not P.hasDrawnGeometry(param[1] and param[1].proposal)then return nil end
   local s=P.snapshot(param[1].proposal);local key=P.signature(s);local now=os.clock()
   if cache and cache.key==key and now-cache.at<.2 and P.refsValid(cache.plan)then return cache.answer end
-  local plan=P.plan(s);local valid,why=P.validate(plan,true)
+  local plan=P.plan(s);trace("checking complete native drag before placement")
+  local valid,why=P.validate(plan,true)
   local result=not valid and reject(_("ULR_NATIVE_INVALID")..(why~=""and(": "..why)or""))or nil
   cache={key=key,at=now,answer=result,plan=plan}
   return result

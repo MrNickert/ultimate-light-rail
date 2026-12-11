@@ -84,6 +84,9 @@ runtime.update(nil,state);assert(subscriptions['builder.proposalCreate']and subs
 local function event(id,name,p)return runtime.guiHandleEvent(nil,nil,nil,nil,id,name,p)end
 local clean={errorState={critical=false,messages={}},collisionInfo={collisionEntities={}}}
 event("ulrNativeRailBuilder","ulrNativeRailBuilder",{active=true})
+local beforeEmpty=#calls
+assert(event("trackBuilder","builder.proposalCreate",{{proposal=raw({})},clean})==nil)
+assert(#calls==beforeEmpty,"empty native selection must not ask engine to validate a plan")
 obstacle=true;local refused=event("trackBuilder","builder.proposalCreate",{{proposal=input},clean});assert(refused and next(refused.errorMessages));obstacle=false
 event("trackBuilder","builder.proposalApply",{{proposal=input},clean})
 runtime.guiUpdate();assert(not deferred,"second rail must wait for primary insertion")
@@ -97,14 +100,15 @@ event("ulrNativeRailBuilder","ulrNativeRailBuilder",{active=false})
 assert(event("trackBuilder","builder.proposalCreate",{{proposal=input},clean})==nil)
 -- Native toolbar, network switching and scoped preview injection.
 world={}
-local nativeCalls={};local railDef={resName=P.RAIL,action="ACTION_TRACK_BUILDER_UPGRADER",params={{key="height"},{key="parallelTracksEnabled"}}}
+local nativeCalls={};local definitionReads=0;local railDef={resName=P.RAIL,action="ACTION_TRACK_BUILDER_UPGRADER",params={{key="height"},{key="parallelTracksEnabled"}}}
 local tramDef={resName=core.."lightrail_fenced.street_template",action="ACTION_STREET_BUILDER_UPGRADER",params={{key="tramParam"}}}
 local foreign={resName="other::/track",action="ACTION_TRACK_BUILDER_UPGRADER",params={}}
-local util={getTrackDefinitions=function()return{deep(railDef),foreign}end,getStreetDefinitions=function()return{deep(tramDef)}end,
+local nativeClear=function()end
+local util={getTrackDefinitions=function()definitionReads=definitionReads+1;return{deep(railDef),foreign}end,getStreetDefinitions=function()return{deep(tramDef)}end,
  getActionParams=function(def,p)
   nativeCalls[#nativeCalls+1]={def=def,params=p}
   local a={getProposalStringsFn=function()return{}end}
-  a[def.action=="ACTION_TRACK_BUILDER_UPGRADER"and"trackEdgeBuilder"or"streetEdgeBuilder"]={onClearFn=function()end}
+  a[def.action=="ACTION_TRACK_BUILDER_UPGRADER"and"trackEdgeBuilder"or"streetEdgeBuilder"]={onClearFn=nativeClear}
   return{constructionActionParams=a}
  end}
 local builtin={ProposalViewer=function(p)return{viewer=p}end,ActionDescriptor=function(p)return p end}
@@ -130,7 +134,13 @@ assert(paramsByKey.ulrRailNetwork.defaultIndex==1 and paramsByKey.ulrRailTracks.
 assert(not paramsByKey.parallelTracksEnabled)
 local ref={hasExpired=function()return false end,get=function()return{getIdentity=function()return 1 end,getApi=function()return{getParamByKey=function()return{index=1,value=0}end,changeParam=function()end}end}end}
 local params={ulrRailNetwork=1,ulrRailTracks=1,parallelTracksEnabled=2}
+local reads=definitionReads
 local result=util.getActionParams(own,params,nil,false,ref,nil,nil,ref)
+assert(definitionReads==reads and nativeCalls[#nativeCalls].def==own,"selection must delegate the existing native definition")
+assert(result.constructionActionParams.trackEdgeBuilder.onClearFn==nativeClear)
+local beforePreview=#calls
+result.constructionActionParams.getProposalStringsFn({proposal=raw({})},clean)
+assert(#calls==beforePreview,"idle native preview must not call engine validation")
 assert(nativeCalls[#nativeCalls].params.parallelTracksEnabled==1 and params.parallelTracksEnabled==2)
 result.constructionActionParams.getProposalStringsFn({proposal=input},clean)
 local desc=builtin.ActionDescriptor{tool="construction-menu-light_rail",children={}}

@@ -13,6 +13,10 @@ function M.install()
  if not(trackDefinitions and streetDefinitions and action)then return false end
  installed=true
  local definitions={};local preview={version=0};local refs={};local inject=false
+ local traced={}
+ local function trace(key,message)
+  if not traced[key]then traced[key]=true;if log and log.message then log.message("[ULR RAIL] "..message)end end
+ end
  local active=false;local conflict=false;local lastEvent
  local function send()
   local key=tostring(active)..":"..tostring(conflict)
@@ -44,8 +48,10 @@ function M.install()
  local decorate
  local changingNetwork=false
  local function native(which)
+  local name=which==1 and P.RAIL or TRAM
+  if definitions[name]then return definitions[name]end
   local source=which==1 and trackDefinitions()or streetDefinitions()
-  for _,d in ipairs(source)do if d.resName==(which==1 and P.RAIL or TRAM)then return d end end
+  for _,d in ipairs(source)do if d.resName==name then definitions[name]=d;return d end end
  end
  local function parameters(def,which,source)
   local p={}
@@ -86,7 +92,8 @@ function M.install()
   local out={}
   for _,d in ipairs(list)do
    if d.resName==(which==1 and P.RAIL or TRAM)then
-    local own=copy(d);own.params=parameters(own,which);definitions[d.resName]=own;out[#out+1]=own
+    definitions[d.resName]=d
+    local own=copy(d);own.params=parameters(own,which);out[#out+1]=own
    else out[#out+1]=d end
   end
   return out
@@ -97,10 +104,16 @@ function M.install()
   local ours=def and(def.resName==P.RAIL or def.resName==TRAM)
   if not ours then active=false;inject=false;conflict=false;send();clear();return action(def,params,...)end
   local which=tonumber(params.ulrRailNetwork)or(def.resName==TRAM and 2 or 1)
-  local base=native(which);if not base then return action(def,params,...)end
-  local effective=copy(base)
-  effective.params=def.params
+  -- The selected native definition already contains its action/parameter refs.
+  -- Do not rebuild a native catalogue or replace the definition on every render.
+  local effective=def
+  if def.resName~=(which==1 and P.RAIL or TRAM)then
+   local base=native(which);if not base then return action(def,params,...)end
+   effective=copy(base);effective.params=def.params
+  end
+  trace("action:"..which,"delegating native builder, network="..which)
   local result=action(effective,foreignOff(params),...)
+  trace("action-return:"..which,"native builder returned, network="..which)
   active=which==1 and(params.ulrRailTracks or 1)==1 and params.mode~=2
   if not active then inject=false;conflict=false;send();clear();return result end
   send();inject=true
@@ -112,9 +125,15 @@ function M.install()
    local strings=old(proposal,data)or{}
    local ok,why=pcall(function()
     if not P.verdict(data)then clear();return end
-    local s=P.snapshot(proposal.proposal or proposal);local key=P.signature(s);local now=os.clock()
+    local streetProposal=proposal and proposal.proposal
+    if not P.hasDrawnGeometry(streetProposal)then clear();return end
+    trace("preview-input","live native rail geometry received")
+    local s=P.snapshot(streetProposal);local key=P.signature(s);local now=os.clock()
     if preview.key~=key then
-     local plan=P.plan(s);local valid,message,p=P.validate(plan,true)
+     local plan=P.plan(s)
+     trace("preview-validation","validating combined rail preview")
+     local valid,message,p=P.validate(plan,true)
+     trace("preview-validated","engine preview validation returned")
      preview={version=preview.version+1,key=key,plan=plan,proposal=p,problem=not valid and message or nil,checked=now}
      redraw()
     elseif not preview.checked or now-preview.checked>.25 then
@@ -128,10 +147,8 @@ function M.install()
    if conflict then strings[#strings+1]=_("ULR_NATIVE_PREVIEW_CONFLICT")end
    return strings
   end
-  if a.trackEdgeBuilder.onClearFn then
-   local oldClear=a.trackEdgeBuilder.onClearFn
-   a.trackEdgeBuilder.onClearFn=function(...)oldClear(...);clear()end
-  end
+  -- Leave the native userdata callback alone. The next empty proposal clears
+  -- the preview, and leaving the selected item clears it as well.
   return result
  end
  local viewers=setmetatable({},{__mode="k"});local viewer=builtin.ProposalViewer;local descriptor=builtin.ActionDescriptor
@@ -150,6 +167,7 @@ function M.install()
   local has=false;for _,n in ipairs(p.children)do if viewers[n]then has=true end end
   conflict=has;send()
   if not has and preview.plan and P.refsValid(preview.plan)then
+   trace("viewer","attaching supplemental native ProposalViewer")
    local shown=preview.key;local generation=preview.version
    p.children[#p.children+1]=builtin.ProposalViewer{
     simpleProposal=preview.proposal,entityForRefundableContext=api.engine.util.getPlayer(),
@@ -160,7 +178,9 @@ function M.install()
    has=true
   end
   inDescriptor=true;descriptorHasViewer=has
+  trace("descriptor","rendering native builder action descriptor")
   local packed=table.pack(pcall(descriptor,p,...));inDescriptor=false;descriptorHasViewer=false
+  trace("descriptor-return","native builder action descriptor returned")
   if not packed[1]then error(packed[2],0)end
   return table.unpack(packed,2,packed.n)
  end

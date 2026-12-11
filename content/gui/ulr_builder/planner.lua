@@ -29,23 +29,43 @@ local function along(a,b)
  end
  return true
 end
+-- Parallelism documents native vector element references becoming invalid when
+-- the containing userdata is collected. Pin containers, elements and components
+-- while converting the live proposal to independent values.
+local function pinned(container,pins)
+ pins[#pins+1]=container
+ local list={}
+ for _,v in ipairs(container or{})do list[#list+1]=v;pins[#pins+1]=v end
+ return list
+end
+function M.hasDrawnGeometry(native)
+ if not native then return false end
+ local segments=native.addedSegments
+ if not segments or #segments==0 then return false end
+ for _,r in ipairs(segments)do
+  local c=r.comp
+  if c and c.position0 and c.position1 and distance(xyz(c.position0),xyz(c.position1))>=.25 then return true end
+ end
+ return false
+end
 function M.snapshot(native)
  assert(native and native.addedSegments,"No native rail proposal")
  local s={edges={},drawn={},nodes={},removedEdges={},removedNodes={},configs={},removedConfigs={}}
- local old={}
- for _,r in ipairs(native.removedSegments or{})do
-  old[#old+1]=curve(r.comp);s.removedEdges[#s.removedEdges+1]=real(r.entity)
+ local old={};local pins={native}
+ for _,r in ipairs(pinned(native.removedSegments,pins))do
+  local c=r.comp;pins[#pins+1]=c
+  old[#old+1]=curve(c);s.removedEdges[#s.removedEdges+1]=real(r.entity)
  end
- for _,r in ipairs(native.removedNodes or{})do s.removedNodes[#s.removedNodes+1]=real(r.entity)end
- for _,r in ipairs(native.addedNodes or{})do
+ for _,r in ipairs(pinned(native.removedNodes,pins))do s.removedNodes[#s.removedNodes+1]=real(r.entity)end
+ for _,r in ipairs(pinned(native.addedNodes,pins))do
   if r.entity<0 then s.nodes[#s.nodes+1]={id=r.entity,p=xyz(r.comp.position)}
   else
    local n=component(r.entity,"BASE_NODE")
    assert(n and distance(xyz(n.position),xyz(r.comp.position))<.02,"Moving an existing junction requires Single Track mode")
   end
  end
- for _,r in ipairs(native.addedSegments)do
-  local c=r.comp
+ for _,r in ipairs(pinned(native.addedSegments,pins))do
+  local c=r.comp;pins[#pins+1]=c
   local name=c.roadTemplate
   if name==nil or name==""then name=M.RAIL end
   assert(c.roadType==api.type.enum.RoadType.TRACK,"Mixed network proposal is not safe for automatic duplication")
@@ -60,11 +80,11 @@ function M.snapshot(native)
  end
  -- Copy native configs into independent typed values. Never retain references
  -- into a live Proposal after its owner has expired.
- for _,r in ipairs(native.nodeConfigsToAdd or{})do
+ for _,r in ipairs(pinned(native.nodeConfigsToAdd,pins))do
   local c=api.type.BaseNodeLaneConnectionAndEntity.new();c.entity=r.entity;c.comp=r.comp
   s.configs[#s.configs+1]=c
  end
- for _,id in ipairs(native.nodeConfigsToRemove or{})do s.removedConfigs[#s.removedConfigs+1]=real(id)end
+ for _,id in ipairs(pinned(native.nodeConfigsToRemove,pins))do s.removedConfigs[#s.removedConfigs+1]=real(id)end
  assert(#s.drawn>0 and #s.drawn<=256,"No safe ULR chain in native proposal")
  return s
 end
@@ -230,14 +250,15 @@ local function typed(s,extra,combined)
   assert(used[n.id],"Orphan proposed node")
   local x=api.type.NodeAndEntity.new();x.entity=ids[n.id];x.comp.position=api.type.Vec3f.new(n.p.x,n.p.y,n.p.z);ns[#ns+1]=x
  end
- p.streetProposal.edgesToAdd=es;p.streetProposal.nodesToAdd=ns
+ local street=p.streetProposal
+ street.edgesToAdd=es;street.nodesToAdd=ns
  if combined then
   for _,id in ipairs(s.removedEdges)do assert(component(id,"BASE_EDGE"),"Stale removed rail")end
   for _,id in ipairs(s.removedNodes)do
    local removed={};for _,e in ipairs(s.removedEdges)do removed[e]=true end
    for _,e in ipairs(nodeSegments(id))do assert(removed[e],"Removed node still has existing rails")end
   end
-  p.streetProposal.edgesToRemove=s.removedEdges;p.streetProposal.nodesToRemove=s.removedNodes
+  street.edgesToRemove=s.removedEdges;street.nodesToRemove=s.removedNodes
   local configs={}
   for _,n in ipairs(s.configs)do
    local c=api.type.BaseNodeLaneConnectionAndEntity.new();c.entity=nodeId(n.entity);c.comp=n.comp
@@ -247,8 +268,13 @@ local function typed(s,extra,combined)
    end
    c.comp.laneConnections=lanes;configs[#configs+1]=c
   end
-  p.streetProposal.nodeConfigsToAdd=configs;p.streetProposal.nodeConfigsToRemove=s.removedConfigs
+  street.nodeConfigsToAdd=configs;street.nodeConfigsToRemove=s.removedConfigs
  end
+ -- Read back actual API objects, not just the source Lua template. The engine
+ -- can fatally assert on missing lane configurations or nodes.
+ local actualEdges=street.edgesToAdd
+ assert(#actualEdges==#es,"Native proposal edge list changed")
+ for _,r in ipairs(actualEdges)do local c=r.comp;assert(#c.laneConfigs==1,"Native TRACK edge has invalid lane count")end
  return p
 end
 function M.proposal(plan,combined)return typed(plan.source,plan,combined)end
