@@ -109,12 +109,39 @@ local util={getTrackDefinitions=function()definitionReads=definitionReads+1;retu
   nativeCalls[#nativeCalls+1]={def=def,params=p}
   local a={getProposalStringsFn=function()return{}end}
   a[def.action=="ACTION_TRACK_BUILDER_UPGRADER"and"trackEdgeBuilder"or"streetEdgeBuilder"]={onClearFn=nativeClear}
-  return{constructionActionParams=a}
+  local result={constructionActionParams=a};nativeCalls[#nativeCalls].result=result
+  return result
  end}
 local builtin={ProposalViewer=function(p)return{viewer=p}end,ActionDescriptor=function(p)return p end}
 ug_require=function(name)if name:find('construction_react_util',1,true)then return util else return builtin end end
+local probe=require(core.."gui/ulr_builder/selection_probe.lua")
+probe.stage=os.getenv("ULR_SELECTION_STAGE")or"full"
+local probeMessages={};log={message=function(s)probeMessages[#probeMessages+1]=s end}
 local menu=require(core.."gui/ulr_builder/menu.lua");assert(menu.install()and menu.install())
 local defs=util.getTrackDefinitions();local own=defs[1];assert(defs[2]==foreign)
+if probe.stage~="full"then
+ local p={ulrRailNetwork=1,ulrRailTracks=1};local events=#guiEvents
+ local result=util.getActionParams(own,p)
+ local called=nativeCalls[#nativeCalls]
+ assert(called.def==own and result==called.result,"diagnostic delegation must retain native definition/result")
+ assert(result.constructionActionParams.trackEdgeBuilder.onClearFn==nativeClear)
+ if probe.stage=="native"then
+  equal(own,railDef,"native definition unchanged")
+  assert(called.params==p,"native parameter reference unchanged")
+ else
+  assert(called.params~=p and called.params.parallelTracksEnabled==1)
+ end
+ local before=#calls
+ result.constructionActionParams.getProposalStringsFn({proposal=raw({})},clean)
+ assert(#calls==before,"selection diagnostic must not validate empty geometry")
+ local child={};local children={child};local desc={tool="construction-menu-light_rail",children=children}
+ assert(builtin.ActionDescriptor(desc)==desc and desc.children==children and #children==1 and children[1]==child)
+ assert(#guiEvents==events,"diagnostic stages must not activate runtime parallel builds")
+ local messages=table.concat(probeMessages,"\n")
+ assert(messages:find("stage="..probe.stage,1,true)and messages:find("awaiting native tree processing",1,true),"selection phase logging absent")
+ print("PASS: selection isolation "..probe.stage..", native references/children preserved, no parallel runtime activation")
+ return
+end
 local paramsByKey={};for _,p in ipairs(own.params)do paramsByKey[p.key]=p end
 -- Native construction.tl:getNewParamIndices compares both dates numerically.
 local function checkToolbarDates(def)

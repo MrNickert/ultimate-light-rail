@@ -1,6 +1,7 @@
 -- Scoped native builder integration. Preview/lifecycle mechanisms adapted from
 -- Parallelism, copyright (c) 2026 Imsvale, MIT (content/licenses/parallelism.txt).
 local P=require "mrnickert_ultimate_metro::/gui/ulr_builder/planner.lua"
+local probe=require "mrnickert_ultimate_metro::/gui/ulr_builder/selection_probe.lua"
 local M={};local installed=false
 local TRAM="mrnickert_ultimate_metro::/lightrail_fenced.street_template"
 local EVENT="ulrNativeRailBuilder"
@@ -12,6 +13,7 @@ function M.install()
  local trackDefinitions,streetDefinitions,action=util.getTrackDefinitions,util.getStreetDefinitions,util.getActionParams
  if not(trackDefinitions and streetDefinitions and action)then return false end
  installed=true
+ probe.install(builtin)
  local definitions={};local preview={version=0};local refs={};local inject=false
  local traced={}
  local function trace(key,message)
@@ -98,11 +100,18 @@ function M.install()
   end
   return out
  end
- util.getTrackDefinitions=function(...)return decorate(trackDefinitions(...),1)end
- util.getStreetDefinitions=function(...)return decorate(streetDefinitions(...),2)end
+ util.getTrackDefinitions=function(...)if probe.stage=="native"then return trackDefinitions(...)end;return decorate(trackDefinitions(...),1)end
+ util.getStreetDefinitions=function(...)if probe.stage=="native"then return streetDefinitions(...)end;return decorate(streetDefinitions(...),2)end
  util.getActionParams=function(def,params,...)
   local ours=def and(def.resName==P.RAIL or def.resName==TRAM)
-  if not ours then active=false;inject=false;conflict=false;send();clear();return action(def,params,...)end
+  if not ours then probe.cancel();active=false;inject=false;conflict=false;if probe.stage=="full"then send()end;clear();return action(def,params,...)end
+  probe.begin(def,params)
+  if probe.stage=="native"then
+   -- Identical definition and parameter references, no ULR runtime or preview.
+   local result=action(def,params,...)
+   probe.action("native",result)
+   return result
+  end
   local which=tonumber(params.ulrRailNetwork)or(def.resName==TRAM and 2 or 1)
   -- The selected native definition already contains its action/parameter refs.
   -- Do not rebuild a native catalogue or replace the definition on every render.
@@ -113,13 +122,15 @@ function M.install()
   end
   trace("action:"..which,"delegating native builder, network="..which)
   local result=action(effective,foreignOff(params),...)
+  probe.action("before ULR callbacks",result)
   trace("action-return:"..which,"native builder returned, network="..which)
+  if probe.stage=="action"then return result end
   active=which==1 and(params.ulrRailTracks or 1)==1 and params.mode~=2
-  if not active then inject=false;conflict=false;send();clear();return result end
-  send();inject=true
+  if not active then inject=false;conflict=false;if probe.stage=="full"then send()end;clear();return result end
+  if probe.stage=="full"then send()end;inject=true
   local sublistRef=select(6,...);local mainRef=select(3,...);refs={sublistRef,mainRef}
   local a=result and result.constructionActionParams
-  if not(a and a.getProposalStringsFn and a.trackEdgeBuilder)then active=false;send();return result end
+  if not(a and a.getProposalStringsFn and a.trackEdgeBuilder)then active=false;if probe.stage=="full"then send()end;return result end
   local old=a.getProposalStringsFn
   a.getProposalStringsFn=function(proposal,data)
    local strings=old(proposal,data)or{}
@@ -149,8 +160,12 @@ function M.install()
   end
   -- Leave the native userdata callback alone. The next empty proposal clears
   -- the preview, and leaving the selected item clears it as well.
+  probe.action("after ULR callbacks",result)
   return result
  end
+ -- Each earlier stage leaves the actual descriptor path untouched by ULR's
+ -- preview adapter. The probe only logs and forwards builtins directly.
+ if probe.stage~="full"then return true end
  local viewers=setmetatable({},{__mode="k"});local viewer=builtin.ProposalViewer;local descriptor=builtin.ActionDescriptor
  local inDescriptor=false;local descriptorHasViewer=false
  builtin.ProposalViewer=function(...)
