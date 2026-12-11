@@ -16,6 +16,7 @@ CONTENT = {
     "content/platform20.mdl",
     "content/platform_roof20.mdl",
     "content/station_api_v1.lua",
+    "content/station_api_v2.lua",
     "content/station_standard_design.lua",
     "content/station_layout_builder.lua",
     "content/elevated_paving.mdl",
@@ -23,6 +24,10 @@ CONTENT = {
     "content/elevated_paving.msh.blob",
     "content/elevated_platform_roof.mdl",
     "content/elevated_concrete.mdl",
+    "content/elevated_deck_finish.mdl",
+    "content/elevated_deck_finish.mtl",
+    "content/elevated_deck_finish.msh",
+    "content/elevated_deck_finish.msh.blob",
     "content/elevated_concrete_visual.mdl",
     "content/elevated_concrete.msh",
     "content/elevated_concrete.msh.blob",
@@ -36,6 +41,12 @@ CONTENT = {
     "content/underground_levels.lua",
     "content/underground_geometry.lua",
     "content/underground_concourse_util.lua",
+    "content/underground_switch_section.mdl",
+    "content/underground_switch_section.msh",
+    "content/underground_switch_section.msh.blob",
+    "content/underground_platform_end_fill.mdl",
+    "content/underground_platform_end_fill.msh",
+    "content/underground_platform_end_fill.msh.blob",
     "content/interchange_util.lua",
     "content/station_levels.lua",
     "content/interchange_builder.lua",
@@ -57,9 +68,12 @@ CONTENT = {
     "content/through_station.script.lua",
     "content/through_station_util.lua",
     "content/station_turnback_track.lua",
+    "content/passenger_waiting_util.lua",
     "content/passenger_underpass_util.lua",
     "content/passenger_crossing_util.lua",
     "content/surface_underpass.mdl",
+    "content/surface_underpass_stairs.mdl",
+    "content/surface_underpass_infill.mdl",
     "content/twin_terminus.script.lua",
     "content/lightrail_double.street_template.lua",
     "content/terminus_util.lua",
@@ -81,7 +95,25 @@ CONTENT = {
 CONTENT.update({"content/gui/"+name for name in (
     "ui_bridge.lua","additive_bar.lua","additive_construction.lua","additive_line_filter.lua","catalog.lua","replacement.res.lua","replacement.script.lua","stations_category.res.lua",
     "native_bar.lua","native_bar.css.lua","native_construction.lua","native_construction.css.lua",
-    "light_rail.tga","light_rail_line_filter.tga","build_manifest.json")})
+    "light_rail.tga","light_rail_line_filter.tga","build_manifest.json",
+    "station_edit.res.lua","station_edit.script.lua")})
+CONTENT.update({
+    "content/station_variable_network.lua",
+    "content/station_track_curves.lua",
+    "content/lightrail_single_station.street_template.lua",
+    "content/station_variable_config.lua",
+    "content/station_placement_snap.lua",
+    "content/configurable_light_rail_station.con.lua",
+    "content/station_variable_menu.script.lua",
+    "content/station_variable_geometry.lua",
+    "content/station_variable_access.lua",
+    "content/station_variable_metro_access.lua",
+    "content/station_variable_structure.lua",
+    "content/station_variable_builder.lua",
+})
+CONTENT.update({'content/ulr_rail_8m.mdl', 'content/ulr_rail_4m.mdl', 'content/ulr_rail_2m.mdl', 'content/ulr_rail_tram_pole.mdl', 'content/ulr_light_rail.street.lua', 'content/ulr_rail_empty.mdl', 'content/ulr_rail_tram_inner_pole.mdl', 'content/ulr_rail_16m.mdl', 'content/ulr_light_rail.street_template.lua', 'content/ui/ulr_light_rail.tga', 'content/ui/ulr_light_rail_preview.tga', 'content/ulr_rail_models.lua'})
+CONTENT.update({'content/ulr_double_rail_test.street_template.lua', 'content/ulr_rail_style.lua', 'content/ulr_double_rail_test.lua', 'content/ulr_double_rail_test.script.lua', 'content/ulr_double_rail_test.con.lua', 'content/ulr_rail_profile.lua', 'content/ulr_double_rail_test.street.lua'})
+CONTENT.add("content/ulr_double_rail_connection.lua")
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
@@ -106,7 +138,7 @@ for name in FILES:
         assert not name.endswith(".gs.lua") or name == "content/maintenance_migration.gs.lua", "Only the explicit maintenance migration may run automatically"
         if not name.startswith("content/gui/native_"): keys.update(re.findall(r'_\("([^"]+)"\)', text))
         for resource in re.findall(re.escape(mod["modId"]) + r"::/([a-z0-9_./]+)", text):
-            assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
+            assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh", ".mtl")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
     payload[name] = data
 for language in ("en", "nl"):
     assert set(strings[language]) == keys, f"Missing or unused strings for {language}"

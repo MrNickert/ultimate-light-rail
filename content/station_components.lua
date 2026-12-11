@@ -25,10 +25,26 @@ function M.validate(components,spec)
   fail(key~="platform" or value~=false,"the platform is required")
   fail(spec.placement~="underground" or value=="default","custom components are not supported in the fixed underground hall")
   if type(value)=="table" then
-   for field in pairs(value) do fail(field=="model" or (key=="benches" and field=="entranceModel") or ((key=="platform" or key=="canopy") and field=="moduleLength"),"unknown field "..tostring(field).." in component "..key) end
+   local modular=key=="platform" or key=="canopy"
+   for field in pairs(value) do
+    fail(field=="model" or (key=="benches" and field=="entranceModel")
+     or (modular and (field=="moduleLength" or field=="scaleLength"))
+     or (key=="platform" and (field=="scaleWidth" or field=="stairStripModel" or field=="terminusHeadModel")),
+     "unknown field "..tostring(field).." in component "..key)
+   end
    fail(modelId(value.model),"component "..key.." needs a qualified .mdl model")
    if value.entranceModel~=nil then fail(modelId(value.entranceModel),"entranceModel needs a qualified .mdl model") end
-   if key=="platform" or key=="canopy" then fail(value.moduleLength==20,"component "..key.." must declare moduleLength=20") end
+   if modular then
+    fail(value.moduleLength==20,"component "..key.." must declare moduleLength=20")
+    fail(value.scaleLength==nil or type(value.scaleLength)=="boolean","scaleLength must be a boolean")
+   end
+   fail(value.scaleWidth==nil or type(value.scaleWidth)=="boolean","scaleWidth must be a boolean")
+   if value.stairStripModel~=nil then
+    fail(spec.placement=="elevated" and modelId(value.stairStripModel),"stairStripModel needs an elevated design and a qualified .mdl model")
+   end
+   if value.terminusHeadModel~=nil then
+    fail(modelId(value.terminusHeadModel),"terminusHeadModel needs a qualified .mdl model")
+   end
   end
  end
 end
@@ -37,6 +53,65 @@ local function transform(x,y,z,angle)
  local c,s=math.cos(angle or 0),math.sin(angle or 0)
  return {c,s,0,0,-s,c,0,0,0,0,1,0,x,y,z,1}
 end
+local EPSILON=1e-8
+local PLATFORM=PREFIX.."surface_platform.mdl"
+local ROOF=PREFIX.."elevated_platform_roof.mdl"
+
+local function fitLength(models,id,x,y,z,length,width)
+ -- Keep full modules where possible. Split the last two evenly if the
+ -- remainder would otherwise be shorter than half a module.
+ while length>EPSILON do
+  local span=math.min(length,20)
+  if length>20+EPSILON and length<30-EPSILON then span=length/2 end
+  local t=transform(x,y,z)
+  t[1]=span/20
+  if width then t[6]=width/5 end
+  models[#models+1]={id=id,transf=t}
+  x=x+span
+  length=length-span
+ end
+end
+
+local function fitHead(models,id,x,z,length,width)
+ models[#models+1]={id=id,
+  transf={0,width/20,0,0,-length/5,0,0,0,0,0,1,0,x+length/2,-width/2,z,1}}
+end
+
+local function fitUnderpass(models,model,platform)
+ local t=model.transf
+ local x,y,z=t[13],t[14],0 -- Surface modules use the local track plane.
+ models[#models+1]={id=PREFIX.."surface_underpass_stairs.mdl",transf=t}
+ -- The terrain cutout is wider than the two visible stair mouths.
+ local firstStart,firstEnd,secondStart,secondEnd=13.75,17,23,26.25
+ fitLength(models,platform,x,y,z,firstStart)
+ fitLength(models,platform,x+firstEnd,y,z,secondStart-firstEnd)
+ fitLength(models,platform,x+secondEnd,y,z,40-secondEnd)
+ for _,side in ipairs({-1,1}) do
+  local stripY=y+side*1.75
+  fitLength(models,platform,x+firstStart,stripY,z,firstEnd-firstStart,1.5)
+  fitLength(models,platform,x+secondStart,stripY,z,secondEnd-secondStart,1.5)
+ end
+end
+
+local function fitPlatformRun(models,source,index,platform,L)
+ local t=source[index].transf
+ local x,y,z=t[13],t[14],t[15]
+ local finish=x+40*t[1]
+ -- Rejoin consecutive native 40m chunks within the same band. Keep the
+ -- approach boundaries so the boarding area retains its original origin.
+ while math.abs(finish)>EPSILON and math.abs(finish-L)>EPSILON do
+  local nextModel=source[index+1]
+  if not nextModel or nextModel.id~=PLATFORM then break end
+  local nextTransform=nextModel.transf
+  if nextTransform[6]~=1 or nextTransform[14]~=y or nextTransform[15]~=z
+   or math.abs(nextTransform[13]-finish)>EPSILON then break end
+  index=index+1
+  finish=finish+40*nextTransform[1]
+ end
+ fitLength(models,platform.model,x,y,z,finish-x)
+ return index
+end
+
 function M.apply(result,spec,components)
  if spec.placement=="underground" then return result end
  -- Resolve defaults to the same explicit kit used by our bundled stations.
@@ -52,12 +127,18 @@ function M.apply(result,spec,components)
  local elevated=spec.placement=="elevated"
  local L,centre=spec.platformLength,spec.platformLength/2
  local floor=elevated and 12.25 or 0.25
+ local platform,canopy=components.platform,components.canopy
+ local fitWidth=type(platform)=="table" and platform.scaleLength and platform.scaleWidth
  local function add(models,id,x,y,z,angle)
   models[#models+1]={id=id,transf=transform(x,y,z,angle)}
  end
  for _,sub in ipairs(result.subconstructions) do
   local models={}
-  for _,m in ipairs(sub.models or {}) do
+  local hasHeadTiles=false
+  local source=sub.models or {}
+  local index=1
+  while index<=#source do
+   local m=source[index]
    local keep=true;local replacement
    for key,list in pairs(ids) do
     for i,id in ipairs(list) do if m.id==id then
@@ -67,39 +148,79 @@ function M.apply(result,spec,components)
      end
     end end
    end
-   if m.id==PREFIX.."elevated_platform_roof.mdl" or m.id=="::/assets/stations/rail/era_c_perron_pillar.mdl" or m.id=="::/assets/stations/rail/era_c_perron_holder.mdl" then
+   if m.id==ROOF or m.id=="::/assets/stations/rail/era_c_perron_pillar.mdl" or m.id=="::/assets/stations/rail/era_c_perron_holder.mdl" then
     if components.canopy==false then keep=false
-    elseif type(components.canopy)=="table" and m.id==PREFIX.."elevated_platform_roof.mdl" then keep=false end
+    elseif type(canopy)=="table" and m.id==ROOF then
+     keep=m.transf[13]<0 or m.transf[13]>=L
+     if keep and canopy.scaleLength then
+      local t=m.transf
+      fitLength(models,canopy.model,t[13],t[14],floor,40*t[1])
+      keep=false
+     end
+    end
    end
-   -- Replace only complete 20m units of plain, full-width platform. The fixed
-   -- stair surrounds, narrow strips and short end infills remain core parts.
-   local platform=components.platform
    if keep and type(platform)=="table" and m.id==PREFIX.."surface_head_tile.mdl" then
-    local t=copy(m.transf);t[11]=0.25/1.1;m={id=m.id,transf=t}
+    hasHeadTiles=true
+    keep=false
    end
-   if keep and type(platform)=="table" and m.id==PREFIX.."surface_platform.mdl" then
+   if fitWidth and m.id==PREFIX.."surface_underpass.mdl" then
+    fitUnderpass(models,m,platform.model)
+    keep=false
+   end
+   if keep and type(platform)=="table" and m.id==PLATFORM then
     -- Native perron_5 floor vertices are at z=1.1, verified from the installed
     -- mesh. All core infills in a custom kit must meet the fixed 0.25m floor.
     local t=copy(m.transf);t[11]=0.25/1.1;m={id=m.id,transf=t}
-    if math.abs(m.transf[6]-1)<1e-8 then
-    local span=40*m.transf[1];local count=math.floor((span+1e-8)/20)
-    if count>0 then
+    local span=40*t[1]
+    if elevated and t[14]==0 then
+     if platform.terminusHeadModel then
+      add(models,platform.terminusHeadModel,t[13],0,t[15])
+      keep=false
+     elseif fitWidth then
+      fitHead(models,platform.model,t[13],t[15],span,5*t[6])
+      keep=false
+     end
+    elseif elevated and t[6]<1 then
+     if platform.stairStripModel then
+      add(models,platform.stairStripModel,t[13],t[14],t[15])
+      keep=false
+     elseif fitWidth then
+      fitLength(models,platform.model,t[13],t[14],t[15],span,5*t[6])
+      keep=false
+     end
+    elseif t[6]==1 and platform.scaleLength then
+     index=fitPlatformRun(models,source,index,platform,L)
      keep=false
-     for i=0,count-1 do
-      local t=copy(m.transf);t[1]=1;t[11]=1;t[13]=t[13]+20*i
-      models[#models+1]={id=platform.model,transf=t}
+    elseif math.abs(t[6]-1)<EPSILON and t[13]>=0 and t[13]+span<=L+EPSILON then
+     local count=math.floor((span+1e-8)/20)
+     if count>0 then
+      keep=false
+      for i=0,count-1 do
+       local module=copy(t);module[1]=1;module[11]=1;module[13]=t[13]+20*i
+       models[#models+1]={id=platform.model,transf=module}
+      end
+      local tail=span-count*20
+      if tail>1e-8 then
+       t[1]=tail/40;t[13]=t[13]+20*count
+       models[#models+1]={id=m.id,transf=t}
+      end
      end
-     local tail=span-count*20
-     if tail>1e-8 then
-      local t=copy(m.transf);t[1]=tail/40;t[13]=t[13]+20*count
-      models[#models+1]={id=m.id,transf=t}
-     end
-    end
     end
    end
    if keep then
     if replacement then m={id=replacement,transf=copy(m.transf)} end
     models[#models+1]=m
+   end
+   index=index+1
+  end
+  if hasHeadTiles then
+   if platform.terminusHeadModel then
+    add(models,platform.terminusHeadModel,L,0,0)
+   elseif platform.scaleLength then
+    fitHead(models,platform.model,L,0,5,18)
+   else
+    models[#models+1]={id=PLATFORM,
+     transf={0,18/40,0,0,-1,0,0,0,0,0,0.25/1.1,0,L+2.5,-9,0,1}}
    end
   end
   -- Optional elevated shelters use fixed safe positions clear of the stairs.
@@ -108,23 +229,11 @@ function M.apply(result,spec,components)
     add(models,components.shelter.model,L==40 and 4 or 10,side*7.9,floor,side<0 and math.pi or 0)
    end
   end
-  local canopy=components.canopy
   if type(canopy)=="table" then
    for _,side in ipairs({-1,1}) do
     for x=0,L-20,20 do add(models,canopy.model,x,side*6.5,floor) end
    end
-   if elevated then
-    -- Fixed native end/switch infills retain the complete elevated silhouette.
-    local first,last=spec.stationType=="through" and -10 or -30,spec.stationType=="through" and L+10 or L+4
-    for _,interval in ipairs({{first,0},{L,last}}) do for _,side in ipairs({-1,1}) do
-     local x=interval[1]
-     while x<interval[2]-1e-8 do
-      local span=math.min(40,interval[2]-x)
-      local t=transform(x,side*6.5,floor-1.1);t[1]=span/40
-      models[#models+1]={id=PREFIX.."elevated_platform_roof.mdl",transf=t};x=x+span
-     end
-    end end
-   else
+   if not elevated then
     -- Native reference roof has no feet. The core owns supports and avoids the
     -- fixed +/-10m stair opening in a through station.
     local rows={2,L-2}
@@ -144,6 +253,9 @@ function M.apply(result,spec,components)
     for _,m in ipairs(models) do if m.id=="::/assets/streets/tram_pole_crossbar.mdl" then
      m.transf=copy(m.transf);m.transf[14]=m.transf[14]<0 and -9.8 or 9.8
      m.transf[5]=m.transf[5]*7.3/4;m.transf[6]=m.transf[6]*7.3/4
+     -- The shortened surface mast puts its transverse arm through the canopy.
+     -- Restore native height while retaining the outboard footing and wire reach.
+     m.transf[11]=1
     elseif m.id=="::/stations/street/small_stops/small_new.mdl" or (type(components.shelter)=="table" and m.id==components.shelter.model) then
      -- Keep the reference shelter footprint clear of canopy columns at y=6.5.
      m.transf=copy(m.transf);m.transf[14]=m.transf[14]<0 and -7.9 or 7.9

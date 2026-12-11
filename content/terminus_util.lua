@@ -1,3 +1,4 @@
+local waitingDirection=require "mrnickert_ultimate_metro::/passenger_waiting_util.lua"
 -- Compact tram-style construction: one straight external STREET approach,
 -- internal mixed-mode vehicle lanes. No root STREET switch junctions.
 -- Use native construction-lane values directly (native underground uses 40).
@@ -15,12 +16,7 @@ return function(_captureParams,params,options)
   local L=(options or {}).length or 80
   params=params or {}
   local crossover=tonumber(params.crossover or 2)~=1
-  local modes=track.modes
-  local lanes={
-   lane({{-30,-2.5,0},{0,-2.5,0},{L/2,-2.5,0},{L,-2.5,0}},modes,true,false),
-   lane({{-30,2.5,0},{0,2.5,0},{L/2,2.5,0},{L,2.5,0}},modes,true,false),
-  }
-  if crossover then track.addCrossover(lanes,-30,modes) end
+  local lanes,edges=track.terminus(L,crossover)
   local vehicles=#lanes
   local models={
    {id="::/stations/street/small_stops/small_new.mdl",transf=transform(L/2,-7.5,0,true)},
@@ -32,9 +28,8 @@ return function(_captureParams,params,options)
   lanes[#lanes+1]=lane({{L,-5.5,0},{L+5,-5.5,0},{L+5,0,0},{L+5,5.5,0},{L,5.5,0}},{"PERSON"},false,false)
   lanes[#lanes+1]=lane({{L+5,0,0},{L+10,0,0}},{"PERSON"},false,true)
   local terminalModes={"TRAM","ELECTRIC_TRAM"}
-  return {
-   edgeLists={{type="STREET",params={type="mrnickert_ultimate_metro::/lightrail_double.street_template",tramTrackType="ELECTRIC"},
-    edges={{{-40,0,0},{10,0,0}},{{-30,0,0},{10,0,0}}},snapNodes={0},freeNodes={0}}},
+  local result={
+   edgeLists=edges,
    snapPoint={transf={0,-1,0,0, 1,0,0,0, 0,0,1,0, -40,0,0,1},
     snapToBaseEdgeTypes={"STREET"},transportModes=terminalModes,allowSnapToBaseEdgeEnds=true},
    subconstructions={{models=models,laneLists=lanes,
@@ -52,4 +47,6 @@ return function(_captureParams,params,options)
     },terrainAlignmentLists={{type="EQUAL",faces={rectangle(-40,L+12,-10,10)},slopeLow=0.3,slopeHigh=0.6}},
    }},cost=120000,maintenanceCost=20000,
   }
+ waitingDirection.orient(result.subconstructions[1])
+ return result
 end

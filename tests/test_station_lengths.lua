@@ -86,12 +86,17 @@ return function(resource)
     local coverage={[-1]={},[1]={}}
     local floors=resource("surface_platform.mdl").boundingInfo
     assert(floors.bbMin[1]==0 and floors.bbMax[1]==40)
-    local hasWall=false
+    local heads=0
     for _,m in ipairs(sub.models) do
      local t=m.transf
      if m.id=="mrnickert_ultimate_metro::/surface_platform.mdl" or m.id=="mrnickert_ultimate_metro::/platform20.mdl" then
-      local side=t[14]<0 and -1 or 1
-      coverage[side][#coverage[side]+1]={t[13],t[13]+(m.id=="mrnickert_ultimate_metro::/platform20.mdl" and 20 or 40)*t[1]}
+      if t[2]>0 then
+       heads=heads+1
+       assert(t[13]+2.5*t[5]==L and t[13]-2.5*t[5]==L+5,"head plaza follows actual platform end")
+      else
+       local side=t[14]<0 and -1 or 1
+       coverage[side][#coverage[side]+1]={t[13],t[13]+(m.id=="mrnickert_ultimate_metro::/platform20.mdl" and 20 or 40)*t[1]}
+      end
      elseif m.id=="mrnickert_ultimate_metro::/surface_underpass.mdl" then
       assert(t[1]==1 and t[6]==1 and t[11]==1,"stairs must not be stretched")
       local side=t[14]<0 and -1 or 1
@@ -103,11 +108,8 @@ return function(resource)
      elseif m.id=="::/assets/streets/tram_pole_crossbar.mdl" and stationType==1 then
       assert(t[13]<L/2-10 or t[13]>L/2+10,"pole cannot stand in stair opening")
      end
-     if m.id=="mrnickert_ultimate_metro::/surface_head_tile.mdl" then
-      hasWall=true;assert(t[13]==L+5,"head plaza follows actual platform end")
-     end
     end
-    assert(hasWall==(stationType==2))
+    assert(heads==(stationType==2 and 1 or 0))
     for _,bench in ipairs(sub.models) do
      if bench.id=="::/assets/buildings/res/grd_frn/bench_c_metal.mdl" then
       for _,shelter in ipairs(sub.models) do

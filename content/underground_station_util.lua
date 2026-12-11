@@ -1,3 +1,4 @@
+local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
 -- Native entrance/circulation shared by the configurable underground variants.
 -- The legacy underground script is deliberately left intact for saved stations.
 local terminus=require "mrnickert_ultimate_metro::/terminus_util.lua"
@@ -7,12 +8,17 @@ local entrance=require "mrnickert_ultimate_metro::/underground_entrance_util.lua
 local geometry=require "mrnickert_ultimate_metro::/underground_geometry.lua"
 local levels=require "mrnickert_ultimate_metro::/underground_levels.lua"
 
-local function placeWithStreetEntrance(result,params,length,level,parallel)
+local diagonal=math.sqrt(0.5)
+-- Road-relative angles in the standalone station frame, whose street runs along Y.
+-- Keep the original parallel orientation so existing termini face the same way.
+local rotations={{0,1},{diagonal,-diagonal},{1,0},{diagonal,diagonal}}
+
+local function placeWithStreetEntrance(result,params,length,level,rotation)
  local offset=levels.offset(level)
  local centre=length-20
  -- Rotate around the concourse ring, then attach the entrance in its original street frame.
- local frame=parallel and {0,1,0,0,-1,0,0,0,0,0,1,0,centre,-centre,offset,1}
-  or {1,0,0,0,0,1,0,0,0,0,1,0,0,0,offset,1}
+ local c,s=rotation[1],rotation[2]
+ local frame={c,s,0,0,-s,c,0,0,0,0,1,0,centre*(1-c),-centre*s,offset,1}
  local sub=result.subconstructions[1]
  local snap,catchment=result.snapPoint.transf,sub.station.catchmentAreas
  sub.station.catchmentAreas={}
@@ -39,7 +45,7 @@ local function placeWithStreetEntrance(result,params,length,level,parallel)
   points[#points+1]={centre,16,bottom}
  end
  -- With the hall rotated, the straight landing meets a joint on the concourse ring.
- points[#points+1]={centre,parallel and 8.5 or 11.75,-12+offset}
+ points[#points+1]={centre,s~=0 and 8.5 or 11.75,-12+offset}
  geometry.addStairs(sub,points)
 end
 
@@ -49,7 +55,10 @@ return function(capture,params,isThrough,length,turnback,level)
  level=level or -1
  local deep=level~=-1
  local internal=params.ulrInterchangeInternalConcourse==true
- local parallel=not internal and tonumber(params.ulrUndergroundAlignment)==1
+ local angle=tonumber(params.ulrUndergroundAngle)
+ local legacyAngle=tonumber(params.ulrUndergroundAlignment)==1 and 1 or 3
+ local rotation=internal and rotations[3] or rotations[angle] or rotations[legacyAngle]
+ local rotated=rotation~=rotations[3]
  local layout={length=L,turnback=turnback}
  local result=isThrough and through(capture,params,layout) or terminus(capture,params,layout)
  local source=result.subconstructions[1]
@@ -57,16 +66,10 @@ return function(capture,params,isThrough,length,turnback,level)
  for i=1,vehicles do
   for _,node in ipairs(source.laneLists[i].nodes) do node[1][3]=baseZ end
  end
- local sub=concourse(source,params,isThrough,L,turnback,{internal=deep or internal or parallel,centred=internal})
- for _,edge in ipairs(result.edgeLists) do
-  -- No fences below ground; preserve native tram traffic for through stations.
-  if isThrough then edge.params.type="::/infrastructure/street/tram/tram_new.street_template" end
-  for _,node in ipairs(edge.edges) do node[1][3]=baseZ end
-  edge.edgeType="TUNNEL"
-  edge.edgeTypeName="::/infrastructure/tunnel/tunnel_b_car.tunnel"
-  edge.params.edgeType=edge.edgeType
-  edge.params.edgeTypeName=edge.edgeTypeName
- end
+ local sub=concourse(source,params,isThrough,L,turnback,{internal=deep or internal or rotated,centred=internal})
+ -- No fences below ground; preserve native tram traffic for through stations.
+ local template=isThrough and "::/infrastructure/street/tram/tram_new.street_template" or nil
+ track.placeApproaches(result.edgeLists,baseZ,template,"TUNNEL","::/infrastructure/tunnel/tunnel_b_car.tunnel")
  result.snapPoint={transf={0,-1,0,0,1,0,0,0,0,0,1,0,L-12,0,0,1},
   snapToBaseEdgeTypes={"STREET"},allowSnapToBaseEdgeEnds=true}
  result.subconstructions={sub}
@@ -74,8 +77,8 @@ return function(capture,params,isThrough,length,turnback,level)
  result.maintenanceCost=30000
  if internal and deep then
   geometry.transformLevel(result,{1,0,0,0,0,1,0,0,0,0,1,0,0,0,levels.offset(level),1})
- elseif parallel or deep then
-  placeWithStreetEntrance(result,params,L,level,parallel)
+ elseif rotated or deep then
+  placeWithStreetEntrance(result,params,L,level,rotation)
  end
  return result
 end

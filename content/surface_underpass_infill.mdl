@@ -1,0 +1,15 @@
+-- Standard native platform floor fitted around the existing two stair mouths.
+-- Only the 20m terrain opening is filled; structural stair collision is unchanged.
+function data()
+ local children={}
+ local function floor(x0,x1,y0,y1)
+  children[#children+1]={mesh="::/stations/rail/era_c/msh/perron_5_lod0.msh",
+   materials={"::/stations/rail/era_c/mat/era_c_rail_station_perron_trim.mtl","::/stations/rail/era_c/mat/era_c_rail_station_perron_floor.mtl"},
+   transf={(x1-x0)/40,0,0,0,0,(y1-y0)/5,0,0,0,0,0.25/1.1,0,x0,(y0+y1)/2,0,1}}
+ end
+ floor(10,13.75,-1.6,1.6);floor(17,23,-1.6,1.6);floor(26.25,30,-1.6,1.6)
+ for _,x in ipairs({13.75,23})do floor(x,x+3.25,-1.6,-1);floor(x,x+3.25,1,1.6)end
+ return {version=2,metadata={},boundingInfo={bbMin={10,-1.6,0},bbMax={30,1.6,0.25}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}},
+  lods={{visibleFrom=0,visibleTo=2000,node={name="underpass_infill",children=children,transf={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}}}}}
+end

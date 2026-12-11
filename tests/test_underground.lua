@@ -106,6 +106,7 @@ for _,option in ipairs({1,2})do
  for _,model in ipairs(sub.models)do if model.id=='::/assets/buildings/res/misc/wall_2m_m.mdl' then wall=model end end
  assert(wall and wall.transf[13]>80,'visible closed head beyond track endpoints')
 end
+assert(loadfile('tests/test_passenger_waiting.lua'))()(resource)
 assert(loadfile('tests/test_station_api.lua'))()(resource)
 assert(loadfile('tests/test_station_components.lua'))()(resource)
 assert(loadfile('tests/test_station_config.lua'))()(resource)
@@ -114,6 +115,7 @@ assert(loadfile('tests/test_elevated_station.lua'))()(resource)
 assert(loadfile('tests/test_turnback.lua'))()(resource)
 assert(loadfile('tests/test_underground_interchange.lua'))()(resource)
 assert(loadfile('tests/test_interchange_api.lua'))()(resource)
+assert(loadfile('tests/test_station_api_v2.lua'))()()
 assert(loadfile('tests/test_underground_depth.lua'))()(resource)
 print('PASS: both switch settings, identical vehicle geometry at -18m, native pedestrian paths reach both platforms, native models/colliders/entrance terrain, 80/40 km/h limits. Engine placement still needs in-game validation.')
 end

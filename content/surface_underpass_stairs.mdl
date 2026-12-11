@@ -1,0 +1,68 @@
+-- Floor-free visual for the original 40m surface underpass footprint.
+-- Retain the native glass, and build the treads from ULR's rigid concrete mesh.
+function data()
+ local identity={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ local children={}
+ local function concrete(name,x,y,z,length,width,thickness)
+  children[#children+1]={
+   name=name,mesh="mrnickert_ultimate_metro::/elevated_concrete.msh",
+   materials={"::/infrastructure/bridge/concrete/mat/c_concrete_unskinned.mtl"},
+   transf={length/6,0,0,0,0,width/4,0,0,0,0,thickness/2.4,0,x,y,z,1},
+  }
+ end
+ -- The two mouths are x=13.75..17 and 23..26.25, y=±1. The lower
+ -- treads continue beneath the independently fitted central deck.
+ for i=1,19 do
+  local x,z=13.75+(i-1)*0.25,1.1-i*0.2
+  concrete("left_tread_"..i,x,-0.95,z,0.25,1.9,0.2)
+  concrete("right_tread_"..i,40-x-0.25,-0.95,z,0.25,1.9,0.2)
+ end
+ concrete("landing",18.5,-0.95,-2.9,3,1.9,0.2)
+ local liningStart=#children+1
+ -- Lining hides the sides of the terrain cutout below each stair strip.
+ for i,y in ipairs({-1,0.95}) do
+  concrete("lining_"..i,13.75,y,1.1,12.5,0.05,4.2)
+ end
+ local guardStart=#children+1
+ for i,x in ipairs({13.75,23}) do
+  for j,y in ipairs({-1,0.96}) do
+   local suffix=i.."_"..j
+   concrete("guard_top_"..suffix,x,y,2.0,3.25,0.04,0.04)
+   concrete("guard_post_entry_"..suffix,x,y,2.0,0.04,0.04,0.9)
+   concrete("guard_post_end_"..suffix,x+3.21,y,2.0,0.04,0.04,0.9)
+  end
+ end
+ local glass={
+  "::/stations/rail/era_c/msh/perron_5_underpass_glass_1_lod0.msh",
+  "::/stations/rail/era_c/msh/perron_5_underpass_glass_2_lod0.msh",
+  "::/stations/rail/era_c/msh/perron_5_underpass_glass_3_lod0.msh",
+ }
+ for i,y in ipairs({1,0,-1}) do
+  children[#children+1]={
+   name="stair_glass_"..i,mesh=glass[i],
+   materials={"::/stations/rail/era_c/mat/era_c_rail_station_perron_atlas_transparent.mtl"},
+   transf={1,0,0,0,0,1,0,0,0,0,1,0,i==2 and 0.5 or 0,y,0,1},
+  }
+ end
+ local distant={}
+ -- The stair mouths remain open at distance. Keep their treads and landing
+ -- in every LOD; dropping them leaves an apparently empty/shallow cutout.
+ for i=1,guardStart-1 do distant[#distant+1]=children[i] end
+ for i=#children-2,#children do distant[#distant+1]=children[i] end
+ return {
+  version=2,boundingInfo={bbMin={0,-2.5,-3.1},bbMax={40,2.5,2.01956}},
+  -- Match the original placement envelope. The platform pieces supply the floor.
+  collider={type="BOX",params={halfExtents={20,2.5,2.45979}},
+   transf={1,0,0,0,0,1,0,0,0,0,1,0,20,0,-0.440225,1}},
+  lods={
+   {visibleFrom=0,visibleTo=105,node={name="underpass_stairs",transf=identity,children=children}},
+   {visibleFrom=105,visibleTo=2830.52,node={name="underpass_stairs_distant",transf=identity,children=distant}},
+  },
+  metadata={lightSourceList={lights={{
+   angleMax=160,angleMin=1,color={2.78,2.65293,1.86968},fromTime=0,height=2,
+   invertMask=true,length=22,lightId="",mask=0,meshId="",mode="LIGHT",radius=7,
+   strength=0.45,toTime=24,transf={1,0,0,0,0,0,-1,0,0,1,0,0,20,0,-2,1},
+   type="POINT",visibleFrom=-1,visibleTo=-1,width=0,
+  }}}},
+ }
+end

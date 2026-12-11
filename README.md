@@ -45,6 +45,7 @@ Bundled stations and third-party designs use the same public API. Creators can s
 - [Developer kit: getting started](docs/developer-kit-readme.md)
 - [20m components and model dimensions](docs/asset-kit-v1.md)
 - [Station API v1 and the shared menu](docs/station-api-v1.md)
+- [Station API v2 for fixed station buildings](docs/station-api-v2.md)
 - [Standalone example mod](examples/contract_station/README.md)
 
 Use `station_menu.lua` in your construction description to register stations in the Light Rail menu. Your own namespace requires no changes to the core mod.

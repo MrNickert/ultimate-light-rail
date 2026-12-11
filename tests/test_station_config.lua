@@ -23,14 +23,16 @@ return function(resource)
  end
  local con=resource("light_rail_station.con.lua")
  assert(#con.menuCategory.categories==1 and #con.params==9)
- local expected={"placement","stationType","platformLength","fence","turnback","depth","ulrPlatformAccess","ulrUndergroundAlignment","ulrStreetAlignment"}
+ local expected={"placement","stationType","platformLength","fence","turnback","depth","ulrPlatformAccess","ulrUndergroundAngle","ulrStreetAlignment"}
  for i,param in ipairs(con.params) do
-  assert(param.key==expected[i] and (#param.values==({3,2,5,2,2,4,2,2,2})[i]) and param.uiType=="Button")
-  assert(param.key~="crossover" and not param.postConstructionModifiable)
+  assert(param.key==expected[i] and (#param.values==({3,2,5,2,2,4,2,4,2})[i]) and param.uiType=="Button")
+  assert(param.key~="crossover" and param.postConstructionModifiable==true)
  end
  assert(con.params[1].values[1]=="LR_STATION_UNDERGROUND" and con.params[1].values[2]=="LR_STATION_SURFACE" and con.params[1].values[3]=="LR_STATION_ELEVATED")
  assert(con.params[1].defaultIndex==2 and con.params[1].displayMode=="Vertical","full-width location row, Surface selected by default")
  assert(#con.params[1].tooltips==3)
+ equal(con.params[8].values,resource("underground_interchange.con.lua").params[2].values,"shared underground angle choices")
+ assert(con.params[8].defaultIndex==3)
  for i=2,9 do assert(con.params[i].displayMode=="Horizontal") end
  for _,name in ipairs({"twin_terminus","through_station","underground_terminus"}) do
   assert(#resource(name..".con.lua").menuCategory.categories==0,"legacy menu entry hidden, not deleted")
@@ -108,8 +110,6 @@ return function(resource)
  end end end
  local api=require "mrnickert_ultimate_metro::/station_api_v1.lua"
  local undergroundAlignment=con.params[8]
- assert(undergroundAlignment.defaultIndex==2 and undergroundAlignment.values[1]=="LR_STATION_STREET_PARALLEL")
- assert(undergroundAlignment.values[2]=="LR_STATION_STREET_PERPENDICULAR")
  assert(undergroundAlignment.checkEnabledScript.fileName==con.params[6].checkEnabledScript.fileName)
  local alignment=con.params[9]
  assert(alignment.defaultIndex==1 and alignment.values[1]=="LR_STATION_STREET_PARALLEL")
@@ -152,7 +152,7 @@ return function(resource)
    equal(result,direct,"public station snapping matches the built-in builder")
    if placement~=1 then
     local before=script.updateFn({},params)
-    params.ulrUndergroundAlignment=1
+    params.ulrUndergroundAngle=2
     equal(script.updateFn({},params),before,"Underground alignment is ignored for other locations")
    end
   end end

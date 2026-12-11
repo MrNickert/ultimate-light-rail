@@ -1,4 +1,5 @@
 return function(resource)
+ local poleClearance=assert(loadfile(arg[1].."/tram_pole_clearance.lua"))()
  local api=require "mrnickert_ultimate_metro::/station_api_v1.lua"
  local function copy(v)
   if type(v)~="table" then return v end
@@ -98,12 +99,221 @@ return function(resource)
     elseif m.id=="::/assets/streets/tram_pole_crossbar.mdl" and placement=="surface" then
      assert(math.abs(t[14])==9.8,"mast outside new surface canopy")
      assert(math.abs(math.abs(t[14]+3.13368*t[6])-2.5)<1e-6,"contact wire location unchanged")
+     assert(t[11]==1,"covered surface mast retains native height")
+     assert(t[15]+poleClearance.minArmZ*t[11]>0.25+roof.boundingInfo.bbMax[3]+0.5,
+      "native crossbar clears the surface canopy by at least 0.5m, including approach masts")
     end
    end end
    assert(roofs==2*L/20 and posts>=4)
-   if placement=="elevated" or kind=="terminus" or L>=80 then assert(platforms>0) end
+   local plainLength=placement=="elevated" and L/2-9 or (kind=="through" and L/2-20 or L)
+   assert((platforms>0)==(plainLength>=20),"authored modules only when the fixed geometry leaves at least 20m")
   end end
  end end
+ local function covers(segments,first,last)
+  table.sort(segments,function(a,b)return a[1]<b[1]end)
+  for _,segment in ipairs(segments) do
+   assert(math.abs(segment[1]-first)<1e-8,"gap or overlap between geometry segments")
+   first=segment[2]
+  end
+  assert(math.abs(first-last)<1e-8,"geometry must reach the end of its range")
+ end
+ -- Exercise the actual Arcspan model IDs with both the original and opt-in
+ -- contracts. Infill models have the dedicated footprints from the kit guide.
+ local arcspan="mrnickert_arcspan_light_rail::/arcspan/"
+ local platformId=arcspan.."platform/platform20.mdl"
+ local canopyId=arcspan.."canopy/glass20.mdl"
+ local stripId=arcspan.."platform/stair_strip.mdl"
+ local headId=arcspan.."platform/terminus_head.mdl"
+ for _,fit in ipairs({false,true}) do
+ for _,placement in ipairs({"surface","elevated"}) do
+  local elevated=placement=="elevated"
+  for _,variant in ipairs({{"through",false,1},{"through",true,1},{"through",true,2},{"terminus",false,1}}) do
+   local kind,turnback,access=table.unpack(variant)
+   for _,L in ipairs({40,60,80,100,120}) do
+    local spec={apiVersion=1,placement=placement,stationType=kind,platformLength=L,turnback=turnback,
+     design={apiVersion=1,id="external_geometry",components={
+      platform={model=platformId,moduleLength=20,scaleLength=fit or nil,scaleWidth=fit and elevated or nil,
+       stairStripModel=fit and elevated and stripId or nil,terminusHeadModel=fit and headId or nil},
+      canopy={model=canopyId,moduleLength=20,scaleLength=fit or nil},
+     }}}
+    local params={seed=42,ulrPlatformAccess=access}
+    local custom=api.buildStation(spec,{},params)
+    spec.design=nil
+    equal(functional(custom),functional(api.buildStation(spec,{},params)),"external geometry preserves functional fields")
+    local sub=custom.subconstructions[1]
+    local approach=turnback and 30 or 10
+    local first=elevated and (kind=="terminus" and -30 or -approach) or 0
+    local last=elevated and (kind=="terminus" and L+4 or L+approach) or L
+    local stairFirst,stairLast=L/2-9,L/2+9
+    local floor=elevated and 12.25 or 0.25
+    local head=0
+    for _,side in ipairs({-1,1}) do
+     local canopy,inner,outer,centreBefore,centreAfter={},{},{},{},{}
+     for _,model in ipairs(sub.models) do
+      local t=model.transf
+      local id=model.id
+      local x,y=t[13],t[14]
+      if y==side*6.5 and (id==canopyId or id=="mrnickert_ultimate_metro::/elevated_platform_roof.mdl") then
+       local authored=id==canopyId
+       local span=(authored and 20 or 40)*t[1]
+       assert(t[15]+(authored and 0 or 1.1)==floor,"roof sections share the canopy origin")
+       if fit then assert(authored and t[1]>0 and t[1]<=1 and t[6]==1 and t[11]==1)
+       elseif authored then assert(t[1]==1 and t[6]==1 and t[11]==1 and x>=0 and x+span<=L)
+       else assert(x+span<=0 or x>=L,"core roof infill is outside the boarding span") end
+       canopy[#canopy+1]={x,x+span}
+      end
+      if id==headId then
+       assert(kind=="terminus" and x==L and y==0 and t[1]==1 and t[6]==1 and t[11]==1)
+       assert(t[15]+0.25==floor)
+       if side==1 then head=head+1 end
+      elseif id==stripId then
+       assert(elevated and x==stairFirst and t[1]==1 and t[6]==1 and t[11]==1 and t[15]+0.25==floor)
+       if y*side>0 then
+        local band=math.abs(y)
+        assert(math.abs(band-4.65)<1e-8 or math.abs(band-8.35)<1e-8)
+        local segments=band<6.5 and inner or outer
+        segments[#segments+1]={x,stairLast}
+       end
+      elseif id==platformId or id=="mrnickert_ultimate_metro::/surface_platform.mdl" then
+       local authored=id==platformId
+       if fit then assert(authored and t[1]>0 and t[1]<=1 and t[6]==1 and t[11]==1)
+       elseif authored then assert(t[1]==1 and t[6]==1 and t[11]==1 and x>=0 and x+20<=L) end
+       if side==1 and t[2]>0 then
+        assert(kind=="terminus" and not elevated and x+t[5]*2.5==L and x-t[5]*2.5==L+5)
+        assert(y==-9 and y+t[2]*40==9 and math.abs(t[11]*1.1-floor)<1e-8)
+        head=head+1
+       elseif side==1 and y==0 and t[1]>0 then
+        assert(kind=="terminus" and elevated and x==L and x+t[1]*40==last and t[6]*5==8)
+        assert(math.abs(t[15]+t[11]*1.1-floor)<1e-8)
+        head=head+1
+       elseif y*side>0 and t[2]==0 then
+        local span=(authored and 20 or 40)*t[1]
+        local minY,maxY=math.abs(y)-2.5*t[6],math.abs(y)+2.5*t[6]
+        assert(math.abs(t[15]+(authored and 0.25 or 1.1*t[11])-floor)<1e-8)
+        if elevated and x<stairLast-1e-8 and x+span>stairFirst+1e-8 then
+         assert(maxY<=5.3+1e-8 or minY>=7.7-1e-8,"platform model cannot cover the stair opening")
+        end
+        local segment={x,x+span}
+        if minY<=4.65 and maxY>=4.65 then inner[#inner+1]=segment end
+        if minY<=8.35 and maxY>=8.35 then outer[#outer+1]=segment end
+        if minY<=6.5 and maxY>=6.5 then
+         local centre=x+span<=stairFirst+1e-8 and centreBefore or centreAfter
+         centre[#centre+1]=segment
+        end
+       end
+      elseif id=="mrnickert_ultimate_metro::/surface_underpass.mdl" and y*side>0 then
+       assert(not elevated and kind=="through" and access==1 and x==L/2-20)
+       inner[#inner+1]={x,x+40};outer[#outer+1]={x,x+40}
+      end
+     end
+     covers(canopy,first,last)
+     covers(inner,first,last)
+     covers(outer,first,last)
+     if elevated then
+      covers(centreBefore,first,stairFirst)
+      covers(centreAfter,stairLast,last)
+     end
+    end
+    assert(head==(kind=="terminus" and 1 or 0),"one flush Terminus head joins the side platforms")
+   end
+  end
+ end
+ end
+ -- Automatic fitting uses the same model for straight platforms, open
+ -- surrounds and heads. Exercise the native fallback with width disabled.
+ local autoPlatform="test_kit::/repeatable_platform.mdl"
+ local stairsId="mrnickert_ultimate_metro::/surface_underpass_stairs.mdl"
+ local nativeUnderpassId="mrnickert_ultimate_metro::/surface_underpass.mdl"
+ local stairModel=resource("surface_underpass_stairs.mdl")
+ equal(stairModel.collider,resource("surface_underpass.mdl").collider,"same underpass placement envelope")
+ local glass,treads=0,0
+ for _,node in ipairs(stairModel.lods[1].node.children) do
+  local t=node.transf
+  if node.name:find("stair_glass",1,true) then glass=glass+1
+  elseif node.name:find("_tread_",1,true) then
+   treads=treads+1
+   assert(t[13]>=13.75 and t[13]+6*t[1]<=26.25+1e-8)
+   assert(t[15]<1.1 and t[15]>-2.9 and t[14]==-0.95 and t[6]*4==1.9)
+  else assert(t[15]<1.1 or 4*t[6]<=0.05) end
+ end
+ assert(glass==3 and treads==38,"separate stairs include both flights and original guards")
+ for _,placement in ipairs({"surface","elevated"}) do
+  local elevated=placement=="elevated"
+  for _,kind in ipairs({"through","terminus"}) do
+   for _,L in ipairs({40,60,80,100,120}) do
+    local platform={model=autoPlatform,moduleLength=20,scaleLength=true,scaleWidth=true}
+    local spec={apiVersion=1,placement=placement,stationType=kind,platformLength=L,
+     design={apiVersion=1,id="automatic_fit",components={platform=platform}}}
+    local params={seed=42}
+    local auto=api.buildStation(spec,{},params)
+    platform.scaleWidth=false
+    local lengthOnly=api.buildStation(spec,{},params)
+    platform.scaleWidth=nil
+    equal(lengthOnly,api.buildStation(spec,{},params),"omitted width keeps the length-only fallback")
+    equal(functional(auto),functional(lengthOnly),"automatic infill is visual only")
+    local count={head=0,strip=0,stairs=0,native=0}
+    local legacyStairs={}
+    for _,model in ipairs(lengthOnly.subconstructions[1].models) do
+     if model.id==nativeUnderpassId then legacyStairs[model.transf[14]]=model.transf end
+    end
+    local x0=L/2-20
+    local mouths=elevated and {{L/2-9,L/2+9,1.2}} or {{x0+13.75,x0+17,1},{x0+23,x0+26.25,1}}
+    local width=mouths[1][3]
+    local strips={{},{}}
+    for _,model in ipairs(auto.subconstructions[1].models) do
+     local t=model.transf
+     if model.id==stairsId then
+      count.stairs=count.stairs+1
+      equal(t,legacyStairs[t[14]],"stair visual uses the native origin")
+     elseif model.id==autoPlatform then
+      assert(t[11]==1 and t[15]==(elevated and 12 or 0))
+      if t[2]>0 then
+       count.head=count.head+1
+       local depth,span=elevated and 4 or 5,elevated and 8 or 18
+       assert(t[13]+2.5*t[5]==L and t[13]-2.5*t[5]==L+depth)
+       assert(t[14]==-span/2 and t[14]+20*t[2]==span/2)
+      elseif kind=="through" or elevated then
+       local x,y,finish=t[13],math.abs(t[14]),t[13]+20*t[1]
+       local half=2.5*t[6]
+       for _,mouth in ipairs(mouths) do
+        if x<mouth[2]-1e-8 and finish>mouth[1]+1e-8 then
+         assert(y+half<=6.5-width+1e-8 or y-half>=6.5+width-1e-8,"floor intersects a stair mouth")
+         assert(math.abs(t[6]*5-(2.5-width))<1e-8)
+         assert(math.abs(math.abs(y-6.5)-(2.5+width)/2)<1e-8)
+         assert(x==mouth[1] and math.abs(finish-mouth[2])<1e-8)
+         count.strip=count.strip+1
+        end
+       end
+       if t[14]>0 then
+        for i,probe in ipairs({4.4,8.6}) do
+         if probe>y-half and probe<y+half then strips[i][#strips[i]+1]={x,finish} end
+        end
+       end
+      end
+     elseif model.id==nativeUnderpassId or model.id=="mrnickert_ultimate_metro::/surface_platform.mdl" then
+      count.native=count.native+1
+     end
+    end
+    assert(count.native==0)
+    assert(count.head==(kind=="terminus" and 1 or 0))
+    assert(count.stairs==((not elevated and kind=="through") and 2 or 0))
+    assert(count.strip==(elevated and 4 or kind=="through" and 8 or 0))
+    if elevated or kind=="through" then
+     for _,segments in ipairs(strips) do
+      covers(segments,elevated and (kind=="terminus" and -30 or -10) or 0,
+       elevated and (kind=="terminus" and L+4 or L+10) or L)
+     end
+    end
+    if not elevated and kind=="through" then
+     platform.scaleWidth=true
+     params.ulrPlatformAccess=2
+     for _,model in ipairs(api.buildStation(spec,{},params).subconstructions[1].models) do
+      assert(model.id~=stairsId and model.id~=nativeUnderpassId,"at-grade crossing needs no stair geometry")
+     end
+    end
+   end
+  end
+ end
  -- Shelters must also fit when a short station retains its default shelter
  -- under a new roof. Reference shelter minY=-1.08571, maxY=1.30928;
  -- canopy column radius=0.166464m and outer elevated railing is y=9.25.
@@ -144,5 +354,17 @@ return function(resource)
   end end
   assert(roofs==(appearance==1 and 8 or 0),"independent example changes actual components")
  end
- print("PASS: component contract on 40 surface/elevated combinations; optional removal, unscaled 20m modules, surface canopies, safe fixed stairs/masts and unchanged functional output.")
+ for _,bad in ipairs({
+  {canopy={model=canopyId,moduleLength=20,scaleLength="yes"}},
+  {canopy={model=canopyId,moduleLength=20,scaleWidth=true}},
+  {platform={model=platformId,moduleLength=20,scaleWidth="yes"}},
+  {shelter={model=canopyId,scaleLength=true}},
+  {platform={model=platformId,moduleLength=20,stairStripModel=stripId}},
+  {platform={model=platformId,moduleLength=20,terminusHeadModel="unqualified.mdl"}},
+ }) do
+  local ok=pcall(api.buildStation,{apiVersion=1,placement="surface",stationType="terminus",platformLength=80,
+   design={apiVersion=1,id="invalid_fit",components=bad}},{},{seed=42})
+  assert(not ok,"reject invalid fitting options")
+ end
+ print("PASS: component contract, Arcspan fit, automatic platform surrounds and heads, original underpass fallback, and identical functional output.")
 end

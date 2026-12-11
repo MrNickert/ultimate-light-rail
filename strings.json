@@ -11,7 +11,7 @@
     "METRO_UNDERGROUND_TERMINUS_DESC": "Two 80m platforms at 18m depth, scissors crossover and surface pedestrian entrance. Connect ordinary electric tramtrack in a tunnel. Straight station tracks: 80 km/h; crossover: 40 km/h. Pedestrian entrance above the closed head; track connection at the opposite crossover end.",
     "METRO_THROUGH_NAME": "Light Rail Through Station",
     "METRO_THROUGH_DESC": "Two 80m side platforms with a pedestrian underpass. Connect ordinary electric tramtrack at both ends. Each platform offers street access near the front, middle and back; nearby streets connect automatically.",
-    "LR_TRACK_NAME": "Light Rail Track",
+    "LR_TRACK_NAME": "ULR Tram",
     "LR_TRACK_DESC": "Double tram track with low metal fences along both sides. Connects to ordinary tram tracks and road crossings. Available from 1925.",
     "LR_FENCE_NAME": "Light Rail Fence",
     "LR_FENCE_DESC": "Low metal fence for the outside of light rail tracks.",
@@ -53,7 +53,18 @@
     "LR_STATION_ELEVATED_TOOLTIP": "Covered platforms 12 m above ground, with one central entrance and stairs from street level. Connect tram tracks on bridges.",
     "ULR_UI_MENU": "Light Rail",
     "ULR_SHOW_LIGHT_RAIL_LINES": "Show Light Rail Lines",
-    "ULR_UI_SEARCH": "Search..."
+    "ULR_UI_SEARCH": "Search...",
+    "LR_VARIABLE_TRACKS": "Tracks",
+    "LR_VARIABLE_CONNECTIONS": "Connections",
+    "LR_VARIABLE_ISLAND": "Island platforms",
+    "ULR_RAIL_TRACK_NAME": "ULR Light Rail",
+    "ULR_RAIL_TRACK_DESC": "Electrified native railway with ULR tram-style paving, low outer fences and tram overhead lines. Supports railway signals and rail-capable Light Rail vehicles; ordinary trams cannot use this track. Parallel track spacing: 6 m. Available from 1925.",
+    "ULR_DOUBLE_TEST_NAME": "ULR Light Rail - Double Track Test",
+    "ULR_DOUBLE_TEST_DESC": "Place a straight pair of native railway tracks in one preview and one confirmation. Includes outer fences and shared overhead supports. Test version: fixed-length level sections; no station.",
+    "ULR_DOUBLE_LENGTH": "Length",
+    "ULR_DOUBLE_CONNECTION": "Connection test",
+    "ULR_DOUBLE_RAIL_ENDS": "Separate railway ends",
+    "ULR_DOUBLE_TRAM_ENDS": "Shared tram/road ends"
   },
   "nl": {
     "METRO_TERMINUS_NAME": "Lightrailkopstation",
@@ -67,7 +78,7 @@
     "METRO_UNDERGROUND_TERMINUS_DESC": "Twee perrons van 80 meter op 18 meter diepte, kruiswissel en voetgangerstoegang vanaf straatniveau. Sluit gewone elektrische tramtrack in een tunnel aan. Rechte stationssporen: 80 km/u; wissel: 40 km/u. Voetgangerstoegang boven de gesloten kop; spooraansluiting aan de tegenoverliggende wisselzijde.",
     "METRO_THROUGH_NAME": "Doorgaand lightrailstation",
     "METRO_THROUGH_DESC": "Twee zijperrons van 80 meter met een voetgangersonderdoorgang. Sluit gewone elektrische tramtrack aan op beide uiteinden. Elk perron heeft straataansluitingen bij begin, midden en einde; nabijgelegen wegen sluiten automatisch aan.",
-    "LR_TRACK_NAME": "Lightrailspoor",
+    "LR_TRACK_NAME": "ULR Tram",
     "LR_TRACK_DESC": "Dubbel tramspoor met lage metalen hekken aan beide kanten. Sluit aan op gewone tramsporen en wegkruisingen. Beschikbaar vanaf 1925.",
     "LR_FENCE_NAME": "Lightrailhek",
     "LR_FENCE_DESC": "Laag metalen hek voor de buitenkant van lightrailsporen.",
@@ -109,6 +120,17 @@
     "LR_STATION_ELEVATED_TOOLTIP": "Overdekte perrons op 12 m hoogte, met één centrale ingang en trappen vanaf straatniveau. Sluit tramsporen op bruggen aan.",
     "ULR_UI_MENU": "Light Rail",
     "ULR_SHOW_LIGHT_RAIL_LINES": "Toon lightraillijnen",
-    "ULR_UI_SEARCH": "Zoeken..."
+    "ULR_UI_SEARCH": "Zoeken...",
+    "LR_VARIABLE_TRACKS": "Aantal sporen",
+    "LR_VARIABLE_CONNECTIONS": "Aansluitpunten",
+    "LR_VARIABLE_ISLAND": "Eilandperrons",
+    "ULR_RAIL_TRACK_NAME": "ULR Light Rail",
+    "ULR_RAIL_TRACK_DESC": "Geëlektrificeerd native treinspoor met ULR-trambedding, lage buitenhekken en trambovenleiding. Ondersteunt spoorseinen en Light Rail-voertuigen die op treinspoor kunnen rijden; gewone trams kunnen dit spoor niet gebruiken. Parallelle spoorafstand: 6 m. Beschikbaar vanaf 1925.",
+    "ULR_DOUBLE_TEST_NAME": "ULR Light Rail - Dubbelspoortest",
+    "ULR_DOUBLE_TEST_DESC": "Plaats twee rechte native treinsporen in één preview en één bevestiging. Inclusief buitenhekken en gedeelde bovenleidingssteunen. Testversie: vlakke stukken met vaste lengte; geen station.",
+    "ULR_DOUBLE_LENGTH": "Lengte",
+    "ULR_DOUBLE_CONNECTION": "Aansluitproef",
+    "ULR_DOUBLE_RAIL_ENDS": "Losse treinspooreinden",
+    "ULR_DOUBLE_TRAM_ENDS": "Gedeelde tram-/wegaansluiting"
   }
 }

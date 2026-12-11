@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "integration": "additive-native-recipes",
+  "nativeSources": {
+    "gui/game_bar/game_bar.tl": "bb248e1c17d4e224d307c82fed7c5730ebe284665608ac3eb2bf4be65e8a2fe0",
+    "gui/construction/construction.tl": "fead2794a727f05bef7e08d9ced7fce6fa6e25d82233eaf719b1ab8c725c203f"
+  },
+  "registeredRecipes": {
+    "bar": [],
+    "construction": []
+  },
+  "animations": {
+    "bar": [],
+    "construction": []
+  },
+  "barLayout": {
+    "anchorSpan": 15,
+    "groupOffset": 9,
+    "buttonOffset": 8
+  },
+  "constructionLayout": {
+    "contentOffset": -1
+  },
+  "iconSourceSha256": "8eaa246dab7c160b7f8b29e577683ee07997484104c66eea9b2c0a220363c75d"
+}

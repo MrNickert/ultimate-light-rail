@@ -11,6 +11,13 @@ return function(capture,params)
  local level=-(tonumber(params.depth) or 1)
  local length=lengths[tonumber(params.platformLength) or 3] or 80
  local isThrough=tonumber(params.stationType)==1
+ local variable=require "mrnickert_ultimate_metro::/station_variable_config.lua"
+ local spec={placement=placement,stationType=isThrough and "through"or "terminus",platformLength=length,
+  turnback=isThrough and tonumber(params.turnback)==2,fence=placement~="underground"and tonumber(params.fence or 2)~=1}
+ local options=variable.read(params,spec)
+ if options then
+  return require("mrnickert_ultimate_metro::/station_variable_builder.lua").build(spec,params,options)
+ end
  return api.buildStation({
   apiVersion=1,
   placement=placement,
