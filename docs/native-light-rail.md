@@ -5,8 +5,9 @@
 ULR Tram keeps its existing STREET resource and identifiers. ULR Light Rail uses
 the accepted single-lane native TRACK resource, railway signals and native railway
 routing. Double is the default, Single remains available, and centers are fixed at
-6 m. The existing network selector chooses the actual native ULR Rail or ULR Tram
-definition rather than swapping the action type of a copied definition.
+5 m. The ULR toolbar adds only Single/Double; ULR Tram remains a separate catalogue entry.
+Known parallel-builder controls are hidden for ULR while their native indices are retained.
+Their extra jobs are disabled only while this ULR rail is selected.
 
 The implementation adapts Parallelism at commit
 `7099a0122e26e87651ea72679b27c7a4936c39d7` (MIT, copyright 2026 Imsvale):
@@ -22,7 +23,7 @@ The implementation adapts Parallelism at commit
 - Native proposal events validate and place the primary. The imported lifecycle
   waits for insertion and builds the single extra rail separately. ULR settings
   events are scoped to this rail resource, capped at two, with fixed right side
-  and 6 m centers. Single, other rails and Tram never start a parallel job.
+  and 5 m centers. Single, other rails and Tram never start a parallel job.
 - The profile's lane configurations, road style, edge decorations and distance
   are carried through by the upstream planner. ULR meshes, materials, paving,
   fences and catenary assets have not changed.
@@ -37,8 +38,8 @@ profiles have been removed from the runtime package and installer.
 `python scripts/test_native_builder.py --baseline ../baseline` exercises the
 actual imported planner on the ULR profile, native-action identity, collision
 verdicts, duplicate-preview guards, count/spacing limits and deferred placement.
-It also runs the upstream geometry/chain tests. The 284 baseline files outside
-this feature, including stations/API and accepted rail assets, remain identical.
+It also runs the upstream geometry/chain tests. The baseline files outside
+this feature, including stations/API remain identical; the native rail profile/style now use 5 m spacing and a thin tram support wire.
 These tests use Lua API fixtures; they do not simulate TF3's C++ UI/network engine.
 
 Before release, fully restart TF3 and check selecting ULR Light Rail, a straight

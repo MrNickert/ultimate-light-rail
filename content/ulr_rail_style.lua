@@ -13,7 +13,7 @@ return function(previewPair)
   sleeperModel="mrnickert_ultimate_metro::/ulr_rail_empty.mdl",
   bumperModel="::/infrastructure/track/standard/bumper_standard.mdl",
   switchSignalModel="::/infrastructure/track/standard/switch_box_standard.mdl",
-  trackDistance=6,
+  trackDistance=previewPair and 6 or 5,
   trackStraightModel={"mrnickert_ultimate_metro::/ulr_rail_2m.mdl","mrnickert_ultimate_metro::/ulr_rail_4m.mdl",
    "mrnickert_ultimate_metro::/ulr_rail_8m.mdl","mrnickert_ultimate_metro::/ulr_rail_16m.mdl"},
   -- Native tram crossbar endpoint is at Z=5.20m; railway default 6.447m floats above it.
@@ -21,8 +21,8 @@ return function(previewPair)
    catenaryMinPoleDistance=0.9,catenaryPoleDistance=24,
    catenaryPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_pole.mdl",
    catenaryMultiPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_pole.mdl",
-   catenaryMultiInnerPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_inner_pole.mdl",
-   catenaryMultiGirderModel="mrnickert_ultimate_metro::/ulr_rail_empty.mdl"},
+   catenaryMultiInnerPoleModel="mrnickert_ultimate_metro::/ulr_rail_empty.mdl",
+   catenaryMultiGirderModel="mrnickert_ultimate_metro::/ulr_rail_tram_span.mdl"},
   materials={
    ballast={name="::/infrastructure/street/tram/mat/new_medium_tram_paving.mtl",size={2,2}},
    catenaryMaterial="::/infrastructure/street/shared/mat/tram_cable.mtl",

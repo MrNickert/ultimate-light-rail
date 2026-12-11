@@ -12,7 +12,7 @@ return function(previewPair)
   laneConfigs={
    {forward=true,height=0.014,width=6,offset=0,speed=100/3.6,transportModes=modes},
   },
-  trackDistance=6,
+  trackDistance=previewPair and 6 or 5,
   borderGroundTex="::/infrastructure/street/shared/street_border.gtex",
   fillGroundTex="::/infrastructure/street/shared/street_fill.gtex",
   sidewalkFillGroundTex="::/infrastructure/street/shared/street_sidewalk_fill.gtex",

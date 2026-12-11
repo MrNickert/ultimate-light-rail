@@ -66,12 +66,9 @@
     "ULR_DOUBLE_RAIL_ENDS": "Separate railway ends",
     "ULR_DOUBLE_TRAM_ENDS": "Shared tram/road ends",
     "ULR_NATIVE_NAME": "ULR Light Rail",
-    "ULR_NATIVE_LIGHT_RAIL": "Light Rail",
-    "ULR_NATIVE_TRAM": "Tram",
     "ULR_NATIVE_DOUBLE": "Double",
     "ULR_NATIVE_SINGLE": "Single",
     "Junctions too close together? Try more spacing.": "Junctions too close together? Try more spacing.",
-    "ULR_NATIVE_NETWORK": "Network type",
     "ULR_NATIVE_TRACKS": "Tracks"
   },
   "nl": {
@@ -141,12 +138,9 @@
     "ULR_DOUBLE_RAIL_ENDS": "Losse treinspooreinden",
     "ULR_DOUBLE_TRAM_ENDS": "Gedeelde tram-/wegaansluiting",
     "ULR_NATIVE_NAME": "ULR Light Rail",
-    "ULR_NATIVE_LIGHT_RAIL": "Light Rail",
-    "ULR_NATIVE_TRAM": "Tram",
     "ULR_NATIVE_DOUBLE": "Dubbel",
     "ULR_NATIVE_SINGLE": "Enkel",
     "Junctions too close together? Try more spacing.": "Liggen de kruisingen te dicht bij elkaar? Probeer meer tussenruimte.",
-    "ULR_NATIVE_NETWORK": "Netwerktype",
     "ULR_NATIVE_TRACKS": "Sporen"
   }
 }

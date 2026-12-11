@@ -542,35 +542,42 @@ end
 local injectPreview = false
 
 
-local definitions={}
-local function makeParams(definition)
+local function stripExtras(definition)
+ local kept={}
+ for _,p in ipairs(definition.params or{})do
+  local k=p.key or ""
+  if k~="ulrRailNetwork"then
+   if k:find("^parallelTracks")or k:find("^parallelism")then
+    -- Keep native indices and the other mod's presence markers stable.
+    local hidden={};for key,value in pairs(p)do hidden[key]=value end
+    hidden.checkEnabledFn=function()return "Hidden"end;hidden.onChangeFn=nil
+    kept[#kept+1]=hidden
+   else kept[#kept+1]=p end
+  end
+ end
+ definition.params=kept
+end
+local function makeParams()
  local enum=api.type.enum
  local function param(key,name,values,numbers,default)
   return {group="ulrRail",key=key,name=name,values=values,numbers=numbers,
    defaultIndex=default,uiType=enum.ScriptParamType.Button,location=enum.ScriptParamLocation.Toolbar,
    yearFrom=0,yearTo=0,resetOnDefinitionChange=true,resetOnCategoryChange=true,resetOnMenuClose=true}
  end
- local network=param("ulrRailNetwork",_("ULR_NATIVE_NETWORK"),{_("ULR_NATIVE_LIGHT_RAIL"),_("ULR_NATIVE_TRAM")},nil,definition.resName==shared.RAIL and 1 or 2)
- network.onChangeFn=function(value,api_)
-  local target=definitions[value==2 and shared.TRAM or shared.RAIL]
-  -- Select the real native resource definition; do not copy it or swap action types.
-  if target and target.resName~=definition.resName then api_.setActiveDefinition(target,api_.getCategory(),"light_rail")end
- end
  local count=param(shared.KEY_COUNT,_("ULR_NATIVE_TRACKS"),{_("ULR_NATIVE_DOUBLE"),_("ULR_NATIVE_SINGLE")},{2,1},1)
- count.checkEnabledFn=function()return definition.resName==shared.RAIL and "Enabled"or"Hidden"end
  local redraw=param(shared.KEY_REDRAW,"",{""},{0},1)
  redraw.checkEnabledFn=function()return "Hidden"end
- return {network,count,redraw}
+ return {count,redraw}
 end
 local function addParams(list)
  for _,definition in ipairs(list)do
-  if definition.resName==shared.RAIL or definition.resName==shared.TRAM then
-   definitions[definition.resName]=definition
+  if shared.isRail(definition)then
+   stripExtras(definition)
    local has=false
    for _,p in ipairs(definition.params or{})do if p.key==shared.KEY_COUNT then has=true end end
    if not has then
     definition.params=definition.params or{}
-    for _,p in ipairs(makeParams(definition))do definition.params[#definition.params+1]=p end
+    for _,p in ipairs(makeParams())do definition.params[#definition.params+1]=p end
    end
   end
  end
@@ -582,16 +589,22 @@ function patch.install()
  local getTrackDefinitions=construction_react_util.getTrackDefinitions
  local getStreetDefinitions=construction_react_util.getStreetDefinitions
  construction_react_util.getTrackDefinitions=function(...)return addParams(getTrackDefinitions(...))end
- construction_react_util.getStreetDefinitions=function(...)return addParams(getStreetDefinitions(...))end
  local getActionParams=construction_react_util.getActionParams
  construction_react_util.getActionParams=function(definition,params,...)
   local builder=shared.isRail(definition)and shared.TRACK_BUILDER or nil
+  if builder then stripExtras(definition)end
   local count=builder and params.mode~=2 and (params[shared.KEY_COUNT]==1 and 1 or 2)or 1
   local side,spacing,reverse=shared.SIDE_RIGHT,shared.GAP,false
   api.gui.fireGuiScriptEvent(shared.EVENT_ID,shared.EVENT_SET_PARAMS,{
    builder=builder,count=count,side=side,spacing=spacing,reverse=false,resName=definition and definition.resName})
   -- Native action and parameter references are forwarded exactly as in Parallelism.
   local result=getActionParams(definition,params,...)
+  if builder then
+   -- Known parallel-builder mods keep their ordinary settings outside ULR.
+   -- Their late-added controls and extra jobs are suppressed only for this rail.
+   api.gui.fireGuiScriptEvent("parallel_tracks","parallel_tracks.settings",{count=0,side=1,distance=5})
+   api.gui.fireGuiScriptEvent("parallelism","parallelism.setParams",{count=1,builder=shared.TRACK_BUILDER,resName=definition.resName})
+  end
 		local actionParams = result and result.constructionActionParams
 		if builder and count > 1 and actionParams and actionParams.getProposalStringsFn then
 			-- (repository, isGamepadMode, refParams, entity, notifications, refSublistParams)
@@ -808,7 +821,7 @@ function patch.install()
 		return result
 	end
 
- shared.log("Parallelism adapter installed: ULR only, max 2 tracks, centers 6 m")
+ shared.log("Parallelism adapter installed: ULR only, max 2 tracks, centers 5 m")
  return true
 end
 return patch

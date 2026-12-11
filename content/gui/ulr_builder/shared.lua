@@ -117,8 +117,8 @@ function shared.showPreview() return true end
 function shared.maxCount(_builder) return 2 end
 shared.RAIL="mrnickert_ultimate_metro::/ulr_light_rail.street_template"
 shared.TRAM="mrnickert_ultimate_metro::/lightrail_fenced.street_template"
-shared.SPACING=6
-shared.GAP=0 -- accepted ULR profile: lane width 6 m, centers 6 m apart
+shared.SPACING=5
+shared.GAP=nil -- use native trackDistance (5 m), not lane width (6 m)
 function shared.isRail(def) return def and def.resName==shared.RAIL and def.action=="ACTION_TRACK_BUILDER_UPGRADER" end
 -- a short fingerprint of a (long) string, to compare drag signatures in the log
 function shared.fingerprint(s)

@@ -10,7 +10,7 @@ Tram-based light rail for Transport Fever 3, with a dedicated construction menu,
 
 ## Native Light Rail builder (development)
 
-ULR Light Rail now uses the native railway drawing tool with **Network type: Light Rail / Tram** and **Tracks: Double / Single**. A fresh Light Rail selection defaults to Double, using 6 m spacing and an extra live preview; the native first rail is followed by a separately validated second placement. ULR Tram and existing stations retain their original network. In-game acceptance is pending; see [implementation, limits and test checklist](docs/native-single-double-builder.md).
+ULR Light Rail now uses the native railway drawing tool with **Tracks: Double / Single**. A fresh Light Rail selection defaults to Double, using 5 m spacing and an extra live preview; the native first rail is followed by a separately validated second placement. ULR Tram and existing stations retain their original network. In-game acceptance is pending; see [implementation, limits and test checklist](docs/native-single-double-builder.md).
 
 ## Playing
 
@@ -85,7 +85,7 @@ The [publication package](publication/README.md) contains the English mod.io pag
 ### Native ULR Light Rail builder (integration awaiting in-game validation)
 
 ULR Light Rail uses the native railway builder with Double (default) or Single,
-fixed 6 m centers, and the existing ULR profile, paving, fences and tram-style
+fixed 5 m centers, and the existing ULR profile, paving, fences and tram-style
 catenary. The native menu/preview and deferred parallel placement are adapted from
 Imsvale's MIT-licensed Parallelism. The second rail is placed separately after the
 primary is in the world. The temporary selection diagnostic profiles were removed.

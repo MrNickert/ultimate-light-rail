@@ -41,23 +41,23 @@ local S=require(core.."gui/ulr_builder/shared.lua")
 local P=require(core.."gui/ulr_builder/planner.lua")
 local G=require(core.."gui/ulr_builder/geometry.lua")
 
-template.roadType=1;template.minCurveRadiusBuild=55;template.minCurveRadius=40
+template.trackDistance=5;template.roadType=1;template.minCurveRadiusBuild=55;template.minCurveRadius=40
 local straight={p0=vec(0,0),p1=vec(100,0),t0=vec(100,0),t1=vec(100,0)}
-local comp={roadType=1,roadTemplate=S.RAIL,roadStyle=template.streetStyle,node0=-101,node1=-102,position0=straight.p0,position1=straight.p1,tangent0=straight.t0,tangent1=straight.t1,type=0,typeIndex=0,distance=6,laneConfigs=template.laneConfigs,edgeDecorations={{'outer-fence',false},{'outer-fence',true}}}
+local comp={roadType=1,roadTemplate=S.RAIL,roadStyle=template.streetStyle,node0=-101,node1=-102,position0=straight.p0,position1=straight.p1,tangent0=straight.t0,tangent1=straight.t1,type=0,typeIndex=0,distance=5,laneConfigs=template.laneConfigs,edgeDecorations={{'outer-fence',false},{'outer-fence',true}}}
 local source={entity=101,type=0,comp=comp}
 local raw={addedNodes={{entity=-101,comp={position=straight.p0}},{entity=-102,comp={position=straight.p1}}},addedSegments={source},removedSegments={},removedNodes={},nodeConfigsToAdd={},nodeConfigsToRemove={}}
 local saved=deep(raw)
 local drawn=P.collectDrawnSegments(raw,1);assert(#drawn==1)
-assert(S.maxCount('trackBuilder')==2 and P.parallelDistance(S.RAIL,S.GAP)==6)
-local offsets=G.offsets(2,S.SIDE_RIGHT,6);assert(#offsets==1 and offsets[1]==6)
-local proposal,stats=P.makeProposal(drawn,offsets,nil,false,{step=6})
+assert(S.maxCount('trackBuilder')==2 and P.parallelDistance(S.RAIL,S.GAP)==5)
+local offsets=G.offsets(2,S.SIDE_RIGHT,5);assert(#offsets==1 and offsets[1]==5)
+local proposal,stats=P.makeProposal(drawn,offsets,nil,false,{step=5})
 assert(#stats.problems==0 and stats.edges>0)
 assert(#proposal.streetProposal.edgesToAdd==1)
 local extra=proposal.streetProposal.edgesToAdd[1].comp
-assert(math.abs(extra.position0.y)==6 and extra.roadTemplate==S.RAIL)
+assert(math.abs(extra.position0.y)==5 and extra.roadTemplate==S.RAIL)
 equal(extra.laneConfigs,template.laneConfigs,'ULR lanes retained')
 equal(extra.edgeDecorations,comp.edgeDecorations,'ULR fences retained')
-assert(extra.distance==6 and extra.roadStyle==comp.roadStyle)
+assert(extra.distance==5 and extra.roadStyle==comp.roadStyle)
 local combined=P.joinWithBuilder(raw,proposal,S.RAIL)
 assert(#combined.streetProposal.edgesToAdd==2)
 equal(raw,saved,'live proposal immutable')
@@ -86,7 +86,9 @@ assert(paramsByKey.ulrRailTracks.numbers[1]==2 and paramsByKey.ulrRailTracks.num
 for _,p in ipairs(rail.params)do if p.key:find('^ulrRail')then assert(p.yearFrom==0 and p.yearTo==0)end end
 local refs={hasExpired=function()return false end,get=function()return{getIdentity=function()return 1 end,getApi=function()return{getParamByKey=function()return{index=1,value=0}end,changeParam=function()end}end}end}
 local params={mode=1,ulrRailTracks=2}
+rail.params[#rail.params+1]={key='parallelTracksEnabled'};rail.params[#rail.params+1]={key='parallelismSpacing'}
 local result=util.getActionParams(rail,params,nil,false,refs,nil,nil,refs)
+for _,p in ipairs(rail.params)do if p.key:find('^parallel')then assert(p.checkEnabledFn({})=='Hidden'and p.onChangeFn==nil)end end
 assert(nativeCalls[#nativeCalls].def==rail and nativeCalls[#nativeCalls].params==params and nativeCalls[#nativeCalls].result==result)
 local clean={errorState={critical=false,messages={},warnings={}},collisionInfo={collisionEntities={}}}
 local idle={addedNodes={},addedSegments={},removedSegments={},removedNodes={},nodeConfigsToAdd={},nodeConfigsToRemove={}}
@@ -111,9 +113,7 @@ assert(guiEvents[#guiEvents].param.count==1)
 assert(#builtin.ActionDescriptor{tool='construction-menu-light_rail',children={}}.children==0)
 util.getActionParams(other,params);assert(guiEvents[#guiEvents].param.count==1)
 assert(nativeCalls[#nativeCalls].params==params and #other.params==1)
-local selected
-paramsByKey.ulrRailNetwork.onChangeFn(2,{getCategory=function()return 1 end,setActiveDefinition=function(d)selected=d end})
-assert(selected==tram,'network switch must select real native Tram definition')
+assert(not paramsByKey.ulrRailNetwork and #tram.params==1)
 -- Lifecycle uses the imported insertion wait and separate build, scoped and capped.
 local applied=false;local plannedOffsets;local runtimeBuilds=0
 P.collectDrawnSegments=function()return drawn end
@@ -132,10 +132,10 @@ local refusal=event('trackBuilder','builder.proposalCreate',{{proposal=raw},clea
 assert(refusal and next(refusal.errorMessages),'preview collision must block primary placement')
 verdict.critical=false;verdict.message=nil;event(S.EVENT_ID,S.EVENT_PREVIEW_VERDICT,verdict)
 event('trackBuilder','builder.proposalApply',{{proposal=raw},clean});runtime.guiUpdate();assert(not deferred)
-applied=true;runtime.guiUpdate();assert(deferred and #plannedOffsets==1 and plannedOffsets[1]==6)
+applied=true;runtime.guiUpdate();assert(deferred and #plannedOffsets==1 and plannedOffsets[1]==5)
 for _,c in ipairs(calls)do if c.kind=='build'then runtimeBuilds=runtimeBuilds+1;assert(#c.proposal.streetProposal.edgesToAdd==1)end end
 assert(runtimeBuilds==1);deferred({},true);deferred=nil
 runtime.guiUpdate();assert(not deferred,'no duplicate second build')
 event(S.EVENT_ID,S.EVENT_SET_PARAMS,{resName='other::/track',builder='trackBuilder',count=99})
 event('trackBuilder','builder.proposalApply',{{proposal=raw},clean});runtime.guiUpdate();assert(not deferred)
-print('PASS: imported planner at 6m, preserved ULR appearance, native references, preview guards, count cap, insertion wait and ULR-only separate build')
+print('PASS: imported planner at 5m, preserved ULR appearance, native references, preview guards, count cap, insertion wait and ULR-only separate build')
