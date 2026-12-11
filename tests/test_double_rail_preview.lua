@@ -34,7 +34,7 @@ end
 local descriptor=resource("ulr_double_rail_test.con.lua")
 assert(#descriptor.params==2 and descriptor.params[1].defaultIndex==2)
 assert(descriptor.params[2].key=="ulrDoubleConnection" and descriptor.params[2].defaultIndex==1)
-assert(descriptor.menuCategory.categories[1].category=="ulr_stations")
+assert(#descriptor.menuCategory.categories==0,"retired test is load-only")
 assert(descriptor.updateScript.fileName==core.."ulr_double_rail_test.script@updateFn")
 local build=require(core.."ulr_double_rail_test.lua")
 for _,L in ipairs({40,80,120,160,240})do
@@ -101,6 +101,5 @@ local c=def("ulr_double_rail_test.con","ACTION_CONSTRUCTION_BUILDER")
 local menus={ROAD={{{category="ulr_all"},{c,a,b}}}}
 catalog.inject(menus);catalog.inject(menus)
 local items=menus.LIGHT_RAIL[1][2]
-assert(#items==3 and items[1].resName==a.resName and items[2].resName==b.resName and items[3].resName==c.resName)
-assert(items[3].action==c.action)
+assert(#items==2 and items[1].resName==b.resName and items[2].resName==a.resName,"retired test must not be selectable")
 print("PASS: accepted single rail unchanged; 5 combined straight double-track previews; independent free/snappable native edges; outside-only fences; shared supports at 5.20m; stable output and catalogue")

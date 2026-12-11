@@ -5,7 +5,8 @@ function data()
   description={name=_("ULR_DOUBLE_TEST_NAME"),description=_("ULR_DOUBLE_TEST_DESC"),
    icon="mrnickert_ultimate_metro::/ui/ulr_light_rail.tga",
    previewIcon="mrnickert_ultimate_metro::/ui/ulr_light_rail_preview.tga"},
-  menuCategory={categories={{category="ulr_stations",filterCategories={},order=9004}}},
+  -- Load-only compatibility for placed test pieces; native builder supersedes this tool.
+  menuCategory={categories={}},
   params={{key="ulrDoubleLength",name=_("ULR_DOUBLE_LENGTH"),
    values={"40 m","80 m","120 m","160 m","240 m"},numbers={40,80,120,160,240},
    defaultIndex=2,uiType="Button",displayMode="Horizontal"},

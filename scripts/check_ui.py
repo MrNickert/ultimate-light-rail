@@ -7,7 +7,10 @@ mod=json.loads((source/'mod.json').read_text(encoding='utf-8'))
 assert mod['modId']=='mrnickert_ultimate_metro' and mod['revision']==78
 manifest=json.loads((source/'content/gui/build_manifest.json').read_text(encoding='utf-8'))
 files=[p.relative_to(source).as_posix() for p in sorted((source/'content/gui').rglob('*')) if p.is_file()]
-assert len(files)==17,files
+builder_files={"content/gui/ulr_builder/"+n for n in (
+ "geometry.lua","planner.lua","menu.lua","runtime.gs.lua","runtime.script.lua","notification.res.lua","notification.script.lua")}
+assert builder_files.issubset(files)
+assert len([f for f in files if f not in builder_files])==17,files
 native=set()
 game=Path(r'C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3/base/content')
 for archive_path in game.rglob('*.zip'):

@@ -1,3 +1,5 @@
+> Historical experiment notes. The active implementation is now the [native Single/Double builder](native-single-double-builder.md). The fixed construction is load-only for existing test pieces.
+
 # Straight ULR double-track preview test
 
 ## In-game test

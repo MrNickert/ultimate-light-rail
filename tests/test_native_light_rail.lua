@@ -76,8 +76,8 @@ local b={resName=core.."ulr_light_rail.street_template",action="ACTION_TRACK_BUI
 local menus={ROAD={{{category="roads_small"},{a,depot}}},TRACK={{{category="tracks"},{other,b}}}}
 catalog.inject(menus)
 local items=menus.LIGHT_RAIL[1][2]
-assert(items[1].resName==depot.resName and items[2].resName==a.resName and items[3].resName==b.resName)
-assert(items[3].action=="ACTION_TRACK_BUILDER_UPGRADER")
+assert(items[1].resName==depot.resName and items[2].resName==b.resName and items[3].resName==a.resName)
+assert(items[2].action=="ACTION_TRACK_BUILDER_UPGRADER")
 assert(menus.TRACK[1][2][1]==other and #menus.TRACK[1][2]==1)
 catalog.inject(menus)
 assert(#menus.LIGHT_RAIL[1][2]==3)

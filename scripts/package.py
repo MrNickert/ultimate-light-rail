@@ -114,6 +114,7 @@ CONTENT.update({
 CONTENT.update({'content/ulr_rail_8m.mdl', 'content/ulr_rail_4m.mdl', 'content/ulr_rail_2m.mdl', 'content/ulr_rail_tram_pole.mdl', 'content/ulr_light_rail.street.lua', 'content/ulr_rail_empty.mdl', 'content/ulr_rail_tram_inner_pole.mdl', 'content/ulr_rail_16m.mdl', 'content/ulr_light_rail.street_template.lua', 'content/ui/ulr_light_rail.tga', 'content/ui/ulr_light_rail_preview.tga', 'content/ulr_rail_models.lua'})
 CONTENT.update({'content/ulr_double_rail_test.street_template.lua', 'content/ulr_rail_style.lua', 'content/ulr_double_rail_test.lua', 'content/ulr_double_rail_test.script.lua', 'content/ulr_double_rail_test.con.lua', 'content/ulr_rail_profile.lua', 'content/ulr_double_rail_test.street.lua'})
 CONTENT.add("content/ulr_double_rail_connection.lua")
+CONTENT.update({'content/gui/ulr_builder/runtime.script.lua', 'content/gui/ulr_builder/notification.script.lua', 'content/gui/ulr_builder/runtime.gs.lua', 'content/licenses/parallelism.txt', 'content/gui/ulr_builder/geometry.lua', 'content/gui/ulr_builder/menu.lua', 'content/gui/ulr_builder/notification.res.lua', 'content/gui/ulr_builder/planner.lua'})
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
@@ -134,8 +135,8 @@ for name in FILES:
     text = "" if name.endswith((".tga", ".blob", ".png")) else data.decode("utf-8")
     assert name == name.lower() and " " not in name
     if name.endswith((".lua", ".mdl", ".msh")):
-        assert name.startswith("content/gui/native_") or name == "content/maintenance_migration.script.lua" or ("api.cmd" not in text and "addModifier" not in text)
-        assert not name.endswith(".gs.lua") or name == "content/maintenance_migration.gs.lua", "Only the explicit maintenance migration may run automatically"
+        assert name.startswith("content/gui/native_") or name in {"content/maintenance_migration.script.lua","content/gui/ulr_builder/runtime.script.lua"} or ("api.cmd" not in text and "addModifier" not in text)
+        assert not name.endswith(".gs.lua") or name in {"content/maintenance_migration.gs.lua","content/gui/ulr_builder/runtime.gs.lua"}, "Only maintenance migration and the scoped native rail builder may run automatically"
         if not name.startswith("content/gui/native_"): keys.update(re.findall(r'_\("([^"]+)"\)', text))
         for resource in re.findall(re.escape(mod["modId"]) + r"::/([a-z0-9_./]+)", text):
             assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh", ".mtl")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
@@ -153,4 +154,4 @@ with zipfile.ZipFile(out) as archive:
     assert set(archive.namelist()) == {mod["modId"] + "/" + name for name in FILES}
 print(out)
 print("SHA256:", hashlib.sha256(out.read_bytes()).hexdigest())
-print(f"{len(FILES)} files verified; complete local dependencies and localization; one explicit maintenance migration; no simulation diagnostic scripts")
+print(f"{len(FILES)} files verified; complete local dependencies and localization; one explicit maintenance migration; scoped native rail builder; no diagnostic simulation scripts")

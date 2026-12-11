@@ -8,6 +8,10 @@ The additive UI integration (revision 52) has been tested in-game alongside Undo
 
 Tram-based light rail for Transport Fever 3, with a dedicated construction menu, track and configurable passenger stations.
 
+## Native Light Rail builder (development)
+
+ULR Light Rail now uses the native railway drawing tool with **Network type: Light Rail / Tram** and **Tracks: Double / Single**. A fresh Light Rail selection defaults to Double, using 6 m spacing and an extra live preview; the native first rail is followed by a separately validated second placement. ULR Tram and existing stations retain their original network. In-game acceptance is pending; see [implementation, limits and test checklist](docs/native-single-double-builder.md).
+
 ## Playing
 
 Open **Light Rail**, between Road and Rail. The tram depot, light rail track and participating stations share one searchable catalogue.
