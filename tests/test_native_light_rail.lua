@@ -31,10 +31,26 @@ for i,lane in ipairs(rail.laneConfigs)do
  assert(lane.height==0.014 and math.abs(lane.speed*3.6-100)<1e-8)
 end
 assert(rail.trackDistance==5 and rail.cost==120 and rail.maintenanceCost==20)
-equal(rail.defaultEdgeDecorations,tram.defaultEdgeDecorations)
+assert(rail.defaultEdgeDecorations[1][1]==core.."ulr_rail_fence.edge")
+assert(rail.defaultEdgeDecorations[2][1]==core.."ulr_rail_fence.edge")
+assert(tram.defaultEdgeDecorations[1][1]==core.."lightrail_fence.edge")
+local oldFence=resource("lightrail_fence.edge.lua")
+local railFence=resource("ulr_rail_fence.edge.lua")
+assert(oldFence.offset==.15 and railFence.offset==.65)
+assert(railFence.skipSameInParallelStrip and railFence.repModel==oldFence.repModel)
+assert(rail.trackDistance/2+railFence.offset>3+.1)
+-- Both outer fence lines are intended to meet at the 11m tram bed boundary.
+local tramHalfWidth=(tram.laneConfigs[1].width+tram.laneConfigs[2].width)/2
+assert(math.abs(rail.trackDistance+railFence.offset-(tramHalfWidth+oldFence.offset))<1e-8)
 local style=resource("ulr_light_rail.street.lua")
 assert(style.roadType=="TRACK" and style.railTrackWidth==1.435)
 assert(style.trackDistance==5 and style.catenary.catenaryHeight==0)
+assert(style.catenary.catenaryMultiPoleModel==core.."ulr_rail_tram_multi_pole.mdl")
+local multi=resource("ulr_rail_tram_multi_pole.mdl")
+local mast=multi.lods[1].node.children[1]
+assert(mast.mesh=="::/assets/streets/msh/lod_0_pole.msh")
+assert(mast.transf[1]==.8 and mast.transf[6]==.8 and mast.transf[11]==.75 and mast.transf[13]==3)
+assert(multi.boundingInfo.bbMax[3]==6.375)
 assert(style.catenary.catenaryMultiInnerPoleModel==core.."ulr_rail_empty.mdl")
 assert(style.catenary.catenaryMultiGirderModel==core.."ulr_rail_tram_span.mdl")
 local span=resource("ulr_rail_tram_span.mdl")

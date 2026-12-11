@@ -28,7 +28,7 @@ local REFS_CHECK_MS = 250
 local preview = {
 	version = 0,
 	count = 1,
-	side = shared.SIDE_RIGHT,
+	side = shared.SIDE_LEFT,
 	spacing = nil,
 	reverse = false,
 	builder = shared.TRACK_BUILDER,
@@ -594,7 +594,7 @@ function patch.install()
   local builder=shared.isRail(definition)and shared.TRACK_BUILDER or nil
   if builder then stripExtras(definition)end
   local count=builder and params.mode~=2 and (params[shared.KEY_COUNT]==1 and 1 or 2)or 1
-  local side,spacing,reverse=shared.SIDE_RIGHT,shared.GAP,false
+  local side,spacing,reverse=shared.SIDE_LEFT,shared.GAP,false
   api.gui.fireGuiScriptEvent(shared.EVENT_ID,shared.EVENT_SET_PARAMS,{
    builder=builder,count=count,side=side,spacing=spacing,reverse=false,resName=definition and definition.resName})
   -- Native action and parameter references are forwarded exactly as in Parallelism.

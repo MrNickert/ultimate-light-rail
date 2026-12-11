@@ -33,7 +33,7 @@ end
 -- gui state: toolbar values, pushed by the menu patch
 local current = {
 	count = 1,
-	side = shared.SIDE_RIGHT,
+	side = shared.SIDE_LEFT,
 	spacing = nil,
 	reverse = false,
 	-- the builder the values are for: shared.TRACK_BUILDER or shared.STREET_BUILDER
@@ -1070,7 +1070,7 @@ return {
 			if param.count ~= current.count or param.side ~= current.side or param.spacing ~= current.spacing
 				or reverse ~= current.reverse or builder ~= current.builder then
 				current.count = param.resName==shared.RAIL and param.builder==shared.TRACK_BUILDER and math.min(2,math.max(1,tonumber(param.count)or 1))or 1
-				current.side = shared.SIDE_RIGHT
+				current.side = shared.SIDE_LEFT
 				current.spacing = shared.GAP
 				current.reverse = false
 				current.builder = builder

@@ -20,7 +20,7 @@ return function(previewPair)
   catenary={catenaryBase=5.2,catenaryHeight=0,catenaryMaxPoleDistance=3.33,
    catenaryMinPoleDistance=0.9,catenaryPoleDistance=24,
    catenaryPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_pole.mdl",
-   catenaryMultiPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_pole.mdl",
+   catenaryMultiPoleModel="mrnickert_ultimate_metro::/ulr_rail_tram_multi_pole.mdl",
    catenaryMultiInnerPoleModel="mrnickert_ultimate_metro::/ulr_rail_empty.mdl",
    catenaryMultiGirderModel="mrnickert_ultimate_metro::/ulr_rail_tram_span.mdl"},
   materials={

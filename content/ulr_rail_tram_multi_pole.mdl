@@ -1,0 +1,18 @@
+-- Native tram's bare mast for a railway parallel strip, plus the outer wire tail.
+-- The central span is supplied by catenaryMultiGirderModel, not a railway gantry.
+function data()
+ local I={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={0,-.16,0},bbMax={3.16,.16,6.375}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=I},
+  lods={{visibleFrom=0,visibleTo=2000,node={name="RootNode",transf=I,children={
+   {name="ulr_native_tram_mast",mesh="::/assets/streets/msh/lod_0_pole.msh",
+    materials={"::/assets/streets/mat/tram_pole.mtl"},
+    -- Same authored scales as ::/assets/streets/tram_pole.mdl.
+    transf={.8,0,0,0,0,.8,0,0,0,0,.75,0,3,0,0,1}},
+   {name="ulr_outer_support_wire",mesh="mrnickert_ultimate_metro::/ulr_rail_tram_span.msh",
+    materials={"::/infrastructure/street/shared/mat/tram_cable.mtl"},
+    -- Original span [-2.5,2.5] becomes [0,3], joining rail wire to outer mast.
+    transf={.6,0,0,0,0,1,0,0,0,0,1,0,1.5,0,0,1}}
+  }}}}}
+end

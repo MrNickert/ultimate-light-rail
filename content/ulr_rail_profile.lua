@@ -17,8 +17,8 @@ return function(previewPair)
   fillGroundTex="::/infrastructure/street/shared/street_fill.gtex",
   sidewalkFillGroundTex="::/infrastructure/street/shared/street_sidewalk_fill.gtex",
   defaultEdgeDecorations={
-   {"mrnickert_ultimate_metro::/lightrail_fence.edge",false},
-   {"mrnickert_ultimate_metro::/lightrail_fence.edge",true},
+   {"mrnickert_ultimate_metro::/ulr_rail_fence.edge",false},
+   {"mrnickert_ultimate_metro::/ulr_rail_fence.edge",true},
   },
   cost=120,maintenanceCost=20,
   emissions={noise=0,pollution=0,pollutionRadius=0,radius=0},

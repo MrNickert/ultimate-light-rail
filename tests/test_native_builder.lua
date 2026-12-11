@@ -49,12 +49,12 @@ local raw={addedNodes={{entity=-101,comp={position=straight.p0}},{entity=-102,co
 local saved=deep(raw)
 local drawn=P.collectDrawnSegments(raw,1);assert(#drawn==1)
 assert(S.maxCount('trackBuilder')==2 and P.parallelDistance(S.RAIL,S.GAP)==5)
-local offsets=G.offsets(2,S.SIDE_RIGHT,5);assert(#offsets==1 and offsets[1]==5)
+local offsets=G.offsets(2,S.SIDE_LEFT,5);assert(#offsets==1 and offsets[1]==-5)
 local proposal,stats=P.makeProposal(drawn,offsets,nil,false,{step=5})
 assert(#stats.problems==0 and stats.edges>0)
 assert(#proposal.streetProposal.edgesToAdd==1)
 local extra=proposal.streetProposal.edgesToAdd[1].comp
-assert(math.abs(extra.position0.y)==5 and extra.roadTemplate==S.RAIL)
+assert(extra.position0.y==5 and extra.roadTemplate==S.RAIL)
 equal(extra.laneConfigs,template.laneConfigs,'ULR lanes retained')
 equal(extra.edgeDecorations,comp.edgeDecorations,'ULR fences retained')
 assert(extra.distance==5 and extra.roadStyle==comp.roadStyle)
@@ -96,6 +96,9 @@ local before=#calls;result.constructionActionParams.getProposalStringsFn({propos
 result.constructionActionParams.getProposalStringsFn({proposal=raw},clean)
 local desc=builtin.ActionDescriptor{tool='construction-menu-light_rail',children={}}
 assert(#desc.children==1 and desc.children[1].viewer,'supplemental native viewer missing')
+local left=false
+for _,e in ipairs(desc.children[1].viewer.simpleProposal.streetProposal.edgesToAdd)do if e.comp.position0.y==5 then left=true end end
+assert(left,'live preview must put the extra track left of the drawn rail')
 local callback=desc.children[1].viewer.onCreateProposalData
 callback({errorState={critical=true,messages={'Collision'}},collisionInfo={collisionEntities={}},costs=0})
 assert(guiEvents[#guiEvents].name==S.EVENT_PREVIEW_VERDICT and guiEvents[#guiEvents].param.critical)
@@ -132,7 +135,7 @@ local refusal=event('trackBuilder','builder.proposalCreate',{{proposal=raw},clea
 assert(refusal and next(refusal.errorMessages),'preview collision must block primary placement')
 verdict.critical=false;verdict.message=nil;event(S.EVENT_ID,S.EVENT_PREVIEW_VERDICT,verdict)
 event('trackBuilder','builder.proposalApply',{{proposal=raw},clean});runtime.guiUpdate();assert(not deferred)
-applied=true;runtime.guiUpdate();assert(deferred and #plannedOffsets==1 and plannedOffsets[1]==5)
+applied=true;runtime.guiUpdate();assert(deferred and #plannedOffsets==1 and plannedOffsets[1]==-5)
 for _,c in ipairs(calls)do if c.kind=='build'then runtimeBuilds=runtimeBuilds+1;assert(#c.proposal.streetProposal.edgesToAdd==1)end end
 assert(runtimeBuilds==1);deferred({},true);deferred=nil
 runtime.guiUpdate();assert(not deferred,'no duplicate second build')

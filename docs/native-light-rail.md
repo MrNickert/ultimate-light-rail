@@ -22,11 +22,13 @@ The implementation adapts Parallelism at commit
   the upstream children-table guard against duplicate viewers/renderables.
 - Native proposal events validate and place the primary. The imported lifecycle
   waits for insertion and builds the single extra rail separately. ULR settings
-  events are scoped to this rail resource, capped at two, with fixed right side
+  events are scoped to this rail resource, capped at two, with fixed left side
   and 5 m centers. Single, other rails and Tram never start a parallel job.
 - The profile's lane configurations, road style, edge decorations and distance
   are carried through by the upstream planner. ULR meshes, materials, paving,
-  fences and catenary assets have not changed.
+  original rail meshes and single-track mast remain in use. The rail-only fence
+  offset is 0.65 m (Tram stays 0.15 m); multi-track catenary uses a bare native
+  tram mast and thin support-wire tails joined to the central span.
 
 Full attribution is in `content/licenses/parallelism.txt`, `credits.txt` and
 `CREDITS.md`; upstream file hashes are in `parallelism-provenance.json`.
@@ -49,3 +51,15 @@ Inspect shared outer fences and catenary for the pair, as well as bridge/tunnel
 appearance. The old selection crash is not considered fixed until this build
 passes the in-game selection check. No version bump, publication or save
 migration is part of this change.
+
+
+## Mixed Tram endpoint limitation
+
+`planner.isPlanned` accepts only the planned network kind. `findLooseEnd` and
+`findEdgeAt` use that filter; a STREET edge is treated by separate level-crossing
+rules, not as the opposite lane of a tram-track endpoint. The primary native
+builder can make its mixed connection, but the scripted parallel does not inherit
+that operation or the lane configuration of its shared STREET base node. This
+explains a limitation of this imported planner; it does not establish an engine
+inability to connect the second rail. Automatic mixed-endpoint connections are
+not changed in this refinement. Do not equate overlapping geometry with routing.
