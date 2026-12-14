@@ -14,9 +14,53 @@ The category adapter uses TF3's shared lazy state and construction catalogue hel
 
 The Light Rail button requests `light_rail` by category ID. The category adapter resolves its current index when opening it. No fixed Light Rail tab number is stored. Availability notifications are translated by category ID while the native notifications remain intact.
 
+## Tools
+
+The Light Rail catalogue has a separate **Tools** tab containing a clone of the
+exact existing native ULR fence entry. Placement still uses the native tool; no
+placement-engine behaviour changes. Nick confirmed the ULR Tools entry working in
+game. The ULR fence entry has been removed from **Rail Tools**; other native tools
+remain unchanged. Independent QA passed for the Tools-only catalogue change.
+The cloned entry becomes available no earlier than 1925 or its native introduction
+year, whichever is later.
+
+Tools lists the ULR fence with its dedicated icon, followed by native railway
+signals; signals also remain in Rail. Automatic discovery looks for `rail_tools`
+or `rail_signals`, `ACTION_STREET_TERMINAL_BUILDER` and a `oneWay` or namespaced
+`_oneway` parameter, case-insensitively. This matches the observed two native eras
+and French/BOStrab samples, but does not guarantee every mod; unrelated waypoints
+without that parameter are excluded. Native placement limits are unchanged.
+In-game checks confirmed the fence thumbnail. Native signals and BOStrab Signals
+revision 3 appeared in Tools and worked when placed from that menu.
+
 ## Line manager
 
-The Light Rail filter adds a control next to Tram in the native line manager. A line matches when it serves a built-in or API-registered Light Rail station. The native Tram filter still includes Light Rail lines. The adapter retains the existing search, visibility filter and selection controls and applies the Light Rail predicate to both the list and bulk selection. If the required native helpers cannot be wrapped, the adapter skips the filter and logs the reason.
+The Light Rail filter adds a control next to Tram in the native line manager. A line matches when it serves a built-in or API-registered Light Rail station. ULR lines, assigned vehicles and ULR station groups are excluded when native Tram or Train alone is selected. Combined carrier selections form a union of ULR and ordinary native matches; no selection shows all. Search, capacity and visibility constraints still apply. The adapter retains the existing search, visibility filter and selection controls and applies the Light Rail predicate to both the list and bulk selection. If the required native helpers cannot be wrapped, the adapter skips the filter and logs the reason.
+
+The extracted shared classifier passed independent QA: a Light Rail line serves
+a built-in or registered add-on station; a vehicle matches through its assigned
+Light Rail line. Classification does not scan the track route or create a separate
+native carrier type.
+
+## Overview filters
+
+The implemented UI-only extension retains existing Line Manager controls and adds Light Rail
+filtering to the four native Statistics carrier overviews: lines, vehicles,
+stations and depots. Stations match their ULR construction, including empty
+stations. Depots use the shared native tram depot already present in the Light
+Rail catalogue, rather than a dedicated ULR depot type. This shared tram depot remains in both ULR and native Tram statistics filters. Finance is deferred.
+Native search, capacity, visibility and sorting remain alongside the carrier
+filter; native line counts and bulk selection use the same carrier predicate.
+No separate manager or right-panel selectors are added. Developer focused tests
+and independent UI/filter/package QA passed. Nick confirmed line filtering in
+game: ordinary Tram line 54 appears under Tram but not ULR. The earlier identical
+lists contained only ULR lines. Nick confirmed the Vehicles, Stations and Depots
+filters working in the active r3 diagnostic build. Its log confirmed that the
+unpack range was ignored, returning two values; returning a single boolean directly
+avoids passing the `pcall` success flag as the predicate result. This acceptance
+applies to the r3 baseline. Nick subsequently confirmed the exclusive carrier
+filters in game. Counts,
+Select All and refresh still need practical validation.
 
 ## Limits and engine coupling
 

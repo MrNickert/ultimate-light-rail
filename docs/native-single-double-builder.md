@@ -10,7 +10,7 @@ in two separate commands; failure can leave only the primary, and atomic undo is
 not guaranteed.
 
 New Light Rail has **no automatic fences**. Add or remove them with the dedicated
-ULR fence entry in native **Rail Tools**. Native track editing/removal manages
+ULR fence entry in **Light Rail > Tools**. Native track editing/removal manages
 these fences; switch/split overlap is not proven fixed. Native mast and wire
 placement is accepted, without a requirement for a shared double-track structure.
 

@@ -68,8 +68,12 @@ function M.appendCategory(categories,entries)
  end
  local sublists={
   {name=_("ULR_UI_SEARCH"),tabId='menu.construction.light_rail.search',isSearchTab=true,getDefinitions=function()return definitions end},
-  {name=_("ULR_UI_MENU"),icon='mrnickert_ultimate_metro::/gui/light_rail.tga',tabId='menu.construction.light_rail.ulr_all',getDefinitions=function()return definitions end},
  }
+ for _,entry in ipairs(entries)do
+  local category,items=entry[1],entry[2]
+  sublists[#sublists+1]={name=category.name,icon=category.icon,
+   tabId='menu.construction.light_rail.'..category.category,getDefinitions=function()return items end}
+ end
  categories[#categories+1]={id='light_rail',name='LIGHT_RAIL',dynamic=false,
   styleClass='construction-menu-category',getSublists=function()return sublists end}
  M.trace('category-added','Light Rail category appended to existing native categories; resources='..tostring(#definitions))

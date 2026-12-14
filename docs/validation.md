@@ -1,5 +1,56 @@
 # Validation status — release 1.3.0
 
+## Current UI work
+
+The new Light Rail **Tools** tab clones the existing native ULR fence entry;
+native placement is unchanged. Nick confirmed ULR Tools working in game. The ULR
+fence entry is now removed from **Rail Tools**, with other native tools preserved;
+independent QA passed for that catalogue change.
+
+Independent QA verified the extracted shared classifier: lines serve built-in
+or registered add-on ULR stations, and vehicles match through assigned ULR lines.
+It does not scan track routes or introduce an independent carrier type.
+
+The extension to existing manager controls and all four native Statistics carrier
+overviews is implemented; Developer focused tests and final independent
+UI/filter/package QA passed. Nick confirmed line filtering in game: ordinary Tram
+line 54 appears under Tram but not ULR; the earlier identical lists contained only
+ULR lines. Nick confirmed Vehicles, Stations and Depots filtering in the active r3
+diagnostic build. Its log recorded `first=true second=false count=2`: the unpack
+range was ignored. The predicate now returns one boolean directly, avoiding the
+`pcall` success flag. In-game acceptance covers r3; source diagnostic removal is
+separate. Nick subsequently confirmed the exclusive carrier filters in game.
+Tools-only catalogue code passed QA, but removal from Rail Tools is not
+yet confirmed in game.
+Automated passes do not prove engine acceptance. Counts,
+Select All and refresh still need practical validation.
+Its station filter includes empty ULR constructions; its depot filter
+uses the shared native tram depot already in the catalogue. Finance is deferred.
+The new carrier rule excludes ULR lines, their assigned vehicles and ULR station
+groups from native Tram or Train alone. Combined selections form a union; no
+selection shows all. Shared tram depots remain in both ULR and native Tram
+statistics filters. The ULR line classification rule is unchanged; Nick confirmed
+these carrier semantics in game.
+
+Tools now lists the fence with a dedicated icon, followed by railway signals;
+signals remain available in Rail. The automatic signal heuristic matches observed
+native eras and French/BOStrab samples, not every possible mod. Native placement
+limits are unchanged. In build `20261214-ulr-tools-signals-test`, Nick confirmed
+the fence thumbnail and visibility of native signals and BOStrab Signals
+revision 3 in **Light Rail > Tools**. He also confirmed that both could be
+placed from this menu and worked in game.
+Earlier results below do not validate this new extension.
+
+For the current UI test build, check:
+
+- After the catalogue change, confirm ULR fence visibility only in Tools and
+  continued isolation from vanilla track.
+- All four Statistics overviews, combining ULR with native filters and search.
+- Line rename/delete and vehicle reassignment for both tram and rail lines;
+  native counts and Select All must follow the displayed filter.
+
+Chinese font rendering remains unconfirmed in game.
+
 ## Automated checks
 
 - 72 functional station cases are compared with recorded reference outputs; routing, terminals and other non-visual build data remain unchanged.

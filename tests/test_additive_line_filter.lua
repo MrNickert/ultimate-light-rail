@@ -1,12 +1,31 @@
 local function engineBinding(fn)
  return setmetatable({}, {__call = function(_, ...) return fn(...) end, __metatable = false})
 end
+-- scripts/table_util.tl:90-100, the owning native copy operation is recursive.
+local function nativeCopy(value)
+ if type(value)~='table'then return value end
+ local result={};for key,item in pairs(value)do result[nativeCopy(key)]=nativeCopy(item)end
+ return result
+end
 
-local function harness(readOnly)
+local function harness(readOnly, tableMode)
  local currentRecipe = 'LineManagerActionButtons'
  local stats = {
   createCarrierCategoryFilter = function(categories, kind, get, transform, extra)
-   return {categories = categories, kind = kind, get = get, transform = transform, extra = extra}
+   local controls={categories = categories, kind = kind, get = get, transform = transform, extra = extra,buttons={}}
+   -- Native statistics_react_util.tl:165-184: recursive table_util.copy,
+   -- then mutation of the copied category table.
+   local old=get()
+   for index in ipairs(categories)do
+    controls.buttons[index]={value=old.category[index]and 1 or 0,onValueChange=function(value)
+     transform(function(cur)
+      local result=nativeCopy(cur)
+      result.category[index]=(value==1)
+      return result
+     end)
+    end}
+   end
+   return controls
   end,
   getCarrierFilterFromCategories = function(categories, active)
    local result
@@ -21,8 +40,15 @@ local function harness(readOnly)
   end,
   areCarriersContainedInTransportModes = function() return true end,
  }
- local lines = {filterLine = function(carriers, entity) return carriers[1] == 'tram' and entity ~= 5 end}
- local carrierApi = {isLineCompatibleWithAnyCarrier = engineBinding(function(entity, carriers, flag)
+ local lines = {filterLine = function(carriers, entity)
+  for _,carrier in ipairs(carriers)do
+   local actual=(entity==5 or entity==7)and 'rail'or entity==8 and 'road'or 'tram'
+   if carrier==actual then return true end
+  end
+  return false
+ end}
+ local carrierApi = {filterLineCarriers=engineBinding(function(carriers,entity)return lines.filterLine(carriers,entity)end),
+ isLineCompatibleWithAnyCarrier = engineBinding(function(entity, carriers, flag)
   assert(flag == false)
   return lines.filterLine(carriers, entity)
  end)}
@@ -37,6 +63,8 @@ local function harness(readOnly)
    [4] = {stops = {}},
    [5] = {stops = {{stationGroup = 10, station = 0}}},
    [6] = {stops = {{stationGroup = 10, station = 2}}},
+   [7] = {stops = {{stationGroup = 10, station = 1}}},
+   [8] = {stops = {{stationGroup = 10, station = 1}}},
   },
   STATION_GROUP = {[10] = {stations = {20, 21}}, [12] = {stations = {22}}},
   CONSTRUCTION = {
@@ -45,21 +73,42 @@ local function harness(readOnly)
    [32] = {fileName = 'addon::/station.con.lua'},
   },
  }
- local react = {getCurrentRecipeName = function() return currentRecipe end}
- local env = setmetatable({
+ local captures={}
+ local leaf=function(...)
+  captures[#captures+1]=table.pack(...)
+  return 'native-table',nil,23
+ end
+ local registry={}
+ if tableMode=='foreign' then
+  registry[41]=function(...)captures.foreign=(captures.foreign or 0)+1;return leaf(...)end
+ elseif tableMode=='readonly' then
+  setmetatable(registry,{__newindex=function()error('read-only registry')end})
+ end
+ local builtin={DataTable=function(...)return (registry[41]or leaf)(...)end}
+ local react = {getCurrentRecipeName = function() return currentRecipe end,
+  GetRecipeId=function(fn)assert(fn==builtin.DataTable);return 41 end}
+ local membership
+ local env
+ env = setmetatable({
   _ = function(key) return key end,
   log = {message = function() end},
+  _react={recipeReplace=registry,originalRecipeFn={[41]=leaf}},
   ug_require = function(path)
+   if path=='mrnickert_ultimate_metro::/gui/light_rail_lines.lua' then
+    membership=membership or assert(loadfile('content/gui/light_rail_lines.lua','t',env))()
+    return membership
+   end
+   if path=='::/gui/main/builtin.lua'then return builtin end
    if path:find('statistics_react_util', 1, true) then return stats end
    if path:find('line_util', 1, true) then return lines end
    return react
   end,
   api = {
-   type = {['enum'] = {Carrier = {TRAM = 'tram'}}, ComponentType = {
+   type = {['enum'] = {Carrier = {TRAM = 'tram',RAIL='rail',ROAD='road',WATER='water',AIR='air'}}, ComponentType = {
     LINE = 'LINE', STATION_GROUP = 'STATION_GROUP', CONSTRUCTION = 'CONSTRUCTION',
    }},
    engine = {
-    util = {line = carrierApi},
+    util = {line = carrierApi,construction={getConstructionEntity=function(entity)return entity+100 end}},
     system = {streetConnectorSystem = {getConstructionEntityForStation = engineBinding(function(entity) return entity + 10 end)}},
     entityExists = function(entity) return entity ~= 9 end,
     getComponent = function(entity, component) return byComponent[component][entity] end,
@@ -71,7 +120,7 @@ local function harness(readOnly)
   },
  }, {__index = _G})
  local adapter = assert(loadfile('content/gui/additive_line_filter.lua', 't', env))()
- return adapter, stats, lines, carrierApi, function(name) currentRecipe = name end
+ return adapter, stats, lines, carrierApi, function(name) currentRecipe = name end, membership, byComponent, env, builtin, captures, registry
 end
 
 local adapter, stats, lines, carrierApi, setRecipe = harness()
@@ -88,7 +137,7 @@ assert(rendered.get().category[5] and rendered.extra == 'foreign argument')
 rendered.transform(function(next) next.category[4] = true; return next end)
 assert(state.category.ulrOnly and state.category[4] and state.search == 'City' and state.onlyVisible)
 local selection = stats.getCarrierFilterFromCategories(categories, state.category)
-assert(not lines.filterLine(selection, 1), 'Light Rail combines with the native Rail filter')
+assert(lines.filterLine(selection, 1) and lines.filterLine(selection,7), 'ULR and ordinary Rail selections form a union')
 rendered.transform(function(next)
  next.category[5] = false
  next.onlyVisible = false
@@ -122,4 +171,46 @@ local original = untouchedStats.createCarrierCategoryFilter
 local installed, reason = disabled.install()
 assert(not installed and reason:find('cannot wrap isLineCompatibleWithAnyCarrier', 1, true))
 assert(untouchedStats.createCarrierCategoryFilter == original)
+-- The shared derived registry reuses the actual station policy and native IDs.
+local _,_,_,_,_,registry,components,environment=harness()
+local engine=environment.api.engine
+local scans=0
+engine.util.getPlayer=function()return 7 end
+engine.system.lineSystem={getLinesForPlayer=function(player)
+ assert(player==7);scans=scans+1;return {1,2,3,4,5,6,9,1}
+end}
+local ids=registry.getLineIds()
+assert(#ids==3 and ids[1]==1 and ids[2]==3 and ids[3]==5 and scans==1)
+local set=registry.getLineSet()
+assert(set[1] and set[3] and set[5] and not set[2] and scans==2)
+set[2]=true;assert(not registry.isLine(2),'caller cannot mutate shared membership')
+for _=1,3 do assert(registry.isLine(1) and registry.isLine(3))end
+assert(scans==2,'row predicate must not enumerate all player lines')
+components.LINE[7]={stops={{stationGroup=10,station=1},{stationGroup=10,station=0}}}
+assert(registry.isLine(7),'mixed route qualifies by any ULR station, independent of carrier')
+components.LINE[8]={stops={{stationGroup=10,station=-1}}}
+assert(not registry.isLine(8),'automatic/unresolved station is not guessed')
+environment.api.type.ComponentType.TRANSPORT_VEHICLE='TRANSPORT_VEHICLE'
+components.TRANSPORT_VEHICLE={[40]={line=1},[41]={line=2},[42]={},[43]={line=-1}}
+assert(registry.isVehicle(40) and not registry.isVehicle(41) and not registry.isVehicle(42)
+ and not registry.isVehicle(43) and not registry.isVehicle(99))
+components.TRANSPORT_VEHICLE[40].line=3;assert(registry.isVehicle(40))
+components.TRANSPORT_VEHICLE[40].line=2;assert(not registry.isVehicle(40),'native reassignment is immediate')
+components.LINE[1]={stops={}}
+components.LINE[3]=nil
+local remaining=registry.getLineSet()
+assert(not remaining[1] and not remaining[3] and remaining[5],'deleted/edited lines are pruned')
+assert(not registry.isLine(1) and not registry.isLine(3))
+components.STATION_GROUP[10]=nil
+assert(not registry.isLine(5),'missing station group fails closed')
+engine.getComponent=function()error('native component unavailable')end
+assert(not registry.isLine(5) and not registry.isVehicle(40))
+engine.system.lineSystem.getLinesForPlayer=function()error('native line enumeration unavailable')end
+assert(next(registry.getLineSet())==nil,'failed enumeration clears stale membership')
+for _,invalid in ipairs({-1,0.5,'1',math.huge})do
+ assert(not registry.isLine(invalid) and not registry.isVehicle(invalid))
+end
+assert(not registry.isLine(nil) and not registry.isVehicle(nil))
+assert(loadfile('tests/test_light_rail_overviews.lua'))()(harness)
+print('PASS: shared station membership, mixed routes, addon stations, assigned/reassigned vehicles, pruning, errors and bounded row queries.')
 print('PASS: callable engine bindings, additive line controls, foreign categories, light rail station detection, list and bulk-selection predicates, and read-only API fallback.')

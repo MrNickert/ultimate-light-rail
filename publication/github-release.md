@@ -1,4 +1,8 @@
-# Ultimate Light Rail 1.4.1 — release draft
+# Ultimate Light Rail 1.5.0 — release draft
+
+## Revision 82
+
+Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters now separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
 
 ## Revision 81
 
@@ -8,7 +12,7 @@ Ultimate Light Rail 1.4.1 adds Simplified Chinese UI and corrects door orientati
 
 - Separate **Tram Track** and **Light Rail Track** entries with new icons and previews.
 - Native TRACK Light Rail supports continuous Single/Double building, 5 m Double centers and native railway signals.
-- Light Rail starts without automatic fences. Add or remove its fences through native **Rail Tools**; original Tram and station fence options remain available.
+- Light Rail starts without automatic fences. Revision 80 offered manual fences in Rail Tools. Revision 82 moves the fence to **Light Rail > Tools**. Original Tram and station fence options remain available.
 
 Nick accepted the integrated functionality and latest icons and previews in game.
 
@@ -52,7 +56,7 @@ API v1 updates and extensions remain backward compatible with the documented con
 
 ## Downloads
 
-- **Players:** `ultimate-light-rail-1.4.1.zip` — the complete main mod, including its construction UI.
+- **Players:** `ultimate-light-rail-1.5.0.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
 This draft covers only the core. The optional example and developer kit remain separate older artifacts; they are not bundled, newly released or validated for this update. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.

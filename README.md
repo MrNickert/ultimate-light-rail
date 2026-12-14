@@ -1,20 +1,25 @@
 # Ultimate Light Rail
 
-**Release 1.4.1 · mod revision 81 · Station API v1**
+**Release 1.5.0 · mod revision 82 · Station API v1**
 
 [Visit the Ultimate Light Rail website](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
 The additive UI integration (revision 52) has been tested in-game alongside Undo. Turnback is available on through stations at all three elevations. It adds a 30 m crossover at each end. See [UI integration](docs/ui-integration.md).
 
-Tram-based light rail for Transport Fever 3, with a dedicated construction menu, track and configurable passenger stations.
+Build tram and railway routes in Transport Fever 3 from the Light Rail construction menu. The Light Rail filter identifies lines serving built-in or API-registered ULR stations and their assigned vehicles. Tram or Train alone excludes these services. The shared tram depot appears under both Tram and Light Rail.
 
 ## Native Light Rail builder
 
 **Light Rail Track** uses the native railway drawing tool with **Tracks: Double / Single**.
 Double defaults to 5 m centers, with an extra live preview and a separately validated
 second placement. New Light Rail has **no automatic fences**. Place or remove its
-fence using the dedicated ULR entry in the native **Rail Tools**. **Tram Track** and
+fence using the dedicated entry in **Light Rail > Tools**. **Tram Track** and
 existing stations retain their original network and fence options.
+
+**Light Rail > Tools** lists the fence and railway signals; signals also remain
+in Rail. Native placement limits apply. In-game checks confirmed the fence
+thumbnail and successful placement and operation of native signals and BOStrab
+Signals revision 3 from Tools.
 
 Nick accepted the integrated main mod's functionality and latest icons and previews
 in-game. Independent source/package QA and local installation checks passed. See

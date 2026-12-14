@@ -86,6 +86,12 @@ else print('SKIP: optional installed Undo integration fixture unavailable')end
 -- The shared catalogue adapter works with native and replacement windows.
 local events={};local fired
 local originalMenus={ROAD={{{category='native'},{{resName='native-road'}}}},ROADS={{{category='tracks'},{{resName='mrnickert_ultimate_metro::/lightrail_fenced.street_template'}}}},LIGHT_RAIL={{{category='ulr_stations'},{{resName='mrnickert_ultimate_metro::/light_rail_station.con'}}}}}
+local nativeTool={resName='mrnickert_ultimate_metro::/ulr_rail_fence.edge',action='ACTION_TRACK_EDGE_DECORATION_TOOL',resIndex=51,
+ availability={yearFrom=0,yearTo=0},params={native=true},modifier={native=true},builderAudioRes={native=true}}
+originalMenus.RAIL_TOOLS={{{category='rail_tools'},{nativeTool}}}
+local nativeSignal={resName='::/native/path_signal.street_terminal',action='ACTION_STREET_TERMINAL_BUILDER',
+ availability={yearFrom=0,yearTo=1950},params={{key='oneWay',defaultIndex=2}},builderAudioRes={'native-signal'}}
+originalMenus.TRACKS={{{category='rail_signals'},{nativeSignal}}}
 local getMenus=function()return originalMenus end
 local util={getMenuCategories=getMenus}
 local slots,index
@@ -139,6 +145,23 @@ for _,activeWindow in ipairs({window,replacement}) do
  local a,b,c=render(ctx,activeWindow)
  assert(a=='native-result' and b==nil and c==23)
  assert(#ctx.categories==5 and ctx.categories[4].id=='foreign-category')
+ local tabs=ctx.categories[5].getSublists()
+ assert(#tabs==3 and tabs[1].isSearchTab and tabs[2].tabId=='menu.construction.light_rail.ulr_all'
+  and tabs[3].tabId=='menu.construction.light_rail.ulr_tools','search/all/tools stable native tabs')
+ local tool=tabs[3].getDefinitions()[1]
+ local signal=tabs[3].getDefinitions()[2]
+ assert(#tabs[3].getDefinitions()==2 and signal.resName==nativeSignal.resName and signal.params==nativeSignal.params
+  and signal.action==nativeSignal.action and signal.builderAudioRes==nativeSignal.builderAudioRes
+  and signal.availability.yearFrom==1925 and signal.availability.yearTo==1950)
+ assert(tool.resIndex==51 and tool.action==nativeTool.action and tool.params==nativeTool.params
+  and tool.modifier==nativeTool.modifier and tool.builderAudioRes==nativeTool.builderAudioRes)
+ assert(tool.availability.yearFrom==1925 and nativeTool.availability.yearFrom==0)
+ local found,foundSignal=false,false
+ for _,definition in ipairs(tabs[1].getDefinitions())do
+  if definition==tool then found=true end
+  if definition==signal then foundSignal=true end
+ end
+ assert(found and foundSignal,'native search must include fence and signal definitions from Tools tab')
  if activeWindow==replacement then assert(ctx.foreignDecoration=='preserved') end
  events.ulrConstructionOpenCategory(nil,{categoryId='light_rail'})
  assert(fired.name=='constructionMenuSetTab' and fired.params.tabIndex==5)
@@ -153,6 +176,8 @@ for _,activeWindow in ipairs({window,replacement}) do
 end
 
 assert(originalMenus.ROADS[1][2][1].resName=='mrnickert_ultimate_metro::/lightrail_fenced.street_template')
+assert(originalMenus.RAIL_TOOLS[1][2][1]==nativeTool,'original native Rail Tools entry remains intact')
+assert(originalMenus.TRACKS[1][2][1]==nativeSignal and nativeSignal.availability.yearFrom==0,'native Rail signal remains intact')
 assert(util.getMenuCategories==getMenus,'Catalogue helper restored after success')
 assert(not pcall(render,{slots={},fail=true},replacement))
 assert(util.getMenuCategories==getMenus,'Catalogue helper restored after errors')
