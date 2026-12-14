@@ -43,7 +43,7 @@ The implementation adapts Parallelism at commit
 ## Fences and native catenary
 
 New native Light Rail is fence-free. There is no automatic fence postprocessing
-or deferred fence queue. Use the dedicated ULR fence in native **Rail Tools** to
+or deferred fence queue. Use the dedicated ULR fence in **Light Rail > Tools** to
 place or remove fences manually. The tool is scoped to ULR Light Rail; original
 ULR Tram and station fence options remain available. Native tools manage the
 fence with its track, including removal when the associated track is removed.

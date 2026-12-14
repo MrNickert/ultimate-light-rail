@@ -15,9 +15,9 @@ Take your tram network underground, keep it at street level, or carry it above t
 
 - **Native tram connections:** use your existing electric tram infrastructure and vehicles.
 
-- **One menu:** depot, fenced light rail track, bundled stations and compatible station packs.
+- **One menu:** depot, Tram Track, Light Rail Track, Tools for fences and railway signals, bundled stations and compatible station packs. Filter ULR services separately in line management, vehicle management and statistics.
 
-**Available from 1925.** Stations and fenced track follow the native modern tram track's introduction year. The native tram depot keeps its own availability dates.
+**Available from 1925.** Stations and Tram Track follow the native modern tram track's introduction year. The native tram depot keeps its own availability dates.
 
 
 

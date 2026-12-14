@@ -1,4 +1,8 @@
-# Ultimate Light Rail 1.4.1
+# Ultimate Light Rail 1.5.0
+
+## Revision 82
+
+Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters now separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
 
 ## Revision 81
 
@@ -8,7 +12,7 @@ Ultimate Light Rail 1.4.1 adds Simplified Chinese UI and corrects door orientati
 
 - Separate **Tram Track** and **Light Rail Track** entries with new icons and previews.
 - Native TRACK Light Rail supports continuous Single/Double building, 5 m Double centers and native railway signals.
-- Light Rail starts without automatic fences. Add or remove its fences through native **Rail Tools**; original Tram and station fence options remain available.
+- Light Rail starts without automatic fences. Revision 80 offered manual fences in Rail Tools. Revision 82 moves the fence to **Light Rail > Tools**. Original Tram and station fence options remain available.
 
 Manual fences do not guarantee clean contours at splits or junctions. Mixed STREET/TRACK endpoint connections are not promised. Double placement uses separate native commands and does not guarantee atomic Undo. Existing compatibility promises and Station API v1/v2 contracts remain unchanged.
 

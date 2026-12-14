@@ -26,6 +26,82 @@ assert(all[4]~=track,"catalogue uses definition copies")
 assert(all[4].params==track.params and track.action=="NATIVE_ACTION","native builder data preserved")
 catalog.inject(result)
 assert(#result.LIGHT_RAIL==1 and #result.LIGHT_RAIL[1][2]==7,"no duplication or loss on repeat, including third-party stations")
+-- Tools are a UI clone of the native action, not another placement backend.
+local tool=def('mrnickert_ultimate_metro::/ulr_rail_fence.edge')
+tool.action='ACTION_TRACK_EDGE_DECORATION_TOOL';tool.resIndex=37
+tool.modifier={native=true};tool.builderAudioRes={native=true}
+tool.availability.extra='native';tool.availability.yearTo=2050
+local foreign={{category='foreign-tools'},{{resName='foreign::/tool.edge'}}}
+local ordinaryTool=def('::/native_other.edge')
+local toolMenus={RAIL_TOOLS={{{category='rail_tools'},{tool,ordinaryTool}}},LIGHT_RAIL={foreign}}
+catalog.inject(toolMenus)
+local tools=toolMenus.LIGHT_RAIL[2]
+assert(tools[1].category=='ulr_tools' and tools[1].name=='ULR_UI_TOOLS')
+assert(tools[1].icon=='::/gui/construction/menu/menu_categories/category_upgrade.tga')
+local clone=tools[2][1]
+assert(clone~=tool and clone.availability~=tool.availability)
+assert(clone.availability.yearFrom==1925 and tool.availability.yearFrom==0)
+assert(clone.availability.yearTo==2050 and clone.availability.extra=='native')
+for key,value in pairs(tool)do if key~='availability' then assert(clone[key]==value,'native tool field lost: '..key)end end
+assert(#toolMenus.RAIL_TOOLS[1][2]==1 and toolMenus.RAIL_TOOLS[1][2][1]==ordinaryTool and toolMenus.LIGHT_RAIL[3]==foreign)
+catalog.inject(toolMenus)
+assert(#toolMenus.LIGHT_RAIL==3 and #toolMenus.LIGHT_RAIL[2][2]==1,'tool injection must be idempotent')
+assert(toolMenus.RAIL_TOOLS[1][2][1]==ordinaryTool and tool.availability.yearFrom==0,'other tools and source definition remain intact')
+tool.availability.yearFrom=1940
+local later={RAIL_TOOLS={{{category='rail_tools'},{tool}}}}
+catalog.inject(later);assert(later.LIGHT_RAIL[2][2][1].availability.yearFrom==1940)
+for _,bad in ipairs({'action','resIndex','builderAudioRes'})do
+ local invalid={};for key,value in pairs(tool)do invalid[key]=value end
+ invalid[bad]=nil
+ local m={RAIL_TOOLS={{{category='rail_tools'},{invalid}}}}
+ catalog.inject(m)
+ assert(#m.LIGHT_RAIL==1 and m.RAIL_TOOLS[1][2][1]==invalid,'invalid tool must stay native-only: '..bad)
+end
+-- Native edge-object definitions use an array of script parameters. Signals
+-- from native/third-party Rail catalogues are aliases of those same actions.
+local function signal(name,from,to,key)
+ local item=def(name,from)
+ item.action='ACTION_STREET_TERMINAL_BUILDER'
+ item.availability.yearTo=to or 0
+ item.params={{key=key or 'oneWay',values={'Yes','No'},defaultIndex=2},{key='undergroundMode',defaultIndex=1}}
+ item.builderAudioRes={'native-audio'};item.icon={icon='native-icon'};item.hudIcons={native=true}
+ return item
+end
+local early=signal('::/rail/path_signal.street_terminal',0,1950)
+local modern=signal(early.resName,1950,0)
+local french=signal('french_signals::/rail/path_signal.street_terminal',1900,0)
+local bostrab=signal('german_bostrab::/fsig.street_terminal',1960,0,'bostrab_oneway')
+local waypoint=signal('::/rail/waypoint.street_terminal',0,0,'undergroundMode')
+local wrongAction=signal('foreign::/wrong.street_terminal',0,0);wrongAction.action='ACTION_OTHER'
+local wrongCategory=signal('foreign::/road_terminal.street_terminal',0,0)
+local empty=signal('',0,0)
+tool.availability.yearFrom=0
+local signalMenus={TRACKS={
+ {{category='rail_tools'},{early,modern,french,tool,wrongAction,empty}},
+ {{category='rail_signals'},{bostrab,waypoint}},
+ {{category='unrelated_tools'},{wrongCategory}},
+ {{category='rail_tools'},{early}}, -- repeated native source, same definition
+}}
+catalog.inject(signalMenus)
+local definitions=signalMenus.LIGHT_RAIL[2][2]
+assert(#definitions==5 and definitions[1].resName==tool.resName,'fence first, then four signal era/mod choices')
+for _,source in ipairs({early,modern,french,bostrab})do
+ local count=0
+ for _,item in ipairs(definitions)do
+  if item.resName==source.resName and item.availability.yearTo==source.availability.yearTo then
+   count=count+1
+   assert(item~=source and item.availability~=source.availability)
+   assert(item.availability.yearFrom==math.max(1925,source.availability.yearFrom))
+   for key,value in pairs(source)do if key~='availability'then assert(item[key]==value,'signal native field changed: '..key)end end
+  end
+ end
+ assert(count==1,'signal must preserve era and deduplicate exact source')
+end
+assert(signalMenus.TRACKS[1][2][1]==early and signalMenus.TRACKS[1][2][2]==modern
+ and signalMenus.TRACKS[2][2][1]==bostrab and signalMenus.TRACKS[2][2][2]==waypoint,'native Rail signals/waypoints remain')
+assert(early.availability.yearFrom==0 and early.availability.yearTo==1950)
+catalog.inject(signalMenus)
+assert(#signalMenus.LIGHT_RAIL[2][2]==5,'reinjection must not lose signals or duplicate aliases')
 local menu=assert(loadfile("content/station_menu.lua"))()
 local first=menu.getMenuCategory(123)
 local second=menu.getMenuCategory()

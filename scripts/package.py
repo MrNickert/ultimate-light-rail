@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -60,6 +60,8 @@ CONTENT = {
     "content/ui/light_rail_station_preview.tga",
     "content/ui/lightrail_fenced.tga",
     "content/ui/lightrail_fenced_preview.tga",
+    "content/ui/ulr_rail_fence.tga",
+    "content/ui/ulr_rail_fence_preview.tga",
     "content/lightrail_fenced.street_template.lua",
     "content/lightrail_fence.edge.lua",
     "content/lightrail_fence.mdl",
@@ -97,7 +99,7 @@ CONTENT = {
     "content/ui/metro_underground_terminus_preview.tga",
 }
 CONTENT.update({"content/gui/"+name for name in (
-    "ui_bridge.lua","additive_bar.lua","additive_construction.lua","additive_line_filter.lua","catalog.lua","replacement.res.lua","replacement.script.lua","stations_category.res.lua",
+    "ui_bridge.lua","additive_bar.lua","additive_construction.lua","additive_line_filter.lua","light_rail_lines.lua","catalog.lua","replacement.res.lua","replacement.script.lua","stations_category.res.lua",
     "native_bar.lua","native_bar.css.lua","native_construction.lua","native_construction.css.lua",
     "light_rail.tga","light_rail_line_filter.tga","build_manifest.json",
     "station_edit.res.lua","station_edit.script.lua")})
