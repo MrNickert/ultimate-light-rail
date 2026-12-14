@@ -53,12 +53,31 @@ local function point(layer,x,y,z)
  local localX=x+half
  return {c*localX-s*y+(layer.x-half*c),s*localX+c*y+(layer.y-half*s),z}
 end
+local function resolveProfile(spec,label)
+ local options=require("mrnickert_ultimate_metro::/station_profile.lua").options(
+  spec.layout,spec.platformLength,spec.operation)
+ local data=require("mrnickert_ultimate_metro::/station_variable_network.lua").build(options)
+ local walkY={}
+ if spec.platformWalkY~=nil then
+  walkY=coordinates(spec.platformWalkY,options.tracks,label..".platformWalkY")
+ end
+ for i,t in ipairs(data.plan.tracks) do
+  local platform=data.plan.platforms[t.platform]
+  local side=t.y<platform.y and -1 or 1
+  -- An island has two separate waiting lanes, each on its boarding half.
+  local y=walkY[i] or platform.y+side*1.5
+  check(math.abs(y-platform.y)<2.5 and (#platform.tracks==1 or (y-platform.y)*side>0),
+   label..".platformWalkY["..i.."] must be inside the assigned platform on its boarding side")
+  walkY[i]=y
+ end
+ return data,walkY
+end
 local function normalizeLayers(layers)
  check(array(layers,"layers")>0,"at least one layer is required")
  local byLevel={}
  for i,spec in ipairs(layers) do
   local label="layers["..i.."]"
-  fields(spec,{level=true,center=true,yaw=true,operation=true,platformLength=true,platformWalkY=true},label)
+  fields(spec,{level=true,center=true,yaw=true,operation=true,platformLength=true,platformWalkY=true,layout=true},label)
   local level,length=spec.level,spec.platformLength
   check(finite(level) and levels.trackZ(level),label..".level must be -4, -3, -2, -1, 0 or 1")
   check(not byLevel[level],"duplicate level "..level)
@@ -67,11 +86,17 @@ local function normalizeLayers(layers)
    label..".platformLength must be 40, 60, 80, 100 or 120 metres")
   local center=coordinates(spec.center,2,label..".center")
   local c,s=angle(spec.yaw,label..".yaw")
-  local walkY=coordinates(spec.platformWalkY,2,label..".platformWalkY")
-  check(walkY[1]>-9 and walkY[1]<-4 and walkY[2]>4 and walkY[2]<9,
-   label..".platformWalkY must place track 1 within (-9,-4) and track 2 within (4,9)")
+  local data,walkY
+  if spec.layout~=nil then
+   check(#layers==1 and (level==0 or level==1),label..".layout requires a single ground or elevated level")
+   data,walkY=resolveProfile(spec,label)
+  else
+   walkY=coordinates(spec.platformWalkY,2,label..".platformWalkY")
+   check(walkY[1]>-9 and walkY[1]<-4 and walkY[2]>4 and walkY[2]<9,
+    label..".platformWalkY must place track 1 within (-9,-4) and track 2 within (4,9)")
+  end
   local z=levels.trackZ(level)
-  byLevel[level]={c,s,x=center[1],y=center[2],level=level,length=length,
+  byLevel[level]={c,s,x=center[1],y=center[2],level=level,length=length,data=data,
    operation=spec.operation,trackZ=z,platformZ=z+(level<0 and 0.35 or 0.25),walkY=walkY}
  end
  local sorted={}
@@ -80,8 +105,23 @@ local function normalizeLayers(layers)
 end
 
 local function trackLayout(layer)
+ if layer.data then return layer.data.laneLists,layer.data.edgeLists end
  if layer.operation=="terminus" then return track.terminus(layer.length,true) end
  return track.through(layer.length,layer.operation=="throughTurnback")
+end
+-- The operational envelope covers the platform bands, approach lanes and
+-- native external STREET profiles. The creator owns the building footprint.
+local function bounds(layer)
+ local plan=layer.data.plan
+ local low,high=plan.minY,plan.maxY
+ local halfWidth=plan.config.oneWay and 2.75 or 5.5
+ local first,last=0,layer.length
+ for _,edge in ipairs(layer.data.edgeLists) do
+  local p=edge.edges[edge.snapNodes[1]+1][1]
+  low,high=math.min(low,p[2]-halfWidth),math.max(high,p[2]+halfWidth)
+  first,last=math.min(first,p[1]),math.max(last,p[1])
+ end
+ return first,last,low,high
 end
 local function platformKey(level,side)
  return string.format("%d:%d",level,side)
@@ -95,24 +135,54 @@ function api.describeLayout(layers)
   local function railPoint(x,y) return point(layer,x-half,y,layer.trackZ) end
   local description={level=layer.level,operation=layer.operation,platformLength=layer.length,
    trackZ=layer.trackZ,platformZ=layer.platformZ,tracks={},approaches={},switchZones={}}
-  for i=1,2 do
-   local stop=lanes[i].nodes[4][1]
+  local plan=layer.data and layer.data.plan
+  if plan then
+   description.platforms={}
+   description.wireZ=layer.trackZ+track.WIRE_HEIGHT
+   local x0,x1,y0,y1=bounds(layer)
+   description.footprint={railPoint(x0,y0),railPoint(x1,y0),railPoint(x1,y1),railPoint(x0,y1)}
+   for i,p in ipairs(plan.platforms) do
+    local low,high=p.y-2.5,p.y+2.5
+    description.platforms[i]={y=p.y,minY=low,maxY=high,tracks={table.unpack(p.tracks)},corners={
+     point(layer,-half,low,layer.platformZ),point(layer,half,low,layer.platformZ),
+     point(layer,half,high,layer.platformZ),point(layer,-half,high,layer.platformZ)}}
+   end
+  end
+  for i=1,#layer.walkY do
+   local t=plan and plan.tracks[i]
+   local stop=lanes[t and t.lane+1 or i].nodes[t and t.stopNode+1 or 4][1]
    description.tracks[i]={start=railPoint(0,stop[2]),finish=railPoint(layer.length,stop[2]),
     stop=railPoint(stop[1],stop[2]),platformStart=point(layer,-half,layer.walkY[i],layer.platformZ),
     platformEnd=point(layer,half,layer.walkY[i],layer.platformZ)}
+   if t then
+    local entry=description.tracks[i]
+    entry.y,entry.walkY,entry.platform,entry.group,entry.direction=t.y,layer.walkY[i],t.platform,t.group,t.direction
+   end
   end
-  for _,edge in ipairs(edges) do
+  for i,edge in ipairs(edges) do
    local port=edge.snapNodes[1]+1
    local outer,inner=edge.edges[port][1],edge.edges[3-port][1]
    local sign=port==1 and -1 or 1
    description.approaches[#description.approaches+1]={side=port==1 and "start" or "end",
-    position=railPoint(outer[1],0),join=railPoint(inner[1],0),
+    position=railPoint(outer[1],outer[2]),join=railPoint(inner[1],inner[2]),
     outward={sign*layer[1],sign*layer[2],0}}
+   if plan then
+    local entry=description.approaches[i]
+    entry.group=plan.config.terminus and i or math.ceil(i/2)
+    if plan.approach>0 then
+     -- Reserve the whole throat, including branches and merging tracks.
+     local endpoint=port==1 and 0 or layer.length
+     description.switchZones[#description.switchZones+1]={group=entry.group,side=entry.side,
+      start=railPoint(inner[1],inner[2]),finish=railPoint(endpoint,inner[2])}
+    end
+   end
   end
-  for i=3,#lanes,2 do
-   local nodes=lanes[i].nodes
-   description.switchZones[#description.switchZones+1]={
-    start=railPoint(nodes[1][1][1],0),finish=railPoint(nodes[#nodes][1][1],0)}
+  if not plan then
+   for i=3,#lanes,2 do
+    local nodes=lanes[i].nodes
+    description.switchZones[#description.switchZones+1]={
+     start=railPoint(nodes[1][1][1],0),finish=railPoint(nodes[#nodes][1][1],0)}
+   end
   end
   descriptions[#descriptions+1]=description
  end
@@ -138,7 +208,7 @@ local function accessLayout(spec,byLevel)
   local label="access.landings."..tostring(id)
   fields(landing,{level=true,track=true,along=true},label)
   local layer=byLevel[landing.level]
-  check(layer and (landing.track==1 or landing.track==2),label.." needs a valid level and track")
+  check(layer and layer.walkY[landing.track],label.." needs a valid level and track")
   local along=landing.along
   check(finite(along) and math.abs(along)<=layer.length/2,label..".along must be on the platform")
   local key=platformKey(layer.level,landing.track)
@@ -214,7 +284,7 @@ local function accessLayout(spec,byLevel)
  for _,entry in ipairs(spec.entrances) do check(reached[entry.node],"unreachable entrance "..entry.node) end
  for _,level in ipairs(levelOrder) do
   if byLevel[level] then
-   for side=1,2 do
+   for side=1,#byLevel[level].walkY do
     local key=platformKey(level,side)
     local group=waiting[key]
     check(group,"missing landing for level "..level.." track "..side)
@@ -231,10 +301,12 @@ end
 local function grade(sub,face)
  sub.terrainAlignmentLists[#sub.terrainAlignmentLists+1]={type="EQUAL",faces={face},slopeLow=0.3,slopeHigh=0.6}
 end
-local function buildLevel(layer,waiting)
- local lanes,edges=trackLayout(layer)
- local vehicleCount=#lanes
- local models,terminals={},{}
+local function prepareTracks(layer,lanes,edges)
+ if layer.data then
+  local builder=require "mrnickert_ultimate_metro::/station_variable_builder.lua"
+  return builder.prepareTracks(layer.data,layer.data.plan.config,layer.trackZ)
+ end
+ local models={}
  local template=layer.operation~="terminus" and nativeTram or nil
  if layer.level<0 then
   track.placeApproaches(edges,layer.trackZ,template,"TUNNEL","::/infrastructure/tunnel/tunnel_b_car.tunnel")
@@ -249,7 +321,13 @@ local function buildLevel(layer,waiting)
  end
  for _,model in ipairs(models) do model.transf[15]=model.transf[15]+layer.trackZ end
  for _,edge in ipairs(edges) do edge.maxNodeSnapAngle=0 end
- for side=1,2 do
+ return models
+end
+local function buildLevel(layer,waiting)
+ local lanes,edges=trackLayout(layer)
+ local vehicleCount=#lanes
+ local models,terminals=prepareTracks(layer,lanes,edges),{}
+ for side=1,#layer.walkY do
   local group=waiting[platformKey(layer.level,side)]
   local along={[-layer.length/2]=true,[0]=true,[layer.length/2]=true}
   for _,landing in ipairs(group) do along[landing.along]=true end
@@ -264,20 +342,24 @@ local function buildLevel(layer,waiting)
    personNodes[i]={laneIndex,i==1 and 0 or 2*i-3}
   end
   lanes[#lanes+1]=track.lane(points,{"PERSON"},false,false)
-  terminals[side]={vehicleNode={side-1,3},transportModes={"TRAM","ELECTRIC_TRAM"},
+  local t=layer.data and layer.data.plan.tracks[side]
+  terminals[side]={vehicleNode=t and {t.lane,t.stopNode} or {side-1,3},transportModes={"TRAM","ELECTRIC_TRAM"},
    personEdges=personEdges,personNodes=personNodes,passengers=true,cargo=false,capacity=layer.length/20*35}
  end
  local sub={models=models,laneLists=lanes,colliders={},groundFaces={},terrainAlignmentLists={},
   station={tag=1,pool={edges={},capacity=0},terminals=terminals,catchmentAreas={}}}
- if layer.level==0 then
+ if layer.level==0 and layer.data then
+  grade(sub,rectangle(bounds(layer)))
+ elseif layer.level==0 then
   local last=edges[#edges].edges[#edges[#edges].edges][1][1]
   if layer.operation=="terminus" then last=layer.length end
   grade(sub,rectangle(edges[1].edges[1][1][1],last,-5.5,5.5))
  end
- local base=layer.operation=="terminus" and 120000 or 180000
+ local scale=#layer.walkY/2
+ local base=(layer.operation=="terminus" and 120000 or 180000)*scale
  local result={edgeLists=edges,subconstructions={sub},snapPoint={transf=matrix(1,0,0,0,0)},
   cost=layer.level<0 and 900000 or base*(layer.level==1 and 1.2 or 1),
-  maintenanceCost=layer.level<0 and 30000 or (layer.level==1 and 24000 or 20000)}
+  maintenanceCost=layer.level<0 and 30000 or (layer.level==1 and 24000 or 20000)*scale}
  waitingDirection.orient(sub)
  interchange.placeLevel(result,layer.length,layer)
  return result

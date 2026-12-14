@@ -1,4 +1,4 @@
-# Station API v1 — Ultimate Light Rail 1.3.0
+# Station API v1 — Ultimate Light Rail
 
 The public API builds tram-based passenger stations. `buildStation()` builds one station at one level. [`buildInterchange()`](multi-level-stations.md) builds one station with multiple connected levels. The core owns geometry, the transport network, terminals, entrances and pedestrian routes; a design supplies visual components.
 
@@ -45,7 +45,42 @@ end
 
 Availability belongs to the construction description, not to `buildStation`. Bundled stations and examples use 1925 to match the native modern tram track. Creators choose their own `yearFrom` and `yearTo`; the API does not impose an introduction year on third-party designs.
 
-## Update script
+## Player-configurable stations
+
+Use a **new construction ID** for a modular station where the player chooses the layout. The creator supplies a component kit. Core generates the tracks, platforms, approaches, stops, waiting lanes, access and structural supports. This route accepts a single Surface or Elevated station. Existing `buildStation()` and `buildInterchange()` calls keep their two-track profiles, including all underground levels.
+
+Use the first distributed Core revision that includes `buildConfigurableStation` as `revisionMin`. The older dependency examples above cover existing calls only. The new route is pending in-game validation.
+
+1. In the construction description, use `menu.getConfigurableStationParams(capabilities)` for `params` and keep `menu.getMenuCategory()`. The helper returns a fresh table. It is also available on the v1 API.
+2. In the update script, forward the engine arguments to `station.buildConfigurableStation(spec, capture, params)`. Use the same capability settings in both files. Omitting them in both enables all supported layouts.
+
+```lua
+local capabilities = {maxTracks=4, islandPlatforms=true, multipleConnections=true}
+local spec = {
+  apiVersion=1, capabilities=capabilities,
+  design={apiVersion=1, id="city", components={
+    platform={model="my_mod::/side.mdl", moduleLength=20},
+    islandPlatform={model="my_mod::/island.mdl", moduleLength=20},
+    islandShelter=false,
+  }},
+}
+-- Inside updateFn
+return station.buildConfigurableStation(spec, capture, params)
+```
+
+Only `apiVersion=1` is required. Omit `design` for standard architecture. A supplied design requires `apiVersion=1`, a lowercase identifier and `components`. Use the existing two-track builder for `assets`. See [module fitting and island variants](asset-kit-v1.md#configurable-station-modules).
+
+| Capability | Default | Effect |
+| --- | --- | --- |
+| `maxTracks` | `6` | Integer from 1 to 6. The player starts with two tracks, or one when capped at one. |
+| `islandPlatforms` | `true` | Enables the alternative island arrangement from two tracks. Standard layouts with three or more tracks also include shared platforms. |
+| `multipleConnections` | `true` | Allows up to two groups at four tracks and three groups at five or six. Otherwise each active end has one group. |
+
+The player chooses the operation, length (40–120 m in 20 m steps), connections, fences and applicable access options. The helper uses `ulrPlacement` index 1 for Surface and 2 for Elevated. Use that index if you select a different kit per placement. Leave the other menu indices to Core. Do not mix in legacy placement, depth or layer fields. A single through track runs one way unless the player enables Turnback. Each track gets a separate terminal even when two tracks share an island.
+
+Use the paired files in the repository's `examples/modular_tracks/` as a starting point. Verify stair openings, boarding on both sides of islands, approach clearances and saved line assignments in TF3 before distribution.
+
+## Two-track update script
 
 ```lua
 local station = require "mrnickert_ultimate_metro::/station_api_v1.lua"
@@ -66,7 +101,7 @@ end
 
 The return value is directly usable as the construction update result. `capture` and `params` are optional tables; the API does not mutate caller-owned tables.
 
-## Station fields
+## Station fields for buildStation
 
 | Field | Contract |
 | --- | --- |
@@ -130,7 +165,7 @@ A role applies only where the builder places that model. The platform role uses 
 
 ## Boundaries
 
-API v1 supports exactly two tracks, fixed platform width and floor height, fixed entrances/stairs and the specified lengths. The underground hall is a fixed assembly. The API validates schemas and model paths; creators must check external meshes and colliders in the game.
+`buildStation()` and each `buildInterchange()` layer support exactly two tracks. Only `buildConfigurableStation()` offers a variable track count. Core controls platform width and floor height, entrances, stairs and supported lengths. The underground hall is a fixed assembly. The API validates schemas and model paths. Creators must check external meshes and colliders in the game.
 
 These fixed model interfaces and supported public calls are covered by the compatibility policy. Internal builder modules and generated UI recipes are not public extension points. Bug fixes and improvements must preserve the documented v1 contract; changes that cannot do so require a new API version.
 
@@ -138,6 +173,6 @@ The core sets each terminal capacity to 35 waiting passengers per 20 m of platfo
 
 The core converts `undergroundLevel` to a track depth of −18, −36, −54 or −72 m. The entrance stays at street level. The option applies to single through and terminus stations. Existing callers may omit it to keep the original depth.
 
-## Turnback
+## Turnback for buildStation
 
 With core revision 58 or later, pass `turnback = true` for a through station at any placement. This adds a 30 m scissors crossover at each end while retaining both external connections. The option defaults to false. Use a vehicle that fits the platform when reversing, and select terminals or waypoints if the line needs a specific track.

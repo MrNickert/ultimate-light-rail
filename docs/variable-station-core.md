@@ -5,8 +5,8 @@ Only three new logical settings are visible: Tracks, Connections and Island
 platforms. Connections use native visibility callbacks so only one matching
 row appears: fixed one for 1-3 tracks, 1-2 for four, 1-3 for five/six. The
 separate internal save keys keep a stale unsupported selection out of the UI.
-All new controls are hidden underground. The existing Underground builder,
-interchanges, Station API v1 and Station API v2 are unchanged.
+All new controls are hidden underground. The existing Underground builder
+and interchange layouts remain unchanged.
 
 ## Compatibility
 
@@ -15,9 +15,11 @@ intact for saved stations and external integrations. The catalogue prefers
 `configurable_light_rail_station.con.lua` when present. Its default two-track,
 one-connection, no-island layout delegates to the original API/core path.
 No automatic station rebuild, migration, command or save editing is introduced.
-The public v1 contract still accepts its existing two-track specifications;
-these new layout options are an internal standard-builder route, not a public
-v1/v2 contract extension.
+The [v1 configurable builder](station-api-v1.md#player-configurable-stations)
+and [v2 fixed layouts](station-api-v2.md#fixed-layouts-with-one-to-six-tracks)
+also use the shared planner. Both opt-in routes use it even for two tracks.
+The original API entry points and profiles retain their two-track behaviour.
+Creator mods should import only the public APIs and lightweight menu helper.
 
 ## Shared operational layout
 
@@ -60,8 +62,12 @@ construction, including elevated bridge approaches.
 
 ## Validation
 
-No pre-existing tests or fixtures were changed. New tests are separate:
+The single-level API extension was checked against baseline `b4b2cad`.
+The focused checks passed with the following coverage.
 
+- `python scripts/test_station_api_profiles.py` exercised 126 profiles per API
+  using native helpers, including terminal and landing references, rotated
+  connections, menu options and rejected layouts.
 - `python scripts/test_variable_station_layouts.py`: 488 native configurations,
   terminal/route access, all lengths/connections, Turnback, platform access,
   orientation, real stair openings, canopy coverage, native mast height,
@@ -69,13 +75,14 @@ No pre-existing tests or fixtures were changed. New tests are separate:
 - `python scripts/test_legacy_layout_parity.py --baseline <frozen checkout>`:
   byte-for-byte comparison of all 72 complete default/legacy station results.
 
-The existing native geometry and UI suites pass. The historical
-`test_station_contract.py` snapshot comparison already failed on the frozen
-pre-integration checkout; its snapshots were deliberately not updated. The
-new direct 72-result parity check establishes no change from that checkout.
+All 72 results matched the baseline byte for byte. The general
+`test_native_layout.py` run stops at its TGA length check on the baseline
+fence artwork before it reaches the Lua station tests. The focused results
+above do not establish a pass for that general suite. The earlier
+`test_station_contract.py` snapshot discrepancy also predates this extension.
 
 In-game validation is still required: default placement/road snapping, all new
 Surface accesses, elevated platform stairs/guards/canopies, supported switch
 geometry, parallel/perpendicular placement, native bridge connections,
-boarding/transfers and simultaneous conflicting movements. No release or
-publication has been performed.
+boarding/transfers and simultaneous conflicting movements. Check both example
+stations in TF3 and verify saved line assignments after reloading.

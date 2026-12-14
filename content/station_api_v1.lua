@@ -20,6 +20,7 @@ local function modelId(value)
  return true
 end
 api.getMenuCategory=require("mrnickert_ultimate_metro::/station_menu.lua").getMenuCategory
+api.getConfigurableStationParams=require("mrnickert_ultimate_metro::/station_menu.lua").getConfigurableStationParams
 function api.getDefaultDesign() return standard() end
 function api.getDefaultKit(placement)
  check(placement==nil or placement=="surface" or placement=="elevated" or placement=="underground","unsupported default-kit placement")
@@ -91,5 +92,49 @@ function api.buildInterchange(spec,captureParams,constructionParams)
  check(captureParams==nil or type(captureParams)=="table","captureParams must be a table")
  check(constructionParams==nil or type(constructionParams)=="table","constructionParams must be a table")
  return compose(spec,captureParams or {},constructionParams or {},api.buildStation,check,onlyFields)
+end
+
+-- Only the explicitly selected creator route accepts variable layout controls.
+-- Legacy buildStation and buildInterchange continue to validate their old schema.
+function api.buildConfigurableStation(spec,captureParams,constructionParams)
+ check(type(spec)=="table","station specification must be a table")
+ onlyFields(spec,{apiVersion=true,design=true,capabilities=true},"configurable station")
+ check(spec.apiVersion==1,"apiVersion must be 1")
+ check(captureParams==nil or type(captureParams)=="table","captureParams must be a table")
+ check(constructionParams==nil or type(constructionParams)=="table","constructionParams must be a table")
+ local c=require("mrnickert_ultimate_metro::/station_param_rows.lua").capabilities(spec.capabilities)
+ local p=constructionParams or {}
+ check(p.placement==nil and p.depth==nil and p.level==nil and p.undergroundLevel==nil and p.layers==nil,
+  "use ulrPlacement for a single surface or elevated station")
+ local function selection(key,default,maximum)
+  if p[key]==nil then return default end
+  local n=tonumber(p[key])
+  check(n and n%1==0 and n>=1 and n<=maximum,"invalid "..key.." selection")
+  return n
+ end
+ local n=selection("ulrTrackCount",math.min(2,c.maxTracks),c.maxTracks)
+ local island=n>1 and selection("ulrIsland",1,2)==2
+ check(not island or c.islandPlatforms,"islandPlatforms disabled by design")
+ local connections=1
+ if n>=4 then connections=selection(n==4 and "ulrConnectionsFour" or "ulrConnectionsSix",1,n==4 and 2 or 3) end
+ check(connections==1 or c.multipleConnections,"multipleConnections disabled by design")
+ local terminus=selection("stationType",2,2)==2
+ local turnback=not terminus and selection("turnback",1,2)==2
+ local length=20*(selection("platformLength",3,5)+1)
+ local operation=terminus and "terminus" or turnback and "throughTurnback" or "through"
+ local options=require("mrnickert_ultimate_metro::/station_profile.lua").options({
+  tracks=n,platforms=island and "island" or "standard",connections=connections},length,operation)
+ local normalized={placement=selection("ulrPlacement",1,2)==1 and "surface" or "elevated",
+  stationType=terminus and "terminus" or "through",turnback=turnback,platformLength=length,
+  fence=selection("fence",2,2)==2}
+ local design=spec.design
+ if design~=nil then
+  check(type(design)=="table","design must be a table")
+  onlyFields(design,{apiVersion=true,id=true,components=true},"design")
+  check(design.apiVersion==1,"design apiVersion must be 1")
+  check(type(design.id)=="string" and design.id:match("^[a-z0-9_-]+$"),"design id must be a lowercase identifier")
+  normalized.kit=components.variableKit(design.components,normalized)
+ end
+ return require("mrnickert_ultimate_metro::/station_variable_builder.lua").build(normalized,p,options)
 end
 return api

@@ -6,4 +6,7 @@ function M.getMenuCategory(order)
  end
  return {categories={{category="ulr_stations",filterCategories={"passenger","station"},order=order or 1000}}}
 end
+function M.getConfigurableStationParams(capabilities)
+ return require("mrnickert_ultimate_metro::/station_param_rows.lua").configurable(capabilities)
+end
 return M

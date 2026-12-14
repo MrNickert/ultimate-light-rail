@@ -1,6 +1,6 @@
 # Component Kit v1 — Ultimate Light Rail 1.3.0
 
-For creators of visual station designs. Requires core revision 49. Bundled stations use the same public build API and component rules.
+For creators of visual station designs. The original component interface requires Core revision 49. Configurable stations require the first distributed revision that includes `buildConfigurableStation()`.
 
 Updates and extensions within API v1 remain backward compatible with the documented contract. Breaking changes will use a new API version alongside v1, leaving existing conforming v1 add-ons supported. Read the [compatibility policy](compatibility.md).
 
@@ -8,7 +8,17 @@ Updates and extensions within API v1 remain backward compatible with the documen
 
 Creators supply their own mod, construction description, update script and any models replacing the standard appearance. Use `station_menu.lua.getMenuCategory()` to join the shared Light Rail menu. See the [API and example code](station-api-v1.md).
 
-The core supplies two platform tracks, terminus crossovers, stopping positions, terminals, entrances, stairs, pedestrian routes, structural supports and safety features. Do not copy this logic into an asset mod.
+Core supplies the track plan, crossovers, stopping positions, terminals, entrances, stairs, pedestrian routes, structural supports and safety features. Do not copy this logic into an asset mod.
+
+## Configurable station modules
+
+Use the [player-configurable builder](station-api-v1.md#player-configurable-stations) for one to six tracks on a single Surface or Elevated level. The following rules apply to that builder. The original two-track component guide follows below.
+
+- Use `platform`, `canopy` and `shelter` for side platforms. Use `islandPlatform`, `islandCanopy` and `islandShelter` for any physical platform shared by two tracks. Standard layouts with three or more tracks also have shared platforms. Each island role uses the same model profile as the corresponding side role.
+- An omitted island role uses Core's placement default. Setting a side shelter or canopy to `false` also disables its omitted island counterpart. Specify an island variant explicitly to override that choice. Supply the same symmetric module under both keys to reuse it. Keep both boarding faces clear.
+- Floor and canopy modules declare `moduleLength=20`. Core fills incomplete floor sections unless you allow `scaleLength`. Narrow floor strips need `scaleWidth`. Replacing the complete Surface underpass floor requires both flags. The stair opening remains under Core control.
+- `stairStripModel` fits an 18 m × 1.3 m Elevated stair strip. A side platform's `terminusHeadModel` fits a Surface head exactly 18 m wide. Other head widths use a length-fitted platform if enabled, or the standard head. Canopies repeat in whole 20 m sections.
+- Benches, bins and lights share the same component keys across platforms. The variable builder has no tree, planter or entrance-bench positions. Kits can contain `trees`, `planters` and `benches.entranceModel` without placing those models.
 
 ## Multi-level designs
 
@@ -85,12 +95,12 @@ A reference roof may extend a few centimetres beyond its nominal length. Keep st
 
 ## Fixed boundaries
 
-- Two platform tracks; lengths 40/60/80/100/120m.
+- Two platform tracks for `buildStation()` and each interchange layer. All builders offer lengths of 40/60/80/100/120 m.
 - Platform width 5m; walking floor 0.25m above local track/deck level.
 - Fixed entrance, stair, underpass and route positions.
 - Fully fixed underground hall: components may only be omitted or `"default"`. Custom models and `false` are rejected.
 
-Platform height, additional tracks, free placement and alternative stair positions are not creator options in v1.
+Core owns the platform height, track coordinates and stair positions. The configurable builder lets the player choose among Core profiles.
 
 ## Availability
 
@@ -110,4 +120,4 @@ my_station_mod/
     ... custom meshes, materials and textures
 ```
 
-Use your own mod ID and namespace. Declare the required core dependency on revision 49. Test with both mods enabled: menu discovery, short and long stations, through and terminus layouts, stair clearance, street/track connections, boarding, crossovers and save/reload. A valid schema does not prove that an arbitrary external model fits in the engine.
+Use your own mod ID and namespace. Declare the [minimum Core revision for your chosen features](station-api-v1.md#dependency). Test menu discovery, short and long stations, through and terminus layouts, stair clearance, street and track connections, boarding, crossovers and save/reload with both mods enabled. A valid schema does not prove that an arbitrary external model fits in the engine.
