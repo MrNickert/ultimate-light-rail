@@ -13,7 +13,7 @@ Give each fixed layout its own construction resource and declare an empty `param
 
 ## Fixed layouts with one to six tracks
 
-For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. Require the first distributed Core revision containing this extension. In-game validation of these profiles is pending.
+For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. Require the first distributed Core revision containing this extension. The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
 
 ```lua
 local layers = {{

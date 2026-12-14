@@ -70,7 +70,7 @@ Choose **Underground Interchange Station** in the Light Rail menu. Build an Unde
 
 ## Creating stations
 
-In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. Both APIs offer optional Core layouts for one to six tracks on a single Surface or Elevated level. The new creator routes are pending in-game validation.
+In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. Both APIs offer optional Core layouts for one to six tracks on a single Surface or Elevated level. [In-game checks](docs/variable-station-core.md#validation) confirmed the modular example's roofs and native editing and the fixed example's ground finish.
 
 - [Developer kit: getting started](docs/developer-kit-readme.md)
 - [20m components and model dimensions](docs/asset-kit-v1.md)

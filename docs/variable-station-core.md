@@ -1,4 +1,4 @@
-# Variable standard stations (integration, pending in-game validation)
+# Variable standard stations and creator profiles
 
 The standard builder supports one to six tracks for Surface and Elevated.
 Only three new logical settings are visible: Tracks, Connections and Island
@@ -81,8 +81,13 @@ fence artwork before it reaches the Lua station tests. The focused results
 above do not establish a pass for that general suite. The earlier
 `test_station_contract.py` snapshot discrepancy also predates this extension.
 
-In-game validation is still required: default placement/road snapping, all new
-Surface accesses, elevated platform stairs/guards/canopies, supported switch
-geometry, parallel/perpendicular placement, native bridge connections,
-boarding/transfers and simultaneous conflicting movements. Check both example
-stations in TF3 and verify saved line assignments after reloading.
+On local build `303afd0`, the product owner accepted the modular example's
+roofs and native editing, plus the fixed example's ground finish in TF3.
+The game log listed both preview mods and reported general availability
+of Configure for editable ULR stations. The earlier check on `87402ee` covered placement only for
+Arcspan revision 8 and Skyfold revision 6.
+
+Further in-game checks include road snapping, Surface access, elevated stairs
+and guards, switch geometry, parallel and perpendicular placement, native
+bridge connections, boarding, transfers, conflicting movements and saved
+line assignments after reloading.

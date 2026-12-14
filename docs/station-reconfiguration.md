@@ -10,7 +10,11 @@ For [modular creator stations](station-api-v1.md#player-configurable-stations), 
 
 For parameter-only editing of eligible stations, a narrow wrapper of the native `getActionParams` supplies a layer config before the module category applies its default white screen. Surface and Elevated use normal colours. Underground and Underground Interchange set native `undergroundMode` and reuse the engine's underground white-screen styling. Existing explicit layers, ordinary placement, modules, other constructions and the native merge with player-selected layers are retained.
 
-## In-game validation required
+## In-game validation
+
+The product owner confirmed native editing on the modular v1 example in local build `303afd0`. The game log reported general availability of Configure for editable ULR stations. An earlier check on `87402ee` confirmed placement only for Arcspan revision 8 and Skyfold revision 6.
+
+### Remaining checks
 
 - Select both an existing saved station and a newly placed station; open configuration with mouse/keyboard and controller where available.
 - Change length, fences, track count, connection count and island platforms for Surface/Elevated; verify geometry, connected roads/tram tracks, lines, stops and alternative stops after each change.
@@ -18,4 +22,4 @@ For parameter-only editing of eligible stations, a narrow wrapper of the native 
 - Attempt expansion into an obstructing construction and confirm the original station remains when TF3 rejects the change. Verify visible menu values after rejection.
 - Save and reload. Confirm that settings persist, eligible modular stations can be edited and fixed stations retain their layout.
 
-The earlier in-game check on `87402ee` confirmed placement only for Arcspan revision 8 and Skyfold revision 6. Reconfiguration, collision outcomes and line assignments after removing terminals still need in-game checks.
+Check line assignments after reducing the number of terminals.
