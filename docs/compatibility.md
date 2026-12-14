@@ -1,6 +1,6 @@
 # API compatibility policy
 
-**Ultimate Light Rail 1.3.0 · Station API v1**
+**Ultimate Light Rail · Station API v1 and v2**
 
 ## Our commitment to add-on creators
 
@@ -14,11 +14,18 @@ If a feature requires a breaking change, it will be introduced in a new, explici
 
 - The `station_api_v1.lua` module and its documented methods, including `buildStation`, `buildInterchange`, `getContract`, `getDefaultKit`, `getDefaultDesign` and `getMenuCategory`.
 - The lightweight `station_menu.lua.getMenuCategory` helper and registration in the shared Light Rail menu.
+- The optional `getConfigurableStationParams()` and `buildConfigurableStation()` route for player-configurable Surface and Elevated stations using component kits.
 - Documented station fields, accepted values, component choices and supported asset roles.
 - The documented 20m module interface, reference profiles and fixed layout responsibilities.
 - The documented handling of optional fields and independent caller-owned tables.
 
 This includes both supported design forms, `components` and `assets`. Existing valid v1 designs remain supported when new features are added.
+
+## Choosing a layout without changing saved stations
+
+Station API v2 is a separate fixed-building contract. Existing `buildFixedStation()` and `describeLayout()` calls without `layout` retain the original two-track geometry and terminal order. Existing v1 `buildStation()`, `buildInterchange()` and `getContract()` calls retain their original meaning.
+
+Use a new construction resource ID to opt into either API's variable track profiles. Even a two-track profile can change the approach geometry. Both extensions are confined to one Surface or Elevated level. Underground stations and multi-level stations retain two tracks per level. Keep the existing IDs and scripts available for saved stations and their assigned lines.
 
 ## Version numbers and dependencies
 

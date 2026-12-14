@@ -49,6 +49,32 @@ function M.validate(components,spec)
   end
  end
 end
+-- Validate the two interchangeable kits independently. A custom side module
+-- may have a back wall, so sharing it across an island is an explicit opt-in.
+-- One design is selected before the player chooses its height. Elevated-only
+-- strip overrides are accepted here and placed only on their matching deck.
+function M.variableKit(values,spec)
+ fail(type(values)=="table","design components must be a table")
+ local variants={islandPlatform="platform",islandCanopy="canopy",islandShelter="shelter"}
+ local side,island={},{}
+ for key,value in pairs(values) do
+  local role=variants[key]
+  if role then island[role]=value else side[key]=value end
+ end
+ M.validate(side,{placement="elevated"})
+ M.validate(island,{placement="elevated"})
+ for _,role in pairs(variants) do
+  if island[role]==nil and side[role]==false then island[role]=false end
+ end
+ local function resolve(kit)
+  for _,role in pairs(variants) do
+   if kit[role]=="default" then kit[role]=nil end
+  end
+  if spec.placement=="elevated" and kit.canopy==nil then kit.canopy="default" end
+ end
+ resolve(side);resolve(island)
+ return {side=side,island=island}
+end
 local function copy(t)local r={};for k,v in pairs(t) do r[k]=v end;return r end
 local function transform(x,y,z,angle)
  local c,s=math.cos(angle or 0),math.sin(angle or 0)
@@ -73,9 +99,41 @@ local function fitLength(models,id,x,y,z,length,width)
  end
 end
 
-local function fitHead(models,id,x,z,length,width)
+local function fitHead(models,id,x,z,length,width,minY)
  models[#models+1]={id=id,
-  transf={0,width/20,0,0,-length/5,0,0,0,0,0,1,0,x+length/2,-width/2,z,1}}
+  transf={0,width/20,0,0,-length/5,0,0,0,0,0,1,0,x+length/2,minY or -width/2,z,1}}
+end
+
+-- Return the unfilled start of the strip so that Core retains its native
+-- infill when a 20m module cannot be resized to fit a particular opening.
+function M.variableFloor(models,platform,x0,x1,y0,y1,z)
+ if type(platform)~="table" then return x0 end
+ local width=y1-y0
+ local y=(y0+y1)/2
+ if width<5-EPSILON then
+  if platform.stairStripModel and math.abs(width-1.3)<EPSILON and math.abs(x1-x0-18)<EPSILON then
+   models[#models+1]={id=platform.stairStripModel,transf=transform(x0,y,z)}
+   return x1
+  end
+  if not platform.scaleWidth then return x0 end
+ end
+ local finish=platform.scaleLength and x1 or x0+20*math.floor((x1-x0+EPSILON)/20)
+ fitLength(models,platform.model,x0,y,z,finish-x0,width)
+ return finish
+end
+function M.variableHead(models,platform,x,minY,maxY)
+ if type(platform)~="table" then return false end
+ local width=maxY-minY
+ if platform.terminusHeadModel and math.abs(width-18)<EPSILON then
+  models[#models+1]={id=platform.terminusHeadModel,transf=transform(x,(minY+maxY)/2,0)}
+ elseif platform.scaleLength then
+  -- Keep each rotated module at or below its declared 20m length even
+  -- across the widest multi-track station heads.
+  local count=math.ceil(width/20)
+  local span=width/count
+  for i=0,count-1 do fitHead(models,platform.model,x,0,5,span,minY+i*span) end
+ else return false end
+ return true
 end
 
 local function fitUnderpass(models,model,platform)
@@ -92,6 +150,11 @@ local function fitUnderpass(models,model,platform)
   fitLength(models,platform,x+firstStart,stripY,z,firstEnd-firstStart,1.5)
   fitLength(models,platform,x+secondStart,stripY,z,secondEnd-secondStart,1.5)
  end
+end
+function M.variableUnderpass(models,platform,t)
+ if type(platform)~="table" or not platform.scaleLength or not platform.scaleWidth then return false end
+ fitUnderpass(models,{transf=t},platform.model)
+ return true
 end
 
 local function fitPlatformRun(models,source,index,platform,L)

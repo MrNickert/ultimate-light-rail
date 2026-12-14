@@ -104,6 +104,8 @@ CONTENT.update({"content/gui/"+name for name in (
     "light_rail.tga","light_rail_line_filter.tga","build_manifest.json",
     "station_edit.res.lua","station_edit.script.lua")})
 CONTENT.update({
+    "content/station_profile.lua",
+    "content/station_param_rows.lua",
     "content/station_variable_network.lua",
     "content/station_track_curves.lua",
     "content/lightrail_single_station.street_template.lua",

@@ -112,7 +112,10 @@ local function surfaceUnderpass(ctx)
   local model=native.models[1]
   local t={};for k,v in ipairs(model.transf)do t[k]=v end;t[14]=t[14]+dy
   -- Physical platforms keep the complete native underpass and its proportions.
-  G.add(ctx,model.id,t)
+  local modules=ctx.plan.platforms[cell.index].modules
+  if not modules or not ctx.components.variableUnderpass(ctx.sub.models,modules.platform,t) then
+   G.add(ctx,model.id,t)
+  end
   ctx.nativeUnderpassFloors=ctx.nativeUnderpassFloors or {}
   if cell.index then ctx.nativeUnderpassFloors[cell.index]={x0=ctx.L/2-20,x1=ctx.L/2+20}end
   local hole={x0=ctx.L/2-10,x1=ctx.L/2+10,y0=cell.y-1.6,y1=cell.y+1.6}

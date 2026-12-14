@@ -1,6 +1,6 @@
 # Station API v2
 
-Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, the level frames, platform walking lines, entrances and passenger paths. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
+Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, level frames, entrances and passenger paths. The original profiles require platform walking lines. A single-level `layout` can derive them automatically. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
 
 ## Entry points
 
@@ -11,7 +11,48 @@ Import `mrnickert_ultimate_metro::/station_api_v2.lua`.
 
 Give each fixed layout its own construction resource and declare an empty `params = {}` in its construction description. Use `station_menu.lua.getMenuCategory()` to place it in the shared Light Rail menu. The player can still position and rotate the whole construction. Declare the ULR mod dependency using the first distributed revision that includes v2.
 
-## Coordinates and track profiles
+## Fixed layouts with one to six tracks
+
+For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. Require the first distributed Core revision containing this extension. The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
+
+```lua
+local layers = {{
+  level=0, center={0,0}, yaw=0, operation="terminus", platformLength=80,
+  layout={tracks=4, platforms="island", connections=2},
+}}
+local geometry = station.describeLayout(layers)[1]
+```
+
+Pass the same `layers` to `buildFixedStation()`. The repository's `examples/fixed_tracks/` includes the building modules, entrance and paths for this example. The example has two physical islands and four separate terminals.
+
+| Layout field | Allowed values |
+| --- | --- |
+| `tracks` | Required integer from 1 to 6. |
+| `platforms` | `"standard"` (default) or `"island"` from two tracks. Standard begins with a side platform and shares the inner platforms between tracks 2–3, 4–5 and so on. Island pairs tracks 1–2, 3–4 and so on. An unpaired final track gets a side platform. |
+| `connections` | Number of independent groups per active end. Defaults to 1. Maximum 1 for 1–3 tracks, 2 for 4 tracks and 3 for 5–6 tracks. |
+
+Use exactly one layer at level 0 or +1. Levels below ground and all multi-level stations retain the original two-track profiles. Keep the existing length and operation choices. A single through track runs one way unless you choose `throughTurnback`. Core controls the track spacing, grouping and switches. Use the actual geometry when modelling your building.
+
+Coordinates are in metres. The track bundle is centred on `center` at the midpoint of the boarding length. Local X runs along the tracks. Local Y increases with track number. The local boarding interval is −L/2 to +L/2. A positive `yaw` rotates the layer counterclockwise in degrees. Platform floors sit 0.25 m above the track base.
+
+Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre towards the served track. To override them, supply one local Y per track strictly inside its 5 m platform band. Each island line must stay on the half nearest its own track. Provide a reachable landing for **each track**. A shared stair may use one landing node with authored paths branching to both track landings. Core creates one terminal per track with 35 waiting places per 20 m.
+
+### Reading the layout
+
+`describeLayout(layers)` takes the same layers as the builder. XYZ points use construction coordinates after translation and rotation. Scalar Y offsets below use the layer's local frame. Indices start at 1.
+
+| Result | Use |
+| --- | --- |
+| `trackZ`, `platformZ`, `wireZ` | Track base, walking floor and internal wire heights in construction coordinates. Allow separate room for arms, supports and roof geometry. |
+| `tracks[i]` | `start`, `finish` and `stop` locate the rail. `platformStart` and `platformEnd` delimit its walking line. `y`, `walkY`, `platform` and `group` identify offsets and assignments. `direction` is +1 for increasing X, −1 for decreasing X or 0 for bidirectional travel. |
+| `platforms[i]` | Local centre `y`, edges `minY` and `maxY`, served `tracks` and four floor `corners`. Model each physical platform once. |
+| `approaches[i]` | Connection `group`, `side`, external snap `position`, inner `join` and unit `outward` vector. |
+| `switchZones[i]` | `start` and `finish` reserve the approach run for a `group` and `side`. These corridors can include straight sections. They do not locate individual switch points. |
+| `footprint` | Four corners at track height enclosing the operating area including external ports. Allow extra space for your building, access paths and colliders. |
+
+## Original two-track profiles
+
+Omitting `layout` keeps the following contract and geometry.
 
 All coordinates are in metres. Models and access nodes are expressed relative to the same construction origin. Z points up. Each level's `center = {x, y}` is the midpoint of its two platforms. Local X runs along the track, and `yaw` rotates it counterclockwise in degrees. All three operations place their two vehicle stops at the midpoint. Track 1 is on local Y = −2.5m and track 2 is on Y = +2.5m, for a **5.0m track-centre spacing**. Rail gauge is 1.435m.
 
@@ -42,7 +83,7 @@ An interchange uses one entry per logical level. The levels may use different le
 | --- | --- |
 | `apiVersion` | The number `2`. |
 | `models` | Nonempty array of `{id, position = {x,y,z}, yaw}`. Use mod-qualified `.mdl` IDs. Models are placed once and should contain no transport providers, terminal data or pedestrian lanes. |
-| `layers` | Nonempty array of `{level, center = {x,y}, yaw, operation, platformLength, platformWalkY = {track1Y, track2Y}}`. |
+| `layers` | Nonempty array of `{level, center = {x,y}, yaw, operation, platformLength, platformWalkY = {track1Y, track2Y}}`. With a [single-level layout](#fixed-layouts-with-one-to-six-tracks), add `layout` and omit or adapt `platformWalkY`. |
 | `access.nodes` | Map of named points in construction coordinates, `id = {x,y,z}`. Add points at real landings and changes of direction. |
 | `access.landings` | Map of named platform joins, `id = {level, track, along}`. The signed `along` runs from −L/2 to +L/2. ULR inserts a matching point into the platform walking lane. Each track needs a reachable landing. |
 | `access.paths` | Array of `{kind = "walk" or "stairs", via = {nodeId, ...}}`. Paths are bidirectional. Both regular nodes and platform landing IDs are valid references. Supply horizontal run for every segment, including stairs. |
@@ -53,6 +94,6 @@ Use a native reference such as `::/stations/shared/industry_floor_high_priority.
 
 Every entrance must reach every declared platform landing. The builder checks shape, ranges and graph connectivity. The model must provide real floor, clearance and geometry at the declared positions. Walk and stair segments both become TF3 `PERSON` lanes. Use sloped segments following the stair flights, with separate points on landings. Decorative lifts and escalators can be part of the model. Use walk or stair paths for the functional route. Verify physical clearances, collisions, street attachment and any terrain openings in the game.
 
-`describeLayout()` returns layers in canonical order. Each result includes `level`, `operation`, `platformLength`, `trackZ` and `platformZ`. Its two `tracks` each expose `start`, `finish`, `stop`, `platformStart` and `platformEnd` as XYZ points. The first two points delimit the boarding interval on the rail axis. Each `approaches` entry has `side` (`"start"` or `"end"`), `position` (external snap point), `join` (inner end of the connecting edge) and a unit `outward` vector. Each `switchZones` entry gives `start` and `finish` on the centreline of the 30m crossover.
+For original profiles, `describeLayout()` returns layers in canonical order. Each result includes `level`, `operation`, `platformLength`, `trackZ` and `platformZ`. Its two `tracks` each expose `start`, `finish`, `stop`, `platformStart` and `platformEnd` as XYZ points. The first two points delimit the boarding interval on the rail axis. Each `approaches` entry has `side` (`"start"` or `"end"`), `position` (external snap point), `join` (inner end of the connecting edge) and a unit `outward` vector. Each `switchZones` entry gives `start` and `finish` on the centreline of the 30m crossover.
 
 See the [TF3 construction documentation](https://wiki.transportfever3.com/doku.php?id=modding:constructions:basics#subconstructions) for the engine's model, terrain, collider and lane representation.

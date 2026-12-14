@@ -1,8 +1,6 @@
 -- Native station builder for the opt-in variable surface/elevated layouts.
 local network=require "mrnickert_ultimate_metro::/station_variable_network.lua"
 local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
-local access=require "mrnickert_ultimate_metro::/station_variable_access.lua"
-local structure=require "mrnickert_ultimate_metro::/station_variable_structure.lua"
 local snap=require "mrnickert_ultimate_metro::/station_placement_snap.lua"
 local waiting=require "mrnickert_ultimate_metro::/passenger_waiting_util.lua"
 local levels=require "mrnickert_ultimate_metro::/station_levels.lua"
@@ -19,9 +17,7 @@ local function visualLane(lane)
  end
  return result
 end
-function M.build(spec,params,options)
- local data=network.build(options)
- local H=spec.placement=="elevated"and levels.trackZ(1)or 0
+function M.prepareTracks(data,options,H)
  local models={}
  for i,lane in ipairs(data.laneLists)do
   local visual=H>0 and visualLane(lane)or lane
@@ -44,9 +40,24 @@ function M.build(spec,params,options)
   end
   track.placeApproaches({edge},H,template,H>0 and "BRIDGE"or nil,H>0 and "::/infrastructure/bridge/concrete.bridge"or nil)
  end
+ return models
+end
+function M.build(spec,params,options)
+ local data=network.build(options)
+ local H=spec.placement=="elevated"and levels.trackZ(1)or 0
+ local access=require "mrnickert_ultimate_metro::/station_variable_access.lua"
+ local structure=require "mrnickert_ultimate_metro::/station_variable_structure.lua"
+ local models=M.prepareTracks(data,options,H)
  local sub={models=models,laneLists=data.laneLists,groundFaces={},station={tag=1,pool={edges={},capacity=0},terminals={}}}
  local result={edgeLists=data.edgeLists,subconstructions={sub},cost=(options.terminus and 120000 or 180000)*options.tracks/2*(H>0 and 1.2 or 1),maintenanceCost=20000*options.tracks/2*(H>0 and 1.2 or 1)}
  local ctx={plan=data.plan,options=options,spec=spec,params=params or {},result=result,sub=sub,H=H,F=H+0.25,L=options.length,vehicleCount=#data.laneLists}
+ if spec.kit then
+  ctx.components=require "mrnickert_ultimate_metro::/station_components.lua"
+  for _,platform in ipairs(data.plan.platforms)do
+   platform.modules=#platform.tracks==2 and spec.kit.island or spec.kit.side
+   if platform.modules.canopy then ctx.hasRoof=true end
+  end
+ end
  access.build(ctx);structure.build(ctx);waiting.orient(sub)
  return snap.apply(result,spec.placement,options.length,not options.terminus,{minY=ctx.snapMinY or data.plan.minY})
 end

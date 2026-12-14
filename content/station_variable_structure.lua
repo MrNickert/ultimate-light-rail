@@ -8,6 +8,9 @@ local function platform(ctx,p,index)
  local function piece(x0,x1,a,b)
   if x1<=x0 or b<=a then return end
   if ctx.H>0 then G.slab(ctx,x0,x1,a,b,ctx.H,0.8)end
+  if p.modules then
+   x0=ctx.components.variableFloor(ctx.sub.models,p.modules.platform,x0,x1,a,b,ctx.H)
+  end
   G.floor(ctx,x0,x1,a,b)
  end
  local nativeFloor=ctx.nativeUnderpassFloors and ctx.nativeUnderpassFloors[index]
@@ -125,6 +128,43 @@ local function stairs(ctx,p)
   G.fence(ctx,low,high,y,0.15,rise)
  end
 end
+local function canopy(ctx,p)
+  if p.modules and not p.modules.canopy then return end
+  local id="mrnickert_ultimate_metro::/platform_roof20.mdl"
+  if p.modules and type(p.modules.canopy)=="table" then id=p.modules.canopy.model end
+  for x=0,ctx.L-20,20 do G.add(ctx,id,G.matrix(x,p.y,ctx.F))end
+  local rows={2,ctx.L-2,ctx.L/2-10,ctx.L/2+10}
+  if ctx.H==0 then
+   rows={2,ctx.L-2}
+   for x=22,ctx.L-2,20 do
+    if not ctx.nativeUnderpassFloors or math.abs(x-ctx.L/2)>=11 then rows[#rows+1]=x end
+   end
+  end
+  local used={}
+  for _,x in ipairs(rows)do
+   if x>0 and x<ctx.L and not used[x]and (ctx.H==0 or math.abs(x-ctx.L/2)>=10) then
+    used[x]=true
+    G.add(ctx,"::/assets/stations/rail/era_c_perron_pillar.mdl",G.matrix(x,p.y,ctx.F,1,1,3.82385/3.7637))
+    G.add(ctx,"::/assets/stations/rail/era_c_perron_holder.mdl",G.matrix(x,p.y,ctx.F+3.82385))
+   end
+  end
+end
+local function furniture(ctx,p,index)
+ local kit=ctx.spec.kit and ctx.spec.kit.side or {}
+ local function place(role,default,x,y)
+  if role==false then return end
+  local id=type(role)=="table" and role.model or default
+  if id then G.add(ctx,id,G.matrix(x,y,ctx.F)) end
+ end
+ place(kit.benches,"::/assets/buildings/res/grd_frn/bench_c_metal.mdl",3,p.y)
+ place(kit.bins,"::/assets/buildings/com/misc/trashcan_c_01.mdl",ctx.L-3,p.y)
+ place(kit.lights,nil,ctx.L-6,p.y)
+ local shelter=p.modules and p.modules.shelter
+ if type(shelter)=="table" or (ctx.H==0 and (ctx.L>=60 or not ctx.holes[index])) then
+  local x=(type(shelter)=="table" or ctx.hasRoof) and 7 or 3
+  place(shelter,"::/stations/street/small_stops/small_new.mdl",x,p.y)
+ end
+end
 local function elevated(ctx,first,last)
  trackBed(ctx)
  for i,p in ipairs(ctx.plan.platforms)do
@@ -132,16 +172,7 @@ local function elevated(ctx,first,last)
   G.guard(ctx,0,p.y-2.5,p.y+2.5,ctx.F)
   G.guard(ctx,ctx.L,p.y-2.5,p.y+2.5,ctx.F)
   G.guard(ctx,ctx.L/2-9,p.y-1.2,p.y+1.2,ctx.F)
-  for x=0,ctx.L-20,20 do G.add(ctx,"mrnickert_ultimate_metro::/platform_roof20.mdl",G.matrix(x,p.y,ctx.F))end
-  local rows={2,ctx.L-2,ctx.L/2-10,ctx.L/2+10}
-  local used={}
-  for _,x in ipairs(rows)do
-   if x>0 and x<ctx.L and not used[x]and math.abs(x-ctx.L/2)>=10 then
-    used[x]=true
-    G.add(ctx,"::/assets/stations/rail/era_c_perron_pillar.mdl",G.matrix(x,p.y,ctx.F,1,1,3.82385/3.7637))
-    G.add(ctx,"::/assets/stations/rail/era_c_perron_holder.mdl",G.matrix(x,p.y,ctx.F+3.82385))
-   end
-  end
+  canopy(ctx,p)
  end
  local c=ctx.L/2
  local minY,maxY=ctx.plan.minY,ctx.plan.maxY
@@ -191,10 +222,15 @@ function M.build(ctx)
  else
   local minY=ctx.metroAccess and ctx.plan.minY or (ctx.snapMinY or ctx.plan.minY)
   G.ground(ctx,G.rect(first,ctx.options.terminus and ctx.L or last,minY,ctx.plan.maxY),"::/infrastructure/street/shared/street_fill.gtex")
-  for i,p in ipairs(ctx.plan.platforms)do platform(ctx,p,i)end
+  for i,p in ipairs(ctx.plan.platforms)do
+   platform(ctx,p,i)
+   if p.modules and p.modules.canopy then canopy(ctx,p) end
+  end
   if ctx.head then
    -- Same rotated physical platform head as the existing two-track builder.
-   G.add(ctx,"mrnickert_ultimate_metro::/surface_platform.mdl",{0,(ctx.plan.maxY-ctx.plan.minY)/40,0,0,-1,0,0,0,0,0,0.25/1.1,0,ctx.L+2.5,ctx.plan.minY,0,1})
+   if not ctx.components or not ctx.components.variableHead(ctx.sub.models,ctx.spec.kit.side.platform,ctx.L,ctx.plan.minY,ctx.plan.maxY)then
+    G.add(ctx,"mrnickert_ultimate_metro::/surface_platform.mdl",{0,(ctx.plan.maxY-ctx.plan.minY)/40,0,0,-1,0,0,0,0,0,0.25/1.1,0,ctx.L+2.5,ctx.plan.minY,0,1})
+   end
    G.ground(ctx,G.rect(ctx.L,ctx.L+7,ctx.plan.minY,ctx.plan.maxY))
   end
   ctx.sub.terrainAlignmentLists={{type="EQUAL",faces={G.rect(first,last,minY-2.5,ctx.plan.maxY+1)},slopeLow=0.3,slopeHigh=0.6}}
@@ -223,16 +259,10 @@ function M.build(ctx)
  approachFences(ctx)
  for _,face in ipairs(holes)do ctx.sub.groundFaces[#ctx.sub.groundFaces+1]=face end
  -- Small furniture stays clear of stair holes. Standard canopy feet also do.
- for _,p in ipairs(ctx.plan.platforms)do
-  G.add(ctx,"::/assets/buildings/res/grd_frn/bench_c_metal.mdl",G.matrix(3,p.y,ctx.F))
-  G.add(ctx,"::/assets/buildings/com/misc/trashcan_c_01.mdl",G.matrix(ctx.L-3,p.y,ctx.F))
-  if ctx.H==0 and (ctx.L>=60 or not ctx.holes[_])then
-   G.add(ctx,"::/stations/street/small_stops/small_new.mdl",G.matrix(3,p.y,ctx.F))
-  end
- end
+ for index,p in ipairs(ctx.plan.platforms)do furniture(ctx,p,index) end
  -- Native-height transverse arms stay above the existing roof envelope.
  for x=4,ctx.L-2,20 do
-  if ctx.H==0 then
+  if ctx.H==0 and not ctx.hasRoof then
    -- Keep both the mast and its native BOX collider inside the platforms.
    -- Stretching one arm across the entire station also stretches the negative
    -- side of that box past the street-facing edge (even for three tracks).
@@ -249,12 +279,15 @@ function M.build(ctx)
     end
    end
   else
-   local left,right=ctx.plan.minY-0.8,ctx.plan.maxY+0.8
+   -- Keep surface pads clear of the street snap plane, 1m from the edge.
+   local margin=ctx.H==0 and 0.5 or 0.8
+   local left,right=ctx.plan.minY-margin,ctx.plan.maxY+margin
    for _,y in ipairs({left,right})do
     -- Scaling the combined pole/crossbar model also thickens its shaft.
     -- Use native-sized poles with a separate thin transverse suspension wire.
     G.add(ctx,"::/assets/streets/tram_pole.mdl",G.matrix(x,y,ctx.F))
-    G.slab(ctx,x-0.5,x+0.5,y-0.5,y+0.5,ctx.F,0.35)
+    local pad=ctx.H==0 and 0.25 or 0.5
+    G.slab(ctx,x-pad,x+pad,y-pad,y+pad,ctx.F,0.35)
    end
    G.add(ctx,track.WIRE_MODEL,{0,right-left,0,0,-track.WIRE_THICKNESS,0,0,0,0,0,track.WIRE_THICKNESS,0,x,left,ctx.H+track.ARM_UNDERSIDE,1})
    for _,t in ipairs(ctx.plan.tracks)do G.add(ctx,track.ISOLATOR_MODEL,G.matrix(x,t.y,ctx.H+track.WIRE_HEIGHT))end
