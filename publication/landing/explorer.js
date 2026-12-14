@@ -8,7 +8,8 @@
     shelter: "Side shelter", islandShelter: "Island shelter"
   };
   const tracks = [1, 2, 3, 4, 5, 6];
-  const levels = [0, 1, -1];
+  const levels = [-1, 0, 1];
+  const coreOrder = [0, 1, -1];
   const titles = {0:"Ground", 1:"Elevated", "-1":"Underground"};
   const shades = {0:"#79e5c4", 1:"#8fc2f8", "-1":"#d4b8ff"};
   const choices = {
@@ -262,11 +263,11 @@ end
     const [l,b,r,u] = stats.bounds;
     const summary = layers.length>1 ? `<p><strong>All levels · ${size(stats.bounds)}</strong> · ${stats.tracks} terminals · ${stats.platforms} platforms · ${stats.ports} ports · ${stats.capacity} waiting places</p>
       <p>Station bounds in metres, including hidden levels. X ${fmt(l)} to ${fmt(r)}, Y ${fmt(b)} to ${fmt(u)}.</p>` : "";
-    let offset = 0;
+    // Core assigns terminal numbers independently of display and export order.
     return summary+layers.map(layer=>{
-      const html = levelData(layer,layers.length>1,offset);
-      offset += layer.s.tracks;
-      return html;
+      const offset = layers.filter(other=>coreOrder.indexOf(other.s.level)<coreOrder.indexOf(layer.s.level))
+        .reduce((count,other)=>count+other.s.tracks,0);
+      return levelData(layer,layers.length>1,offset);
     }).join("");
   }
 
@@ -304,7 +305,8 @@ end
   }
 
   function segment(key, label, values) {
-    const items = Array.isArray(values) ? values.map(n => [n,n]) : Object.entries(values);
+    const items = key==="level" ? levels.map(n=>[n,values[n]]) :
+      Array.isArray(values) ? values.map(n => [n,n]) : Object.entries(values);
     return `<div class="lx-options" role="group" aria-label="${label}">
       ${items.map(([v,name]) => `<button type="button" data-option="${key}" data-value="${v}">${name}</button>`).join("")}
     </div>`;
@@ -601,7 +603,7 @@ end
           s.visible=true;
         } else {
           enabled.delete(n);
-          if (s.level===n) edit(levels.find(k=>enabled.has(k)));
+          if (s.level===n) edit(coreOrder.find(k=>enabled.has(k)));
           if (![...enabled].some(k=>drafts.get(k).visible)) s.visible=true;
         }
         render();

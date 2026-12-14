@@ -178,6 +178,19 @@ async function check(browser, width) {
   assert.equal(await transform("yaw").inputValue(), "90");
   assert.equal(await drawn(), 3);
   assert.equal(await page.locator(".lx-level-data").count(), 3);
+  // The interface and Lua list levels bottom-up. Core numbers terminals in
+  // Ground, Elevated, Underground order regardless of the input order.
+  const displayOrder = ["-1", "0", "1"];
+  for (const [selector, attribute] of [
+    ["[data-layer-toggle]", "data-layer-toggle"],
+    ['[data-option="level"]', "data-value"],
+    ["[data-visible]", "data-visible"],
+    [".lx-level-data", "data-level"],
+  ]) {
+    const values = await page.locator(selector + ":visible").evaluateAll(
+      (elements, name) => elements.map(el => el.getAttribute(name)), attribute);
+    assert.deepEqual(values, displayOrder, selector);
+  }
   assert.match(await page.innerText(".lx-measure"), /10 terminals.*1610 waiting places/);
   assert.equal(await page.locator(".lx-legend span").first().innerText(), "Track on level");
   for (const [level, numbers] of [[0, [1,2,3,4]], [1, [5,6,7,8]], [-1, [9,10]]]) {
@@ -207,7 +220,7 @@ async function check(browser, width) {
   assert.match(stacked, /level = 0, center = \{0, 0\}, yaw = 0,\s+operation = "through", platformLength = 80,\s+layout = \{\s+tracks = 4, platforms = "standard"/);
   assert.match(stacked, /level = 1, center = \{10, -7\}, yaw = 90,\s+operation = "terminus", platformLength = 120,\s+layout = \{\s+tracks = 4, platforms = "island"/);
   assert.match(stacked, /level = -1,.*operation = "throughTurnback", platformLength = 60,\s+platformWalkY = \{-6\.5, 6\.5\}/s);
-  assert.deepEqual(stacked.match(/level = -?\d/g), ["level = 0", "level = 1", "level = -1"]);
+  assert.deepEqual(stacked.match(/level = -?\d/g), displayOrder.map(level => "level = " + level));
   await download("layout.lua");
   await transform("x").fill("100001");
   assert.ok(await page.isDisabled("[data-save]"));
