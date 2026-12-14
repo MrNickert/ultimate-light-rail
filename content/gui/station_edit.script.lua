@@ -13,6 +13,33 @@ local function resourceOf(con)
   con.fileName:match('^mrnickert_ultimate_metro::/([^/]+)%.con$')or
   con.fileName:match('^mrnickert_ultimate_metro::/([^/]+)%.con%.lua$'))
 end
+local function descriptorOf(con)
+ local file=con and con.fileName
+ local rep=api.res and api.res.constructionRep
+ if type(file)~='string' or not rep then return nil end
+ local index=rep.find(file)
+ if index and index>=0 then return rep.get(index)end
+end
+-- Recognise the public configurable v1 menu independently of the creator's
+-- namespace, resource name and subfolder. Category alone also includes fixed
+-- stations and legacy designs, which must retain their own editing behaviour.
+local function configurable(con,desc)
+ if not desc or #(con.slots or {})>0 then return false end
+ local menu=desc.menuCategory
+ for _,category in ipairs(menu and menu.categories or {})do
+  if category.category=='ulr_stations' then
+   local placement,tracks=false,false
+   for _,p in ipairs(desc.params or {})do
+    if p.postConstructionModifiable==true then
+     if p.key=='ulrPlacement' then placement=true end
+     if p.key=='ulrTrackCount' then tracks=true end
+    end
+   end
+   return placement and tracks
+  end
+ end
+ return false
+end
 -- Parameter-only editing has no definition/layer config. Supplying our layer
 -- prevents the module category's unconditional white-screen fallback. The
 -- native caller still merges any player-selected data layer afterwards.
@@ -21,13 +48,13 @@ if not constructionUtil.ulrStationEditLayersInstalled then
  local previous=constructionUtil.getActionParams
  constructionUtil.getActionParams=function(definition,params,repository,isGamepad,refParams,entity,...)
   local result=previous(definition,params,repository,isGamepad,refParams,entity,...)
-  if definition~=nil or not entity or entity<0 then return result end
+  if definition~=nil or not entity or entity<0 or not result or result.layerConfig~=nil then return result end
   local con=api.engine.getComponent(entity,api.type.ComponentType.CONSTRUCTION)
+  if not con or not entityUtil.isOwnedByPlayer(entity)then return result end
   local resource=resourceOf(con)
-  if not supported[resource] or not entityUtil.isOwnedByPlayer(entity)then return result end
-  if result.layerConfig~=nil then return result end
+  if not supported[resource] and not configurable(con,descriptorOf(con))then return result end
   local config=api.type.LayerConfig.new()
-  config.undergroundMode=resource=='underground_interchange' or tonumber((con.params or {}).placement)==1
+  config.undergroundMode=supported[resource]==true and (resource=='underground_interchange' or tonumber((con.params or {}).placement)==1)
   if config.undergroundMode then
    local colors=api.gui.genericRep.get(api.gui.genericRep.find('::/gui/layers/layer_colors.gres')).data
    constructionUtil.makeWhiteScreen(config,colors)
@@ -47,12 +74,12 @@ local function targets(groupId)
   if owner and owner>=0 and not seen[owner]then
    seen[owner]=true
    local con=api.engine.getComponent(owner,api.type.ComponentType.CONSTRUCTION)
-   local resource=resourceOf(con)
-   if supported[resource] and entityUtil.isOwnedByPlayer(owner)then
-    local index=api.res.constructionRep.find(con.fileName)
-    local desc=index and index>=0 and api.res.constructionRep.get(index)
-    local editable=false
-    for _,p in ipairs(desc and desc.params or {})do editable=editable or p.postConstructionModifiable==true end
+   if con and entityUtil.isOwnedByPlayer(owner)then
+    local desc=descriptorOf(con)
+    local editable=configurable(con,desc)
+    if supported[resourceOf(con)]then
+     for _,p in ipairs(desc and desc.params or {})do editable=editable or p.postConstructionModifiable==true end
+    end
     -- Do not duplicate the native button if a future ULR version has slots.
     if editable and not (#group.stations==1 and #(con.slots or {})>0)then result[#result+1]=owner end
    end
@@ -66,7 +93,7 @@ local ULRStationEditPlugin=react.RegisterPluginRecipe(eow.StationGroupEowExtensi
  local focus=react.useNodeRef()
  local ids=state:old()
  if #ids==0 then return nil end
- if not traced then traced=true;log.message('[ULR UI] Configure button available for built-in ULR stations')end
+ if not traced then traced=true;log.message('[ULR UI] Configure button available for editable ULR stations')end
  local children={}
  -- "Configure" is an existing base-game translation, shared with its button.
  local nativeLabel='Configure'

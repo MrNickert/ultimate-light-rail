@@ -78,6 +78,54 @@ objects[1].con.fileName='external_author::/configurable_light_rail_station.con';
 assert(layer(1)==originalAction,'External edit layers unchanged')
 objects[500].group.stations={999};assert(recipe{entityId=500}==nil)
 objects[500].group.stations={};assert(recipe{entityId=500}==nil)
+
+-- Use the shipped construction descriptions so the menu and editable flags
+-- come from the same API as those supplied to a real creator's station.
+local function example(kind)
+ local env=setmetatable({},{__index=_G})
+ env.require=function(name)
+  local file=assert(name:match('^mrnickert_ultimate_metro::/([%w_]+%.lua)$'))
+  return assert(loadfile('content/'..file,'t',env))()
+ end
+ assert(loadfile('examples/'..kind..'/station.con.lua','t',env))()
+ return env.data()
+end
+local path='external_author::/nested/stations/modular.con'
+objects[4]={con={fileName=path,slots={},params={ulrPlacement=1,ulrTrackCount=4}}}
+objects[104]={owner=4}
+objects[500].group.stations={104}
+resourceNames[#resourceNames+1]=path
+local authored=example('modular_tracks')
+descriptors[path]=authored
+assert(authored.menuCategory.categories[1].category=='ulr_stations')
+local fields={}
+for _,row in ipairs(authored.params)do fields[row.key]=row end
+assert(fields.ulrPlacement.postConstructionModifiable and fields.ulrTrackCount.postConstructionModifiable)
+for placement=1,2 do
+ objects[4].con.params.ulrPlacement=placement
+ local edit=layer(4)
+ assert(edit~=originalAction and edit.layerConfig.undergroundMode==false and not edit.layerConfig.nativeWhiteScreen)
+ assert(layer(4,{action='ACTION_CONSTRUCTION_BUILDER'})==originalAction)
+ local buttons=recipe{entityId=500}
+ assert(#buttons.children==1 and #buttons.children[1].primaryButtons==1)
+ buttons.children[1].primaryButtons[1].onClick()
+ assert(actions[#actions]==4,'External station must open its own native editor')
+end
+local function unchanged()
+ assert(recipe{entityId=500}==nil,'Unexpected Configure button outside editable ULR profiles')
+ assert(layer(4)==originalAction,'Unexpected layer override outside editable ULR profiles')
+end
+foreign[4]=true;unchanged();foreign[4]=nil
+objects[4].con.slots={1};unchanged();objects[4].con.slots={}
+descriptors[path]=example('fixed_tracks');unchanged()
+descriptors[path]=authored
+for _,field in ipairs({'ulrPlacement','ulrTrackCount'})do
+ fields[field].postConstructionModifiable=false;unchanged()
+ fields[field].postConstructionModifiable=true
+end
+authored.menuCategory.categories[1].category='other_stations';unchanged()
+authored.menuCategory=nil;unchanged()
+print('PASS: external modular station editing uses two modifiable profile controls and ULR membership. Fixed, foreign, slotted and unrelated stations remain native.')
 local env={};assert(loadfile('content/gui/station_edit.res.lua','t',env))()
 local res=env.data();assert(res.type=='react-plugin ::StationGroupEowExtensionPoint' and res.data.filePath=='mrnickert_ultimate_metro::/gui/station_edit.script@ULRStationEditPlugin' and res.data.order==-10)
 print('PASS: slotless station button, existing/current IDs, grouped interchange, ownership, external isolation, native-editor delegation and plugin resource registration')

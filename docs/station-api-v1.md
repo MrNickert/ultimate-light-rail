@@ -54,6 +54,8 @@ Use the first distributed Core revision that includes `buildConfigurableStation`
 1. In the construction description, use `menu.getConfigurableStationParams(capabilities)` for `params` and keep `menu.getMenuCategory()`. The helper returns a fresh table. It is also available on the v1 API.
 2. In the update script, forward the engine arguments to `station.buildConfigurableStation(spec, capture, params)`. Use the same capability settings in both files. Omitting them in both enables all supported layouts.
 
+The [native Configure action](station-reconfiguration.md) is available for player-owned, slotless stations in `ulr_stations` when both `ulrPlacement` and `ulrTrackCount` have `postConstructionModifiable=true`. Keep both helper-generated flags to allow edits after placement. TF3 checks each replacement against the surrounding infrastructure.
+
 ```lua
 local capabilities = {maxTracks=4, islandPlatforms=true, multipleConnections=true}
 local spec = {

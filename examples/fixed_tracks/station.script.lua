@@ -4,6 +4,9 @@ function data()
  local layers={{level=0,center={0,0},yaw=0,operation="terminus",platformLength=80,
   layout={tracks=4,platforms="island",connections=2}}}
  local geometry=station.describeLayout(layers)[1]
+ -- At yaw 0 the first and third corners bound an axis-aligned ground pad.
+ local low,high=geometry.footprint[1],geometry.footprint[3]
+ local paving="::/infrastructure/street/shared/street_fill.gtex"
  local models={}
  local function tile(x,y,yaw)
   models[#models+1]={id="mrnickert_ultimate_metro::/platform20.mdl",position={x,y,0},yaw=yaw}
@@ -27,7 +30,10 @@ function data()
    apiVersion=2,layers=layers,models=models,
    access={nodes=nodes,landings=landings,paths=paths,
     entrances={{node="entry",streetYaw=90,snap=true}}},
-   site={pads={{min={40,-10},max={46,10}}}},
+   site={pads={
+    {min={low[1],low[2]},max={high[1],high[2]},material=paving},
+    {min={40,-10},max={46,10},material=paving},
+   }},
   },capture,params)
  end}
 end

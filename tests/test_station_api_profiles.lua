@@ -330,10 +330,42 @@ local function examples()
   assert(desc.menuCategory.categories[1].category=="ulr_stations")
   if kind=="fixed_tracks" then
    assert(#desc.params==0)
-   inspect(script.updateFn({},{ulrTrackCount=6}),4,0,80,2,"terminus")
+   local result=script.updateFn({},{ulrTrackCount=6})
+   inspect(result,4,0,80,2,"terminus")
+   local paving=result.subconstructions[1].groundFaces
+   assert(#paving==2)
+   for _,pad in ipairs(paving) do
+    assert(pad.modes[1].type=="FILL" and pad.modes[1].key=="::/infrastructure/street/shared/street_fill.gtex")
+   end
+   local geometry=v2.describeLayout({{level=0,center={0,0},yaw=0,operation="terminus",platformLength=80,
+    layout={tracks=4,platforms="island",connections=2}}})[1]
+   same(paving[1].face,geometry.footprint)
+   point(paving[2].face[1],{40,-10,0})
+   point(paving[2].face[3],{46,10,0})
   else
    assert(#desc.params>0)
    inspect(script.updateFn({},{ulrTrackCount=6,ulrPlacement=2,ulrIsland=2,ulrConnectionsSix=3}),6,1,80,3,"terminus")
+   -- The standard four-track layout combines two side platforms and an
+   -- island. With three tracks in island mode the last platform is a side.
+   for level=0,1 do
+    for _,profile in ipairs({{4,1,{-13,0,13}},{3,2,{-2.5,10.5}},{2,1,{-6.5,6.5}}}) do
+     local result=script.updateFn({},{ulrTrackCount=profile[1],ulrPlacement=level+1,ulrIsland=profile[2],stationType=1})
+     inspect(result,profile[1],level,80,1,"through")
+     local expected={}
+     for _,y in ipairs(profile[3]) do
+      for x=0,60,20 do expected[key({x,y,level*12+0.25})]=true end
+     end
+     for _,model in ipairs(result.subconstructions[1].models) do
+      if model.id=="mrnickert_ultimate_metro::/platform_roof20.mdl" then
+       local t=model.transf
+       local roof=key({t[13],t[14],t[15]})
+       assert(expected[roof],"unexpected or duplicate example canopy at "..roof)
+       expected[roof]=nil
+      end
+     end
+     assert(not next(expected),"missing example canopy at "..tostring(next(expected)))
+    end
+   end
   end
  end
 end
