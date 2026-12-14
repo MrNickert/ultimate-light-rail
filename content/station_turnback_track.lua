@@ -1,5 +1,48 @@
 -- Shared tram reservation and crossover geometry for reversing stations.
 local track={}
+track.ARM_UNDERSIDE=5.17
+-- Actual flat underside vertex/ray reference from the installed native mesh.
+-- Keep this geometry measurement separate from the intended contact plane.
+track.NATIVE_ARM_UNDERSIDE=5.174019336700439
+track.ISOLATOR_HEIGHT=.35
+track.WIRE_HEIGHT=track.ARM_UNDERSIDE-track.ISOLATOR_HEIGHT
+track.WIRE_MODEL="mrnickert_ultimate_metro::/tram_wire.mdl"
+track.ISOLATOR_MODEL="mrnickert_ultimate_metro::/tram_wire_isolator.mdl"
+track.HANG_POINT=2.9
+track.MAST_DISTANCE=4
+track.WIRE_THICKNESS=2 -- Authored 16mm square tube, rendered 32mm thick.
+function track.mastScale(baseOffset)return(track.WIRE_HEIGHT+track.ISOLATOR_HEIGHT-baseOffset)/track.NATIVE_ARM_UNDERSIDE end
+function track.armScale(distance)return distance/track.HANG_POINT end
+local ARM_TIP=3.13368
+function track.crossingArmScale(distance)return distance/ARM_TIP end
+local function key(x)return string.format("%.1f",x)end
+function track.crossoverCentres(lanes)
+ local centres,vehicles={},0
+ for _,lane in ipairs(lanes)do
+  if lane.transportModes[1]~="PERSON"then
+   vehicles=vehicles+1
+   if vehicles>2 then
+    local a,b=lane.nodes[1][1][1],lane.nodes[#lane.nodes][1][1]
+    centres[key((a+b)/2)]=true
+   end
+  end
+ end
+ return centres
+end
+function track.isCrossover(centres,x)return centres[key(x)]==true end
+function track.crossingPoles(models)
+ local found={}
+ for _,m in ipairs(models)do
+  if m.id==track.ISOLATOR_MODEL and math.abs(m.transf[14])<.1 then found[key(m.transf[13])]=true end
+ end
+ return found
+end
+function track.fitArm(m,mastY,crossings)
+ local d=math.abs(mastY)
+ local target=crossings[key(m.transf[13])]and track.crossingArmScale(d)or track.armScale(d-2.5)
+ local ratio=target/math.sqrt(m.transf[5]^2+m.transf[6]^2)
+ m.transf[5]=m.transf[5]*ratio;m.transf[6]=m.transf[6]*ratio
+end
 track.modes={"TRAM","ELECTRIC_TRAM","TRAM_TRACK","ELECTRIC_TRAM_TRACK"}
 local STATION_SPEED=80
 local CROSSOVER_SPEED=40
@@ -74,7 +117,7 @@ function track.through(length,turnback)
  local lanes
  if turnback then
   lanes={track.lane(left,track.modes,true,false),
-   track.lane({{first,2.5,0},{0,2.5,0},{length/2,2.5,0},{length,2.5,0},{last,2.5,0}},track.modes,true,false)}
+   track.lane({{last,2.5,0},{length,2.5,0},{length/2,2.5,0},{0,2.5,0},{first,2.5,0}},track.modes,true,false)}
   track.addCrossover(lanes,first,track.modes)
   track.addCrossover(lanes,length,track.modes)
  else
@@ -94,7 +137,8 @@ end
 function track.terminus(length,crossover)
  local lanes={
   track.lane({{-30,-2.5,0},{0,-2.5,0},{length/2,-2.5,0},{length,-2.5,0}},track.modes,true,false),
-  track.lane({{-30,2.5,0},{0,2.5,0},{length/2,2.5,0},{length,2.5,0}},track.modes,true,false),
+  -- Keep vehicleNode index 3 at the platform midpoint when drawing towards -X.
+  track.lane({{length,2.5,0},{3*length/4,2.5,0},{length/2,2.5,0},{0,2.5,0},{-30,2.5,0}},track.modes,true,false),
  }
  if crossover then track.addCrossover(lanes,-30,track.modes) end
  return lanes,{{type="STREET",
@@ -136,7 +180,7 @@ local function tramSurface(models,lane,layer)
  end
 end
 local function wires(models,lane,curved)
- -- The existing bare rail mesh becomes a thin decorative metal contact wire.
+ -- Original one-metre contact-wire mesh; no transport metadata or rail geometry.
  -- This is visual only; electrical availability still comes from the lanes.
  for i=1,#lane.nodes,2 do
   local a,b=lane.nodes[i],lane.nodes[i+1]
@@ -146,9 +190,9 @@ local function wires(models,lane,curved)
    local current=position(a,b,step/steps)
    local dx,dy=current[1]-previous[1],current[2]-previous[2]
    local length=math.sqrt(dx*dx+dy*dy)
-   models[#models+1]={id="::/infrastructure/track/shared/single_rail.mdl",
-    transf={dx/4,dy/4,0,0,-dy/length*0.15,dx/length*0.15,0,0,0,0,0.15,0,
-     (previous[1]+current[1])/2,(previous[2]+current[2])/2,5.5-0.53*0.15,1}}
+   models[#models+1]={id=track.WIRE_MODEL,
+    transf={dx,dy,0,0,-dy/length*track.WIRE_THICKNESS,dx/length*track.WIRE_THICKNESS,0,0,0,0,track.WIRE_THICKNESS,0,
+     previous[1],previous[2],track.WIRE_HEIGHT,1}}
    previous=current
   end
  end

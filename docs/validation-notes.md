@@ -2,6 +2,37 @@
 
 The additive adapters contain no tool lookup at module load and register no second native Construction tool. UI installation is deferred to the engine setup callback. The native GameBar and ConstructionListWindow remain in use. See `ui-integration.md` for engine coupling and diagnostics.
 
+## Door-side correction and Simplified Chinese
+
+Focused independent automated QA passed for both changes. Nick tested and confirmed
+the door-side correction in game; Chinese menu and font rendering remain untested
+in game. The
+door-side correction covers bidirectional station lanes at fixed and variable terminus
+stations and through stations with Turnback, with the stop center preserved.
+Forward-only routes, including non-Turnback variable island layouts, are unchanged.
+The separate station catenary correction is tracked below.
+
+- Build new stations in the covered layouts and check both tracks: doors open
+  toward the platform, the stop center is retained and Turnback still works.
+- Check the English, Dutch and Simplified Chinese (`zh_CN`) UI; inspect Chinese
+  menus, track names, tooltips and font rendering.
+
+## Station catenary
+
+The design uses a 4.82 m contact wire, 5.17 m support-arm underside and 0.35 m
+isolator above the local track base, with the hanging point at local Y = 2.9 m.
+It adapts the contributed original wire mesh and native cable material, including
+crossover support. Nick confirmed the main Terminus and Arcspan wire joins to
+Tram Track and mast connections in game on 2026-12-14. This confirms those observed
+connections, not a global native world-space wire height measurement. The previous
+5.20 m candidate passed automated checks but failed visually.
+Automated assembly, mesh, native LOD and resource/package QA passed. Canopy heights,
+platform/roof/terminal positions and API fields remain unchanged. Loose
+**Tram Track** and **Light Rail Track** types are untouched.
+
+Roof clearance, including elevated stations, passed automated assembly checks;
+broader in-game coverage is not implied by the observed connections above.
+
 ## Native texture compression warnings
 
 The Mod Hub may report four BC3/DXT5-versus-BC1/DXT1 recommendations:

@@ -23,7 +23,8 @@ return function(resource)
      assert(path.speedLimit==(i<=2 and 80 or 40))
      for _,node in ipairs(path.nodes) do assert(node[1][3]==z) end
      if i<=2 then
-      assert(path.nodes[1][1][1]==-30 and path.nodes[#path.nodes][1][1]==L+30)
+      local first,last=path.nodes[1][1][1],path.nodes[#path.nodes][1][1]
+      assert(math.min(first,last)==-30 and math.max(first,last)==L+30,"same physical platform endpoints")
      else
       local first,last=path.nodes[1][1],path.nodes[4][1]
       local x=i<=4 and -30 or L
@@ -36,6 +37,13 @@ return function(resource)
      assert(terminal.capacity==L/20*35)
      assert(terminal.vehicleNode[1]==i-1)
      assert(paths[i].nodes[terminal.vehicleNode[2]+1][1][1]==L/2)
+     local stop=paths[i].nodes[terminal.vehicleNode[2]+1]
+     local person=terminal.personNodes[1]
+     local platform=sub.laneLists[person[1]+1].nodes[person[2]+1][1]
+     local first,last=paths[i].nodes[1][1],paths[i].nodes[#paths[i].nodes][1]
+     local tangent={last[1]-first[1],last[2]-first[2]}
+     assert(tangent[1]*(platform[2]-stop[1][2])-tangent[2]*(platform[1]-stop[1][1])<0,
+      "vehicle drawn direction must put its actual boarding platform on the right")
      for _,ref in ipairs(terminal.personEdges) do
       assert(paths[ref[1]+1].transportModes[1]=="PERSON")
       assert(paths[ref[1]+1].nodes[ref[2]*2+2])

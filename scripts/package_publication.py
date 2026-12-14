@@ -3,13 +3,13 @@ from pathlib import Path
 import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 pub=root/'publication'
-CORE_VERSION='1.4.0'
+CORE_VERSION='1.4.1'
 # This release contains only the core. Existing SDK/example archives are separate
 # historical artifacts and are neither rebuilt nor bundled here.
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId'] and fields['revision']==mod['revision']==80
+assert fields['modId']==mod['modId'] and fields['revision']==mod['revision']==81
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
 assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
 assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'
@@ -64,4 +64,4 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
  z.writestr(prefix+'downloads/SHA256SUMS.txt',checksums)
 with zipfile.ZipFile(out) as z:assert z.testzip() is None
 print(out)
-print('PASS: core-only 1.4.0/revision 80; approved tags, artwork, source provenance, native copy, API promise and download integrity. SDK/example archives are not included. In-game validation remains separate.')
+print('PASS: core-only 1.4.1/revision 81; approved tags, artwork, source provenance, native copy, API promise and download integrity. SDK/example archives are not included. In-game validation remains separate.')

@@ -113,9 +113,15 @@ return function(result,options)
    add("::/assets/buildings/res/garden_lamp/garden_lamp_c_stand.mdl",x,side*8.7,floorHeight,
     side==1 and 0 or math.pi)
   end
+  local crossovers=track.crossoverCentres(sub.laneLists)
   for _,x in ipairs(options.poles or {-15,8*L/80,28*L/80,52*L/80,72*L/80}) do
-   add("::/assets/streets/tram_pole_crossbar.mdl",x,side*6.5,(x<0 or x>L) and 0 or floorHeight,
-    side==1 and math.pi or 0,1,4/3.13368,0.75)
+   local mastBase=(x<0 or x>L) and 0 or floorHeight
+   local crossing=track.isCrossover(crossovers,x)
+   local mastY=2.5+track.MAST_DISTANCE
+   add("::/assets/streets/tram_pole_crossbar.mdl",x,side*mastY,mastBase,
+    side==1 and math.pi or 0,1,crossing and track.crossingArmScale(mastY)or track.armScale(track.MAST_DISTANCE),track.mastScale(mastBase))
+   add(track.ISOLATOR_MODEL,x,side*2.5,track.WIRE_HEIGHT)
+   if crossing and side==1 then add(track.ISOLATOR_MODEL,x,0,track.WIRE_HEIGHT)end
   end
  end
  if not options.through then

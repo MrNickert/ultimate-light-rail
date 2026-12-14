@@ -129,7 +129,9 @@ function M.build(params)
  for _,t in ipairs(p.tracks)do
   local points={{0,t.y,0},{L/2,t.y,0},{L,t.y,0}}
   t.stopNode=1
-  if t.direction==-1 then points=reverse(points)end
+  -- Bidirectional operation is independent of lane drawing: the platform must
+  -- lie on the right of that direction, including island and odd-track layouts.
+  if t.direction==-1 or(t.direction==0 and p.platforms[t.platform].y>t.y)then points=reverse(points)end
   t.lane=lane(points,t.direction~=0)
   lanes[t.lane+1].speedLimit=80
  end

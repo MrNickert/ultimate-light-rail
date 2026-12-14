@@ -1,0 +1,11 @@
+-- Native isolator geometry with persistent station-wire LOD and no collider.
+-- References native mesh/material resources; no native binary assets are copied.
+function data()
+ local I={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={-.044788,-.044788,-.000032},bbMax={.044788,.051469,.35}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=I},
+  lods={{visibleFrom=0,visibleTo=1000,node={name="RootNode",transf=I,children={{
+   name="native_station_wire_isolator",mesh="::/assets/streets/msh/lod_0_cable_isolator.msh",
+   materials={"::/assets/streets/mat/tram_pole.mtl"},transf=I}}}}}}
+end

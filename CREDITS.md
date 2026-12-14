@@ -11,3 +11,7 @@ Illustrative menu previews were created with OpenAI image generation; they are n
 A Cities Skylines 2 image served only as inspiration for the elevated station structure. No assets from that game are included.
 
 Native Single/Double Track Builder: selected MIT geometry and preview/lifecycle mechanisms from [Parallelism by Imsvale](https://github.com/Imsvale/parallelism), copyright 2026 Imsvale, revision `7099a0122e26e87651ea72679b27c7a4936c39d7`. Complete license: [content/licenses/parallelism.txt](content/licenses/parallelism.txt).
+
+Simplified Chinese translation contributed by inkss (issue #1), completed and adapted for the current text.
+
+Station vehicle-door analysis, native catenary design and original wire-mesh generator contributed by jy-roda in PR #2; adapted for the current implementation and unreleased catenary experiment.

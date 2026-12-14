@@ -1,4 +1,8 @@
-# Ultimate Light Rail 1.4.0 — release draft
+# Ultimate Light Rail 1.4.1 — release draft
+
+## Revision 81
+
+Ultimate Light Rail 1.4.1 adds Simplified Chinese UI and corrects door orientation at terminus stations and through stations with Turnback while preserving stop positions. Native-style contact wires and hangers align station connections with Tram Track, including Arcspan. Forward-only routes remain unchanged; existing compatibility and Station API contracts are preserved.
 
 ## Revision 80
 
@@ -48,7 +52,7 @@ API v1 updates and extensions remain backward compatible with the documented con
 
 ## Downloads
 
-- **Players:** `ultimate-light-rail-1.4.0.zip` — the complete main mod, including its construction UI.
+- **Players:** `ultimate-light-rail-1.4.1.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
 This draft covers only the core. The optional example and developer kit remain separate older artifacts; they are not bundled, newly released or validated for this update. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.

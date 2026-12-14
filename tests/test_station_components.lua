@@ -98,8 +98,12 @@ return function(resource)
      if placement=="surface" and kind=="through" then assert(math.abs(t[13]-L/2)>=11,"roof post clears fixed underpass opening") end
     elseif m.id=="::/assets/streets/tram_pole_crossbar.mdl" and placement=="surface" then
      assert(math.abs(t[14])==9.8,"mast outside new surface canopy")
-     assert(math.abs(math.abs(t[14]+3.13368*t[6])-2.5)<1e-6,"contact wire location unchanged")
-     assert(t[11]==1,"covered surface mast retains native height")
+     local crossing=false
+     for _,hanger in ipairs(sub.models)do if hanger.id=="mrnickert_ultimate_metro::/tram_wire_isolator.mdl" and math.abs(hanger.transf[13]-t[13])<1e-6 and math.abs(hanger.transf[14])<1e-6 then crossing=true end end
+     local armY=t[14]+(crossing and 3.13368 or 2.9)*t[6]
+     assert(math.abs(crossing and armY or math.abs(armY)-2.5)<1e-6,"main/crossover arm reaches its actual hanger column")
+     assert(math.abs(t[15]+poleClearance.armUnderZ*t[11]-(4.82+.35))<1e-6,
+      "actual native underside must touch isolator top without a rounded-datum gap")
      assert(t[15]+poleClearance.minArmZ*t[11]>0.25+roof.boundingInfo.bbMax[3]+0.5,
       "native crossbar clears the surface canopy by at least 0.5m, including approach masts")
     end

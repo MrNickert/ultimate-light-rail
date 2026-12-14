@@ -1,8 +1,8 @@
 {
   "name": "Ultimate Light Rail",
   "summary": "Build surface, underground and elevated light rail stations, including reversing terminus stations.",
-  "version": "1.4.0",
-  "revision": 80,
+  "version": "1.4.1",
+  "revision": 81,
   "modId": "mrnickert_ultimate_metro",
   "suggestedSlug": "ultimate-light-rail",
   "homepage": "https://github.com/MrNickert/ultimate-light-rail",
@@ -16,10 +16,10 @@
     "Depot"
   ],
   "initialVisibility": "Hidden / Private while reviewing",
-  "primaryFile": "ultimate-light-rail-1.4.0.zip",
+  "primaryFile": "ultimate-light-rail-1.4.1.zip",
   "developerKit": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip",
   "exampleMod": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip",
-  "linkStatus": "Core-only 1.4.0 upload preparation. Developer-kit and example endpoints refer to separate older artifacts; neither is bundled, newly released or validated for this update. Remote availability has not been newly checked.",
+  "linkStatus": "Core-only 1.4.1 upload preparation. Developer-kit and example endpoints refer to separate older artifacts; neither is bundled, newly released or validated for this update. Remote availability has not been newly checked.",
   "mediaStatus": "Selected promotional cover and illustrated API overview, followed by two authentic gameplay captures. Artwork and screenshots are labelled separately.",
   "yearBoundaryTest": "Pending user confirmation: 1924 unavailable, 1925 available, with automatic menu refresh.",
   "logoImage": "_metadata/0.png",
@@ -30,7 +30,7 @@
     "_metadata/4.png"
   ],
   "richDescription": "_metadata/description.html",
-  "inGameValidation": "Nick accepted the functionality and latest images in game. Final Mod Hub validation and upload remain Nick's steps; no remote publication or link validation is established here.",
+  "inGameValidation": "Nick confirmed main Terminus and Arcspan wire joins to Tram Track and mast connections in game on 2026-12-14. Door-side and Chinese changes passed focused automated QA. Nick also tested and confirmed the door-side correction in game; Chinese menu and font rendering remain untested in game. Final Mod Hub validation and upload remain Nick's steps; no remote publication or link validation is established here.",
   "nativeDescriptionHtml": "modhub-description.html",
   "localLandingPage": "landing/index.html",
   "modioContentPreview": "modio-preview.html"
