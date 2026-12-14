@@ -72,9 +72,9 @@ The historical snapshot comparison showed the same 27 differences before
 and after this change. The in-game check confirmed functional behaviour for
 the 2–4–4 test station. The game log listed local validation mod revision 1
 and Core revision 82. The packaged revision 83 needs its own final check.
-The test station’s deck textures showed visible artifacts. This
-example demonstrates geometry only. The check covers neither final artwork
-nor every combination in the automated suite.
+That earlier test showed visible deck texture artifacts. The revised example
+uses Core’s elevated deck finish and updated stair geometry. An in-game visual
+check of both changes is pending. The earlier test covered only the 2–4–4 layout.
 
 The single-level API extension was checked against baseline `b4b2cad`.
 The focused checks passed with the following coverage.

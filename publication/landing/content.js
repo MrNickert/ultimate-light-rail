@@ -56,7 +56,7 @@ window.HUB = {
   downloads: [
     { title: "Developer kit", body: "Both Station API guides, compatibility notes, examples and reference model declarations for the platform and canopy." },
     { title: "Modular tracks", body: "A v1 construction description and update script with setup notes for a player-configurable station." },
-    { title: "Fixed tracks", body: "A four-track terminus and a 2–4–4 interchange. The interchange demonstrates geometry only. Its deck textures show visible artifacts." },
+    { title: "Fixed tracks", body: "Start with a four-track terminus or see how a 2–4–4 interchange connects ten stops to one street entrance." },
     { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
   ],
   release: "Use revisionMin = 83 for ULR 2.0 configurable v1 stations and v2 layers with layout. Existing profiles keep their earlier requirements.",

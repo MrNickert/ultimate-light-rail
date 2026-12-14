@@ -44,7 +44,7 @@ With Station API v2, design a fixed building and connect its passenger paths. Ch
 **A stable dependency:** updates and extensions within the documented API v1 contract remain backward compatible. Breaking changes will introduce a new API version alongside v1. Existing conforming v1 station packs remain supported.
 
 
-[Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) for interactive layouts, both API guides and the developer kit. The separate 2–4–4 SDK example demonstrates geometry only and has visible deck texture artifacts.
+[Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) for interactive layouts, both API guides and the developer kit. The separate 2–4–4 SDK example shows how to connect three station levels to one street entrance.
 [Classic v1 kit](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip) · [Classic v1 example](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip) · [Read the v1 guide](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-v1.md)
 
 
