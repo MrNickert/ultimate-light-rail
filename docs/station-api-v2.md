@@ -13,7 +13,7 @@ Give each fixed layout its own construction resource and declare an empty `param
 
 ## Fixed layouts with one to six tracks
 
-For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. For `layer.layout`, set `revisionMin` to the numeric mod revision of ULR Core 2.0. The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
+For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. For `layer.layout`, set `revisionMin` to `83` (ULR Core 2.0.0). The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
 
 ```lua
 local layers = {{
@@ -41,7 +41,7 @@ Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre t
 
 In the v2 Layout Explorer, select any combination of −1, 0 and +1. Set each level’s centre, yaw, operation and length, then choose the track and platform arrangement for each Ground or Elevated level. Check the combined plan and 3D view before copying the Lua `layers` table. The explorer supplies geometry only. Add your own models and connect every track landing to the shared access network, including routes between levels.
 
-The [mixed tracks example](../examples/mixed_tracks/README.md) combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. In-game verification of this combination is pending.
+The mixed tracks example in `examples/mixed_tracks/` combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. The test station worked in game. Its deck textures showed visible artifacts, so use it as a geometry reference only.
 
 ### Reading the layout
 

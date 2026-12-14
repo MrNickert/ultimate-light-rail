@@ -1,8 +1,8 @@
 # Ultimate Light Rail
 
-**Release 1.5.0 · mod revision 82 · Station API v1**
+**Release 2.0.0 · mod revision 83 · Station APIs v1 and v2**
 
-[Visit the Ultimate Light Rail website](https://mrnickert.github.io/ultimate-light-rail/landing/)
+[Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
 The additive UI integration (revision 52) has been tested in-game alongside Undo. Turnback is available on through stations at all three elevations. It adds a 30 m crossover at each end. See [UI integration](docs/ui-integration.md).
 
@@ -72,7 +72,10 @@ Choose **Underground Interchange Station** in the Light Rail menu. Build an Unde
 
 In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. The configurable v1 builder supports one to six tracks on a single Surface or Elevated level. In v2, creators can choose that range independently on both levels of one station and combine them with two-track underground levels. [In-game checks](docs/variable-station-core.md#validation) confirmed the modular example's roofs and native editing and the fixed example's ground finish.
 
-- [Developer kit: getting started](docs/developer-kit-readme.md)
+Set `revisionMin=83` for new v1 configurable stations and v2 layers with `layout`. Existing profiles retain their earlier requirements. The 2–4–4 example demonstrates functional geometry and has visible deck texture artifacts.
+
+- [Developer kit and Layout Explorer](https://mrnickert.github.io/ultimate-light-rail/landing/)
+- [Classic v1 developer kit](docs/developer-kit-readme.md)
 - [20m components and model dimensions](docs/asset-kit-v1.md)
 - [Station API v1 and the shared menu](docs/station-api-v1.md)
 - [Station API v2 for fixed station buildings](docs/station-api-v2.md)
@@ -104,7 +107,7 @@ python scripts/package_contract_example.py
 python scripts/package_sdk.py
 ```
 
-The three ZIPs in `dist/` contain the core mod, optional example mod and developer kit. The UI is part of the core. Native GUI adapters are generated from the installed game's sources; source hashes are included in the build manifest. [Architecture](docs/architecture.md) · [Credits](CREDITS.md).
+These commands build the core, classic example and legacy v1 kit. Follow the [Creator Hub build guide](publication/landing/README.md) for the current kit and multi-track examples. The UI is part of the core. Native GUI adapters are generated from the installed game's sources; source hashes are included in the build manifest. [Architecture](docs/architecture.md) · [Credits](CREDITS.md).
 
 ## Publishing
 

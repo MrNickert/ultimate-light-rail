@@ -12,11 +12,13 @@ Core orders terminals by level 0, +1, −1, −2, −3, −4, skipping absent le
 
 ## Try the example
 
-1. Require `mrnickert_ultimate_metro` with `loadBefore=true`, `optional=false` and `revisionMin` set to the numeric mod revision of ULR Core 2.0.
+1. Require `mrnickert_ultimate_metro` with `loadBefore=true`, `optional=false` and `revisionMin` set to `83` (ULR Core 2.0.0).
 2. Copy `station.con.lua`, `station.script.lua` and `structure.mdl` into your mod's `content/` folder. Use unique resource names if combining examples. Update the script and model references to match.
 3. Replace `my_light_rail_mod` in both Lua files with your mod ID. Keep the Core namespace in `structure.mdl`. This model reuses a Core concrete mesh for decks, supports, stairs and the underground shell.
 4. Give each changed arrangement a new construction ID. Preserve older IDs, scripts, models and terminal assignments for existing saves.
 
 Use the [v2 guide](../../docs/station-api-v2.md) to adapt the layout. Recalculate the structure, access paths and landings whenever you move a level or change its tracks. The Layout Explorer supplies layer geometry only.
 
-In-game validation is pending. Check all three approaches, overhead and tunnel clearance, street snapping, transfers, boarding at all ten stops and line assignments after saving and reloading.
+The 2–4–4 test station worked in game, but the deck textures showed visible artifacts. Use this example for functional geometry only. Replace the demonstration surfaces with your own finished models and materials.
+
+For your design, check all three approaches, overhead and tunnel clearance, street snapping, transfers, boarding at all ten stops and line assignments after saving and reloading.

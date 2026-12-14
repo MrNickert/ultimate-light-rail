@@ -2,7 +2,7 @@
 
 This ULR 2.0 kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
 
-**Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin` to the numeric mod revision of the 2.0 release. Core release numbers and Station API versions are independent.
+**Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin=83` for v1 configurable layouts and v2 layers with `layout`. Existing two-track profiles keep their earlier requirements. Core release numbers and Station API versions are independent.
 
 ## Pick a starting point
 
@@ -15,6 +15,8 @@ This ULR 2.0 kit contains station guides, example source files and reference dec
 | Connected levels | [Multi-level station](examples/multi_level/) | [Multi-level stations](docs/multi-level-stations.md) |
 
 In v1, players configure one Ground or Elevated level with one to six tracks. In v2, creators choose one to six tracks independently on Ground and Elevated, even in a shared station. Underground levels always have two tracks. For underground designs in v1, use `buildStation()` or `buildInterchange()`. The v2 explorer combines −1, 0 and +1 in a plan, 3D view and Lua `layers` table. Level −1 uses `platformWalkY` without `layout`. Supply your own models and connected passenger paths. The original v2 profiles support levels −4 through +1. See the [Core layout notes](docs/variable-station-core.md) for geometry and validation details.
+
+The 2–4–4 mixed tracks example demonstrates functional geometry only. Its deck textures showed visible artifacts in game. Supply your own finished surfaces before publishing a design.
 
 ## Build your first add-on
 

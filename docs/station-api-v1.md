@@ -49,7 +49,7 @@ Availability belongs to the construction description, not to `buildStation`. Bun
 
 Use a **new construction ID** for a modular station where the player chooses the layout. The creator supplies a component kit. Core generates the tracks, platforms, approaches, stops, waiting lanes, access and structural supports. This route accepts a single Surface or Elevated station. Existing `buildStation()` and `buildInterchange()` calls keep their two-track profiles, including all underground levels.
 
-For `buildConfigurableStation()`, set `revisionMin` to the numeric mod revision of ULR Core 2.0. The v1 Layout Explorer covers Ground (0) and Elevated (+1) on this route. Use `buildStation()` or `buildInterchange()` for underground designs. The older dependency examples above cover existing calls only. The [in-game check](variable-station-core.md#validation) covered the modular example's roofs and native editing.
+For `buildConfigurableStation()`, set `revisionMin` to `83` (ULR Core 2.0.0). The v1 Layout Explorer covers Ground (0) and Elevated (+1) on this route. Use `buildStation()` or `buildInterchange()` for underground designs. The older dependency examples above cover existing calls only. The [in-game check](variable-station-core.md#validation) covered the modular example's roofs and native editing.
 
 1. In the construction description, use `menu.getConfigurableStationParams(capabilities)` for `params` and keep `menu.getMenuCategory()`. The helper returns a fresh table. It is also available on the v1 API.
 2. In the update script, forward the engine arguments to `station.buildConfigurableStation(spec, capture, params)`. Use the same capability settings in both files. Omitting them in both enables all supported layouts.

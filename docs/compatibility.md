@@ -31,7 +31,7 @@ Use a new construction resource ID to opt into either API's variable track profi
 
 The core's release number, numeric mod revision and station API version have different purposes. A newer core release does not by itself require a new API version or an add-on rewrite.
 
-Use `revisionMin` to require the first core revision containing the features your add-on uses. The 1.0.0 developer kit requires revision 49. `revisionMax=-1` leaves later compatible core revisions available. When opting into a new v1 feature, increase the minimum revision only if that feature requires it. State the required minimum in your add-on documentation. The numeric level and multi-level builder require core revision 78.
+Use `revisionMin` to require the first core revision containing the features your add-on uses. The 1.0.0 developer kit requires revision 49. `revisionMax=-1` leaves later compatible core revisions available. When opting into a new v1 feature, increase the minimum revision only if that feature requires it. State the required minimum in your add-on documentation. The numeric level and v1 multi-level builder require Core revision 78. Set `revisionMin=83` for `buildConfigurableStation()` in v1 or `layer.layout` in v2. Original profiles keep their existing requirements.
 
 ## Scope of the promise
 

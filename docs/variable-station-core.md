@@ -69,7 +69,12 @@ Automated v2 checks covered 2–4–2, 2–4–4, 0–2–4, 0–4–4 and 2–6
 (Underground, Ground, Elevated, with 0 meaning absent), plus a six-level
 station. All 72 legacy results matched baseline `815a5b1` byte for byte.
 The historical snapshot comparison showed the same 27 differences before
-and after this change. In-game verification of mixed v2 layouts is pending.
+and after this change. The in-game check confirmed functional behaviour for
+the 2–4–4 test station. The game log listed local validation mod revision 1
+and Core revision 82. The packaged revision 83 needs its own final check.
+The test station’s deck textures showed visible artifacts. This
+example demonstrates geometry only. The check covers neither final artwork
+nor every combination in the automated suite.
 
 The single-level API extension was checked against baseline `b4b2cad`.
 The focused checks passed with the following coverage.

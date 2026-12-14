@@ -1,8 +1,12 @@
-# Ultimate Light Rail 1.5.0 — release draft
+# Ultimate Light Rail 2.0.0 — release draft
+
+## Revision 83
+
+Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations and independent Ground and Elevated layouts to fixed v2 interchanges. Explore both APIs in the new Creator Hub. Light Rail Tools includes fences and railway signals, and dedicated filters separate ULR services from ordinary trams and trains.
 
 ## Revision 82
 
-Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters now separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
+Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
 
 ## Revision 81
 
@@ -56,9 +60,9 @@ API v1 updates and extensions remain backward compatible with the documented con
 
 ## Downloads
 
-- **Players:** `ultimate-light-rail-1.5.0.zip` — the complete main mod, including its construction UI.
+- **Players:** `ultimate-light-rail-2.0.0.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
-This draft covers only the core. The optional example and developer kit remain separate older artifacts; they are not bundled, newly released or validated for this update. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
+The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example demonstrates functional geometry and has visible deck texture artifacts. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
 
 [API compatibility policy](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/compatibility.md)

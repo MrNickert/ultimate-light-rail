@@ -1,8 +1,12 @@
-# Ultimate Light Rail 1.5.0
+# Ultimate Light Rail 2.0.0
+
+## Revision 83
+
+Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations and independent Ground and Elevated layouts to fixed v2 interchanges. Explore both APIs in the new Creator Hub. Light Rail Tools includes fences and railway signals, and dedicated filters separate ULR services from ordinary trams and trains.
 
 ## Revision 82
 
-Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters now separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
+Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
 
 ## Revision 81
 

@@ -56,10 +56,10 @@ window.HUB = {
   downloads: [
     { title: "Developer kit", body: "Both Station API guides, compatibility notes, examples and reference model declarations for the platform and canopy." },
     { title: "Modular tracks", body: "A v1 construction description and update script with setup notes for a player-configurable station." },
-    { title: "Fixed tracks", body: "Two v2 examples with setup notes. Try a four-track terminus or a three-level 2–4–4 interchange with a structural model." },
+    { title: "Fixed tracks", body: "A four-track terminus and a 2–4–4 interchange. The interchange demonstrates geometry only. Its deck textures show visible artifacts." },
     { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
   ],
-  release: "ULR 2.0 adds configurable v1 stations and fixed v2 layouts with up to six tracks on each Ground and Elevated level.",
+  release: "Use revisionMin = 83 for ULR 2.0 configurable v1 stations and v2 layers with layout. Existing profiles keep their earlier requirements.",
   faq: [
     { title: "Do existing stations need an update?", body: "Existing v1 and v2 designs can keep their current contracts. Use a new construction ID for the new layout options, even when starting with two tracks." },
     { title: "Where can I use one to six tracks?", body: "In v1, choose a single Ground or Elevated level. In v2, choose the track count independently on both levels in the same station. Underground levels keep two tracks each." },
