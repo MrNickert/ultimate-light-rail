@@ -1,4 +1,8 @@
-# Ultimate Light Rail 1.4.0
+# Ultimate Light Rail 1.4.1
+
+## Revision 81
+
+Ultimate Light Rail 1.4.1 adds Simplified Chinese UI and corrects door orientation at terminus stations and through stations with Turnback while preserving stop positions. Native-style contact wires and hangers align station connections with Tram Track, including Arcspan. Forward-only routes remain unchanged; existing compatibility and Station API contracts are preserved.
 
 ## Revision 80
 

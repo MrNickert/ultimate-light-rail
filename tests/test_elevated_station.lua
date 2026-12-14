@@ -160,16 +160,19 @@ return function(resource)
      local modular=m.id=="mrnickert_ultimate_metro::/platform_roof20.mdl"
      roofs[side][#roofs[side]+1]={t[13],t[13]+(modular and 20 or 40)*t[1]}
      assert(t[6]==1 and t[11]==1 and t[15]==(modular and 12.25 or 12.25-1.1),"canopy retains reference width and height")
-     assert(t[15]+(modular and resource("platform_roof20.mdl").boundingInfo.bbMax[3] or roof.boundingInfo.bbMax[3])<17.5,"roof must clear longitudinal contact wire")
+     assert(t[15]+(modular and resource("platform_roof20.mdl").boundingInfo.bbMax[3] or roof.boundingInfo.bbMax[3])<12+4.82+.35,"roof remains below support hardware; wire overlap is checked geometrically")
     elseif m.id=="::/assets/stations/rail/era_c_perron_pillar.mdl" then
      posts=posts+1
      assert(t[13]<=L/2-10 or t[13]>=L/2+10,"roof supports clear stair openings")
     elseif m.id=="::/assets/streets/tram_pole_crossbar.mdl" then
      assert(math.abs(t[14])==9.8 and t[13]>=first+0.5 and t[13]<=last-0.5)
-     local wireY=t[14]+3.13368*t[6]
-     assert(math.abs(math.abs(wireY)-2.5)<1e-6,"outboard mast still supports the same contact wire")
+     local crossing=false
+     for _,hanger in ipairs(sub.models)do if hanger.id=="mrnickert_ultimate_metro::/tram_wire_isolator.mdl" and math.abs(hanger.transf[13]-t[13])<1e-6 and math.abs(hanger.transf[14])<1e-6 then crossing=true end end
+     local wireY=t[14]+(crossing and 3.13368 or 2.9)*t[6]
+     assert(math.abs(crossing and wireY or math.abs(wireY)-2.5)<1e-6,"outboard arm reaches actual main/crossover hanger")
      assert(t[15]==12.25)
-     assert(t[11]==1,"elevated mast retains native height instead of surface's 75% scale")
+     assert(math.abs(t[15]+poleClearance.armUnderZ*t[11]-(12+4.82+.35))<1e-6,
+      "elevated native underside must touch the actual isolator top")
      local roofTop=resource("platform_roof20.mdl").boundingInfo.bbMax[3]
      assert(t[15]+poleClearance.minArmZ*t[11]>12.25+roofTop+0.5,
       "actual native crossbar geometry clears the entire reference canopy by at least 0.5m")

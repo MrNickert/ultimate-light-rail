@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -84,6 +84,10 @@ CONTENT = {
     "content/tram_paving.mdl",
     "content/tram_ribbon.msh",
     "content/tram_ribbon.msh.blob",
+    "content/tram_wire.mdl",
+    "content/tram_wire.msh",
+    "content/tram_wire.msh.blob",
+    "content/tram_wire_isolator.mdl",
     "content/underground_entrance_util.lua",
     "content/underground_terminus.con.lua",
     "content/underground_terminus.script.lua",
@@ -144,7 +148,8 @@ for name in FILES:
         for resource in re.findall(re.escape(mod["modId"]) + r"::/([a-z0-9_./]+)", text):
             assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh", ".mtl")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
     payload[name] = data
-for language in ("en", "nl"):
+assert {"en", "nl"} <= set(strings), "Required English/Dutch localization missing"
+for language in strings:
     assert set(strings[language]) == keys, f"Missing or unused strings for {language}"
 
 out = ROOT / "dist" / f"ultimate-light-rail-{VERSION}.zip"

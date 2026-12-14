@@ -1,5 +1,6 @@
 -- Standard ULR architecture around the shared variable operational network.
 local G=require "mrnickert_ultimate_metro::/station_variable_geometry.lua"
+local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
 local M={}
 local function platform(ctx,p,index)
  local hole=ctx.holes[index]
@@ -240,8 +241,10 @@ function M.build(ctx)
     if not hole or x+0.15<=hole.x0 or x-0.15>=hole.x1 then
     for _,owner in ipairs(p.tracks)do
      local direction=ctx.plan.tracks[owner].y<p.y and -1 or 1
-     local t=G.matrix(x,p.y,ctx.F,direction,direction*4/3.13368,1)
+     local distance=math.abs(ctx.plan.tracks[owner].y-p.y)
+     local t=G.matrix(x,p.y,ctx.F,direction,direction*track.armScale(distance),track.mastScale(ctx.F-ctx.H))
      G.add(ctx,"::/assets/streets/tram_pole_crossbar.mdl",t)
+     G.add(ctx,track.ISOLATOR_MODEL,G.matrix(x,ctx.plan.tracks[owner].y,ctx.H+track.WIRE_HEIGHT))
     end
     end
    end
@@ -253,7 +256,8 @@ function M.build(ctx)
     G.add(ctx,"::/assets/streets/tram_pole.mdl",G.matrix(x,y,ctx.F))
     G.slab(ctx,x-0.5,x+0.5,y-0.5,y+0.5,ctx.F,0.35)
    end
-   G.add(ctx,"::/infrastructure/track/shared/single_rail.mdl",{0,(right-left)/4,0,0,-0.15,0,0,0,0,0,0.15,0,x,(left+right)/2,ctx.H+5.5-0.53*0.15,1})
+   G.add(ctx,track.WIRE_MODEL,{0,right-left,0,0,-track.WIRE_THICKNESS,0,0,0,0,0,track.WIRE_THICKNESS,0,x,left,ctx.H+track.ARM_UNDERSIDE,1})
+   for _,t in ipairs(ctx.plan.tracks)do G.add(ctx,track.ISOLATOR_MODEL,G.matrix(x,t.y,ctx.H+track.WIRE_HEIGHT))end
   end
  end
 end

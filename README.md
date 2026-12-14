@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**Release 1.4.0 · mod revision 80 · Station API v1**
+**Release 1.4.1 · mod revision 81 · Station API v1**
 
 [Visit the Ultimate Light Rail website](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -24,6 +24,9 @@ in-game. Independent source/package QA and local installation checks passed. See
 
 Open **Light Rail**, between Road and Rail. The tram depot, **Tram Track**, **Light Rail Track** and participating stations share one searchable catalogue.
 
+UI translations cover English, Dutch and Simplified Chinese (`zh_CN`). The new
+Chinese translation passed focused automated QA; in-game menu/font checks remain pending.
+
 | Setting | Choices |
 | --- | --- |
 | Location | Underground / Surface / Elevated; Surface selected by default |
@@ -39,6 +42,16 @@ Each track accommodates 35 waiting passengers per 20 m of platform length. An 80
 Bundled stations and the public light rail track become available in **1925**, matching the native modern tram track. The tram depot retains its native availability dates.
 
 Each station layer has two platform tracks. Terminus stations include a crossover. Through stations can add a crossover at each end using Turnback. Both support reversing without a visible turning loop. Use tram vehicles and native electric tram track. Vehicles must fit the selected platform length: overlong vehicles can keep a crossover occupied. Select terminals or add waypoints when you need a particular track assignment.
+
+A door-side correction applies to bidirectional station lanes at fixed and
+variable terminus stations and through stations with Turnback, preserving the
+stop center. Focused independent automated QA passed; Nick tested and confirmed
+the door-side correction in game.
+Forward-only routes, including non-Turnback variable island layouts, are unchanged.
+Station catenary uses a 4.82 m contact wire and 5.17 m support-arm underside above
+the local track base, with a 0.35 m isolator. Automated assembly QA passed; Nick
+confirmed main Terminus and Arcspan wire joins to Tram Track and mast connections
+in game on 2026-12-14.
 
 Surface stations have low platforms, furniture and a landscaped forecourt at the terminus end. Through stations have a pedestrian underpass. Elevated stations include a concrete structure, canopies and one central street-level entrance; tracks are at +12m. Underground tracks default to −18 m, with a fixed hall and a street-level entrance connected by stairs. ULR Tram preserves native tram traffic behaviour and its original fence options; native Light Rail is fence-free by default.
 

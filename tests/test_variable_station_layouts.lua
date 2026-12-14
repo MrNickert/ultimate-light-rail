@@ -113,6 +113,14 @@ local function check(params)
   local rail=sub.laneLists[terminal.vehicleNode[1]+1]
   local stop=rail.nodes[terminal.vehicleNode[2]+1][1]
   assert(stop[1]==L/2 and stop[3]==H)
+  if not rail.forwardOnly then
+   local a,b=rail.nodes[1][1],rail.nodes[#rail.nodes][1]
+   local tangent={b[1]-a[1],b[2]-a[2]}
+   local ref=terminal.personNodes[1]
+   local platform=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
+   assert(tangent[1]*(platform[2]-stop[2])-tangent[2]*(platform[1]-stop[1])<0,
+    "bidirectional boarding lane must follow its assigned platform side, including islands and odd tracks")
+  end
   for _,ref in ipairs(terminal.personNodes)do
    local p=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
    assert(math.abs(p[3]-H-0.25)<1e-6)
@@ -160,7 +168,11 @@ local function check(params)
    -- stairs. A 40m station legitimately has no separate platform20 pieces.
    decks=decks+1
   elseif plan and model.id=="mrnickert_ultimate_metro::/platform_roof20.mdl"then roofs=roofs+1
-  elseif plan and model.id=="::/assets/streets/tram_pole_crossbar.mdl"then assert(model.transf[11]==1,"roof clearance uses native mast height")end
+  elseif plan and model.id=="::/assets/streets/tram_pole_crossbar.mdl"then
+   -- Native arm centre independently measured from the installed mesh.
+   local underside=5.174019336700439
+   assert(math.abs(model.transf[15]+underside*model.transf[11]-(H+4.82+.35))<1e-6,"mast underside must touch native hanger top")
+  end
  end
  if plan then
   assert(decks>0)

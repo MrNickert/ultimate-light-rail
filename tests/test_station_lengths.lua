@@ -34,6 +34,12 @@ return function(resource)
    for _,terminal in ipairs(sub.station.terminals) do
     local v=terminal.vehicleNode
     assert(sub.laneLists[v[1]+1].nodes[v[2]+1][1][1]==L/2,"stop at platform midpoint")
+    local stop=sub.laneLists[v[1]+1].nodes[v[2]+1]
+    local path=sub.laneLists[v[1]+1].nodes
+    local a,b=path[1][1],path[#path][1]
+    local ref=terminal.personNodes[1]
+    local platform=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
+    assert((b[1]-a[1])*(platform[2]-stop[1][2])-(b[2]-a[2])*(platform[1]-stop[1][1])<0,"actual boarding platform must lie right of the directed vehicle lane")
     assert(terminal.capacity==L/20*35,"capacity per track scales with platform length")
     for _,ref in ipairs(terminal.personEdges) do
      local lane=sub.laneLists[ref[1]+1]

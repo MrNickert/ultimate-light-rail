@@ -81,6 +81,12 @@ return function()
     local lane=sub.laneLists[v[1]+1]
     assert(lane.forwardOnly==(not (turnback or terminus)) and lane.needsReservation==(turnback or terminus))
     assert(key(lane.nodes[v[2]+1][1])==key(layer.tracks[trackIndex].stop))
+    local stop=lane.nodes[v[2]+1]
+    local a,b=lane.nodes[1][1],lane.nodes[#lane.nodes][1]
+    local ref=terminal.personNodes[1]
+    local platform=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
+    assert((b[1]-a[1])*(platform[2]-stop[1][2])-(b[2]-a[2])*(platform[1]-stop[1][1])<0,
+     "rotated/graded fixed API boarding platform must be on the vehicle lane's right")
     assert(terminal.capacity==layer.platformLength/20*35)
     for _,person in ipairs(terminal.personNodes) do
      local node=sub.laneLists[person[1]+1].nodes[person[2]+1][1]
@@ -101,7 +107,8 @@ return function()
    else
     assert(model.id=="mrnickert_ultimate_metro::/tram_paving.mdl"
      or model.id=="mrnickert_ultimate_metro::/tram_ribbon.mdl"
-     or model.id=="::/infrastructure/track/shared/single_rail.mdl",
+     or model.id=="::/infrastructure/track/shared/single_rail.mdl"
+     or model.id=="mrnickert_ultimate_metro::/tram_wire.mdl",
      "unexpected built-in station architecture: "..model.id)
    end
   end

@@ -6,6 +6,7 @@ import struct
 import subprocess
 import tempfile
 import zipfile
+import statistics
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--game', type=Path, default=Path(r'C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3'))
@@ -108,7 +109,9 @@ with tempfile.TemporaryDirectory(prefix='metro-native-test-') as temp:
         arm = [p for p in vertices if 6.5-2.645 <= 9.8-p[1]*7.3/3.13368 <= 6.5+2.645]
         assert arm, 'native pole has no arm vertices above the platform'
         min_arm_z = min(p[2] for p in arm)
+        tip_y=max(p[1] for p in vertices)
+        arm_center=statistics.median(p[2] for p in vertices if abs(p[1]-tip_y)<1e-5)
         assert min_arm_z > 4.385+0.5, 'native-height arm must clear the reference roof'
         assert min_arm_z*0.75 < 4.385, '75% surface mast does not establish canopy clearance'
-        Path(temp, 'tram_pole_clearance.lua').write_text('return {minArmZ=%.17g}\n' % min_arm_z)
+        Path(temp, 'tram_pole_clearance.lua').write_text('return {minArmZ=%.17g,armCenterZ=%.17g,armUnderZ=%.17g}\n' % (min_arm_z,arm_center,min_arm_z))
     subprocess.run([args.teal, 'run', 'tests/test_underground.lua', temp], cwd=root, check=True)

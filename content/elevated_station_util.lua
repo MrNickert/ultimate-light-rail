@@ -87,19 +87,18 @@ return function(capture,params,isThrough,L,fence,turnback)
  end
  decorate(r,{through=true,length=L,poles=poles,approach=approach})
  local models={}
+ local crossings=track.crossingPoles(sub.models)
  for _,m in ipairs(sub.models) do
   if m.id~="mrnickert_ultimate_metro::/surface_platform.mdl" and m.id~=FENCE
    and m.id~="::/stations/street/small_stops/small_new.mdl"
-   and not (m.id=="::/assets/streets/tram_pole_crossbar.mdl" and (m.transf[13]<first+0.5 or m.transf[13]>last-0.5)) then
+   and not ((m.id=="::/assets/streets/tram_pole_crossbar.mdl" or m.id==track.ISOLATOR_MODEL) and (m.transf[13]<first+0.5 or m.transf[13]>last-0.5)) then
    m.transf[15]=m.transf[15]+H
    if m.id=="::/assets/streets/tram_pole_crossbar.mdl" then
     -- Outside the canopy/fascia; extend the inward bracket to the same wire.
     m.transf[14]=m.transf[14]<0 and -9.8 or 9.8
-    m.transf[5]=m.transf[5]*7.3/4;m.transf[6]=m.transf[6]*7.3/4
-    -- Restore native vertical proportions. The surface builder shortens these
-    -- masts to 75%, lowering the 5.2m crossbar into the platform canopy.
-    -- Keep the outboard footing and horizontal reach; do not move the roof.
-    m.transf[11]=1
+    track.fitArm(m,9.8,crossings)
+    -- Match the shared contact datum above the track, retaining the footing.
+    m.transf[11]=track.mastScale(FLOOR-H)
     m.transf[15]=FLOOR
    end
    models[#models+1]=m
