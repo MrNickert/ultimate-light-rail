@@ -102,7 +102,7 @@ The core applies the same road snapping to built-in and add-on stations. Surface
 
 ## Designs and helpers
 
-A design contains `apiVersion=1`, a lowercase `id` and exactly one of `components` or `assets`. Prefer `components` for new designs; the [component guide](asset-kit-v1.md) describes standard/custom/none choices and all model dimensions.
+A design contains `apiVersion=1`, a lowercase `id` and exactly one of `components` or `assets`. Prefer `components` for new designs. The [component guide](asset-kit-v1.md) covers longitudinal fitting, opt-in width fitting for platforms, and overrides for elevated stair strips and Terminus heads.
 
 - `getContract()`: module length, platform dimensions, supported components, logical levels and fixed layout responsibilities.
 - `getDefaultKit()`: fresh context-dependent default selections.
@@ -126,7 +126,7 @@ As an alternative to components, `assets` supports replacement of these roles. M
 | `undergroundBench` | native `::/assets/buildings/res/grd_frn/bench_c_metal.mdl` (underground only) |
 | `undergroundTicketMachine` | native `::/assets/stations/street/tickets_era_c_1.mdl` (underground only) |
 
-A role applies only where the builder places that model. The platform role uses local x=0..40m, y=-2.5..2.5m with its reference floor around z=1.1m before core transforms. The terminus forecourt uses x=-5..0m, y=-5..5m. The entrance pavement is a local 3×3m plane at z=0. Preserve the origin, clearance and complete reference profile. Use `components` for unscaled 20m modules.
+A role applies only where the builder places that model. The platform role uses local x=0..40m, y=-2.5..2.5m with its reference floor around z=1.1m before core transforms. The terminus forecourt uses x=-5..0m, y=-5..5m. The entrance pavement is a local 3×3m plane at z=0. Preserve the origin, clearance and complete reference profile. Use `components` for 20m modules and opt-in fitting.
 
 ## Boundaries
 

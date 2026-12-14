@@ -1,4 +1,5 @@
 return function(resource)
+ local poleClearance=assert(loadfile(arg[1].."/tram_pole_clearance.lua"))()
  local concrete=resource("elevated_concrete.mdl")
  local node=concrete.lods[1].node.children[1]
  assert(node.mesh=="mrnickert_ultimate_metro::/elevated_concrete.msh" and not node.skin)
@@ -168,6 +169,10 @@ return function(resource)
      local wireY=t[14]+3.13368*t[6]
      assert(math.abs(math.abs(wireY)-2.5)<1e-6,"outboard mast still supports the same contact wire")
      assert(t[15]==12.25)
+     assert(t[11]==1,"elevated mast retains native height instead of surface's 75% scale")
+     local roofTop=resource("platform_roof20.mdl").boundingInfo.bbMax[3]
+     assert(t[15]+poleClearance.minArmZ*t[11]>12.25+roofTop+0.5,
+      "actual native crossbar geometry clears the entire reference canopy by at least 0.5m")
     elseif m.id=="::/assets/vegetation/trees/apple_01/apple_01.mdl" then
      trees=trees+1;assert(t[15]==0.15 and t[14]>-11,"tree behind free bus-stop frontage")
     elseif m.id=="::/assets/buildings/res/flower_pots/raised_bed_c.mdl" then

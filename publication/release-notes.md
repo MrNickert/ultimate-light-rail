@@ -1,4 +1,12 @@
-# Ultimate Light Rail 1.3.0
+# Ultimate Light Rail 1.4.0
+
+## Revision 80
+
+- Separate **Tram Track** and **Light Rail Track** entries with new icons and previews.
+- Native TRACK Light Rail supports continuous Single/Double building, 5 m Double centers and native railway signals.
+- Light Rail starts without automatic fences. Add or remove its fences through native **Rail Tools**; original Tram and station fence options remain available.
+
+Manual fences do not guarantee clean contours at splits or junctions. Mixed STREET/TRACK endpoint connections are not promised. Double placement uses separate native commands and does not guarantee atomic Undo. Existing compatibility promises and Station API v1/v2 contracts remain unchanged.
 
 ## Revision 78
 

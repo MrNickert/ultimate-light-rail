@@ -1,3 +1,4 @@
+local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
 -- Decoration is applied only by the surface adapter, after the shared builder.
 -- The underground builder never loads this module or the visual platform model.
 local PLATFORM_HEIGHT=0.25
@@ -7,53 +8,6 @@ local function matrix(x,y,z,angle,sx,sy,sz)
  local c,s=math.cos(angle or 0),math.sin(angle or 0)
  return {c*(sx or 1),s*(sx or 1),0,0,-s*(sy or 1),c*(sy or 1),0,0,
   0,0,sz or 1,0,x,y,z,1}
-end
-local function curve(a,b,t)
- local t2,t3=t*t,t*t*t;local p={}
- for k=1,3 do p[k]=(2*t3-3*t2+1)*a[1][k]+(t3-2*t2+t)*a[2][k]
-  +(-2*t3+3*t2)*b[1][k]+(t3-t2)*b[2][k] end
- return p
-end
-local function tramSurface(models,lane,layer)
- -- Native tram-track texture follows the existing lane; no new network edges.
- for i=1,#lane.nodes,2 do
-  local a,b=lane.nodes[i],lane.nodes[i+1]
-  local dx,dy=b[1][1]-a[1][1],b[1][2]-a[1][2]
-  local steps=math.ceil(math.sqrt(dx*dx+dy*dy)/0.5)
-  local previous=curve(a,b,0)
-  for step=1,steps do
-   local current=curve(a,b,step/steps)
-   local x,y=current[1]-previous[1],current[2]-previous[2]
-   local length=math.sqrt(x*x+y*y)
-   -- Native streets render both paving and rail texture. The missing paving
-   -- left the station's gravel ground exposed despite the matching rail image.
-   local paving={x/0.5,y/0.5,0,0,-y/length,x/length,0,0,0,0,1,0,
-    previous[1],previous[2],0.008+(layer-1)*0.0002,1}
-   models[#models+1]={id="mrnickert_ultimate_metro::/tram_paving.mdl",transf=paving}
-   local rails={};for k,value in ipairs(paving) do rails[k]=value end
-   rails[15]=0.015+(layer-1)*0.001
-   models[#models+1]={id="mrnickert_ultimate_metro::/tram_ribbon.mdl",transf=rails}
-   previous=current
-  end
- end
-end
-local function wires(models,lane,curved)
- -- The existing bare rail mesh becomes a thin decorative metal contact wire.
- -- This is visual only; electrical availability still comes from the lanes.
- for i=1,#lane.nodes,2 do
-  local a,b=lane.nodes[i],lane.nodes[i+1]
-  local steps=curved and 6 or 1
-  local previous=curve(a,b,0)
-  for step=1,steps do
-   local current=curve(a,b,step/steps)
-   local dx,dy=current[1]-previous[1],current[2]-previous[2]
-   local length=math.sqrt(dx*dx+dy*dy)
-   models[#models+1]={id="::/infrastructure/track/shared/single_rail.mdl",
-    transf={dx/4,dy/4,0,0,-dy/length*0.15,dx/length*0.15,0,0,0,0,0.15,0,
-     (previous[1]+current[1])/2,(previous[2]+current[2])/2,5.5-0.53*0.15,1}}
-   previous=current
-  end
- end
 end
 return function(result,options)
  options=options or {}
@@ -195,8 +149,7 @@ return function(result,options)
  sub.station.catchmentAreas[1].position[1]=L+1.5
  end
  for i=1,vehicles do
-  tramSurface(models,sub.laneLists[i],i)
-  wires(models,sub.laneLists[i],i>2)
+  track.addSurfaceVisuals(models,sub.laneLists[i],i)
  end
  return result
 end

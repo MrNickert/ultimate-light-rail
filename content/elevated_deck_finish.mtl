@@ -1,0 +1,15 @@
+-- Native PHYSICAL_NRML_MAP_OP/WORLD_XY mechanism: grain density and phase
+-- follow world metres, independently of foundation length, width or slicing.
+function data()
+ return {type="PHYSICAL_NRML_MAP_OP",order=0,params={
+  light_receiver={fragmentProperties={{isLegacyMaterial=false,lightMask=2}}},
+  map_albedo={fragmentSamplers={albedoTex={fileName="::/infrastructure/bridge/concrete/mat/tex/c_base_alb.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"}}},
+  map_metal_gloss_ao={fragmentSamplers={metalGlossAoTex={fileName="::/infrastructure/bridge/concrete/mat/tex/c_base_mga.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"}}},
+  map_normal={fragmentSamplers={normalTex={fileName="::/infrastructure/bridge/concrete/mat/tex/c_base_nrm.dds",redGreen=true,type="TWOD",wrapS="REPEAT",wrapT="REPEAT"}}},
+  map_op_1={fragmentSamplers={opTex1={fileName="::/industries/shared/mat/tex/overlays/concrete_dirt_02_inv_sand_pit.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"}}},
+  map_op_2={fragmentSamplers={opTex2={fileName="::/placeholders/mat/tex/unknown_texture.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"}}},
+  operation_1={fragmentProperties={{mode="WORLD_XY",op="OVERLAY",opacity=0.15,scale={0.25,0.25}}}},
+  operation_2={fragmentProperties={{mode="TEXCOORD",op="NO_OP",opacity=1,scale={1,1}}}},
+  texcoord_scale={fragmentProperties={{texCoordScale=1}}}
+ }}
+end

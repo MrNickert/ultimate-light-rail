@@ -6,6 +6,10 @@ function data()
   local construction=ug_require 'mrnickert_ultimate_metro::/gui/additive_construction.lua'
   bar.install()
   construction.install()
+  local railOk,railAdded=pcall(function()
+   return (ug_require 'mrnickert_ultimate_metro::/gui/ulr_builder/menu.lua').install()
+  end)
+  if not railOk or not railAdded then log.warning('[ULR RAIL] Native builder adapter unavailable: '..tostring(railAdded))end
   local ok, added, reason = pcall(function()
    return (ug_require 'mrnickert_ultimate_metro::/gui/additive_line_filter.lua').install()
   end)

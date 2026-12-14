@@ -4,25 +4,7 @@ local through=require "mrnickert_ultimate_metro::/through_station_util.lua"
 local decorate=require "mrnickert_ultimate_metro::/surface_station_util.lua"
 local underground=require "mrnickert_ultimate_metro::/underground_station_util.lua"
 local elevated=require "mrnickert_ultimate_metro::/elevated_station_util.lua"
-local function applyPlacementSnap(result,placement,length,isThrough)
- if placement=="surface" then
-  local frame
-  if isThrough then
-   -- Align the long platform edge to the street, just outside its deck.
-   frame={1,0,0,0,0,1,0,0,0,0,1,0,length/2,-10,0,1}
-  else
-   -- The tram approach is at the opposite end from the public head plaza.
-   frame={0,1,0,0,-1,0,0,0,0,0,1,0,length+6,0,0,1}
-  end
-  result.snapPoint={transf=frame,snapToBaseEdgeTypes={"STREET"},allowSnapToBaseEdgeEnds=true}
- end
- for _,edge in ipairs(result.edgeLists) do
-  -- Constrain automatic approach alignment when building the station.
-  -- The end nodes remain exposed for drawing connections afterwards.
-  edge.maxNodeSnapAngle=0
- end
- return result
-end
+local applyPlacementSnap=require("mrnickert_ultimate_metro::/station_placement_snap.lua").apply
 
 return function(capture,params,spec)
  params=params or {}

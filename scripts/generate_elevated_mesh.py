@@ -14,8 +14,13 @@ faces=[
 pos=[];uv=[];norm=[];tang=[];indices=[]
 for points,normal in faces:
  base=len(pos);pos+=points
- # A plain concrete area of the installed atlas; avoid railings/trim islands.
- uv +=[(.06,.05),(.40,.05),(.40,.85),(.06,.85)]
+ # The broad side-wall region includes baked occlusion bands. A horizontal
+ # deck must use the clean concrete island in ALL three native texture maps.
+ # Preserve side/bottom UVs and every position, normal, tangent and index.
+ if normal==(0,0,1):
+  uv +=[(.06,.38),(.40,.38),(.40,.55),(.06,.55)]
+ else:
+  uv +=[(.06,.05),(.40,.05),(.40,.85),(.06,.85)]
  norm +=[normal]*4
  delta=[points[1][k]-points[0][k] for k in range(3)]
  length=math.sqrt(sum(v*v for v in delta));tang +=[(*[v/length for v in delta],1)]*4

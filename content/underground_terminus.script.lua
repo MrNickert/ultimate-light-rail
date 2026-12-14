@@ -1,3 +1,4 @@
+local waitingDirection=require "mrnickert_ultimate_metro::/passenger_waiting_util.lua"
 -- Same vehicle topology as the surface terminus; native pedestrian entrance.
 local build = require "mrnickert_ultimate_metro::/terminus_util.lua"
 local entrance = require "mrnickert_ultimate_metro::/underground_entrance_util.lua"
@@ -44,6 +45,7 @@ function data()
   result.subconstructions={sub}
   result.cost=900000
   result.maintenanceCost=30000
+  waitingDirection.orient(sub)
   return result
  end}
 end

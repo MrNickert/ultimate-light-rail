@@ -95,4 +95,20 @@ with tempfile.TemporaryDirectory(prefix='metro-native-test-') as temp:
     with zipfile.ZipFile(content / 'assets/streets.zip') as archive:
         for name in ('street_light_eu_c', 'tram_pole_crossbar'):
             Path(temp, name + '.mdl').write_bytes(archive.read('streets/' + name + '.mdl'))
+        # Clearance must include the transverse support arm, not only the
+        # longitudinal contact wire. Read the actual installed native mesh.
+        mesh = archive.read('streets/msh/lod_0_pole_crossbar.msh').decode()
+        position = re.search(r'position\s*=\s*\{\s*count\s*=\s*(\d+),\s*numComp\s*=\s*3,\s*offset\s*=\s*(\d+)',
+                             mesh[mesh.index('vertexAttr'):])
+        assert position, 'native pole vertex format changed'
+        count, offset = map(int, position.groups())
+        assert count % 12 == 0
+        blob = archive.read('streets/msh/lod_0_pole_crossbar.msh.blob')
+        vertices = [struct.unpack_from('<3f', blob, offset+i) for i in range(0, count, 12)]
+        arm = [p for p in vertices if 6.5-2.645 <= 9.8-p[1]*7.3/3.13368 <= 6.5+2.645]
+        assert arm, 'native pole has no arm vertices above the platform'
+        min_arm_z = min(p[2] for p in arm)
+        assert min_arm_z > 4.385+0.5, 'native-height arm must clear the reference roof'
+        assert min_arm_z*0.75 < 4.385, '75% surface mast does not establish canopy clearance'
+        Path(temp, 'tram_pole_clearance.lua').write_text('return {minArmZ=%.17g}\n' % min_arm_z)
     subprocess.run([args.teal, 'run', 'tests/test_underground.lua', temp], cwd=root, check=True)

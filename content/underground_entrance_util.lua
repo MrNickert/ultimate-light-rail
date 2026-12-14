@@ -338,10 +338,35 @@ return function(params,options)
     transf.transl(vec3.new(x,0,0)))
   end
  end
+ -- The native extension contains a continuous centre plinth and pillars.
+ -- Retain its colliders/furniture, but use an unobstructed visual shell only
+ -- outside the platforms where our crossover lanes change sides.
+ if options.switchShell and (not options.through or options.turnback) then
+  local models={}
+  for _,model in ipairs(result.models) do
+   local m=model.transf
+   local x0,x1=math.min(m[13],m[13]+10*m[1]),math.max(m[13],m[13]+10*m[1])
+   if model.id=="::/stations/street/underground_station/models/underground_station_extension.mdl"
+    and (x1<=0.001 or x0>=L-0.001) then
+    models[#models+1]={id="mrnickert_ultimate_metro::/underground_switch_section.mdl",transf={table.unpack(m)}}
+   else models[#models+1]=model end
+  end
+  result.models=models
+ end
  local ends=options.through and {{L+approach,false},{-approach,true}} or {{L,false},{-30,true}}
  for _,endpoint in ipairs(ends) do
+  -- The native green end face lies exactly on its origin. Keep it 3cm
+  -- station-side of the engine tunnel seam without moving the network port.
+  local inset=options.switchShell and (endpoint[2] and 0.03 or -0.03) or 0
   result.models[#result.models+1]={id="::/stations/street/underground_station/models/underground_station_end.mdl",
-   transf=transf.mul(transf.transl(vec3.new(endpoint[1],0,0)),transf.rotZ(endpoint[2] and math.pi or 0))}
+   transf=transf.mul(transf.transl(vec3.new(endpoint[1]+inset,0,0)),transf.rotZ(endpoint[2] and math.pi or 0))}
+  if options.switchShell then
+   -- Native end-wall cutouts expose grey tunnel faces behind the platform.
+   -- Fill only the platform-width lower side panels, 5mm behind the green
+   -- face. The central 8m-wide opening remains clear for both tram tracks.
+   result.models[#result.models+1]={id="mrnickert_ultimate_metro::/underground_platform_end_fill.mdl",
+    transf={table.unpack(result.models[#result.models].transf)}}
+  end
  end
  -- Close the native tunnel opening visually at the dead-end only.
  -- Existing brick wall mesh: 4m wide, z=-3.2..2, fitted to the 14m head wall.

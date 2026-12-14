@@ -1,3 +1,4 @@
+local waitingDirection=require "mrnickert_ultimate_metro::/passenger_waiting_util.lua"
 -- First member of the through-station layout family. Future configuration
 -- can select length/platform layout through adapters while retaining save IDs.
 local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
@@ -9,33 +10,12 @@ local function transform(x,y,z,reverse)
  return {a,0,0,0,0,a,0,0,0,0,1,0,x,y,z,1}
 end
 local function rectangle(x0,x1,y0,y1)return{{x0,y0,0},{x1,y0,0},{x1,y1,0},{x0,y1,0}}end
-local function vehicle(points)
- local nodes={}
- for i=1,#points-1 do
-  local a,b=points[i],points[i+1];local t={b[1]-a[1],b[2]-a[2],0}
-  nodes[#nodes+1]={a,t,2};nodes[#nodes+1]={b,t,2}
- end
- -- Same construction-lane convention as the native station scripts.
- return {nodes=nodes,transportModes={"TRAM","ELECTRIC_TRAM"},speedLimit=80,
-  forwardOnly=true,needsReservation=false,linkable=false}
-end
 return function(_capture,_params,options)
  local L=(options or {}).length or 80
  local turnback=options and options.turnback
- local approach=turnback and 30 or 10
  local platformCrossing=options and options.platformCrossing
  local crossing=platformCrossing and atGradeCrossings(L) or underpass(L)
- local lanes={vehicle({{-10,-2.5,0},{0,-2.5,0},{L/2,-2.5,0},{L,-2.5,0},{L+10,-2.5,0}}),
-  vehicle({{L+10,2.5,0},{L,2.5,0},{L/2,2.5,0},{0,2.5,0},{-10,2.5,0}})}
- if turnback then
-  for i,side in ipairs({-1,1}) do
-   local y=side*2.5
-   lanes[i]=track.lane({{-approach,y,0},{0,y,0},{L/2,y,0},{L,y,0},{L+approach,y,0}},
-    track.modes,true,false)
-  end
-  track.addCrossover(lanes,-approach,track.modes)
-  track.addCrossover(lanes,L,track.modes)
- end
+ local lanes,edges,approach=track.through(L,turnback)
  local vehicleCount=#lanes
  for _,lane in ipairs(crossing.lanes)do lanes[#lanes+1]=lane end
  local modes={"TRAM","ELECTRIC_TRAM"}
@@ -62,12 +42,7 @@ return function(_capture,_params,options)
  local result={
   -- Each disconnected approach gets its own native decoration list.
   -- Geometry, tangents and externally snappable endpoints stay unchanged.
-  edgeLists={
-   {type="STREET",params={type="mrnickert_ultimate_metro::/lightrail_fenced.street_template",tramTrackType="ELECTRIC"},
-    edges={{{-approach-10,0,0},{10,0,0}},{{-approach,0,0},{10,0,0}}},snapNodes={0},freeNodes={0}},
-   {type="STREET",params={type="mrnickert_ultimate_metro::/lightrail_fenced.street_template",tramTrackType="ELECTRIC"},
-    edges={{{L+approach,0,0},{10,0,0}},{{L+approach+10,0,0},{10,0,0}}},snapNodes={1},freeNodes={1}},
-  },
+  edgeLists=edges,
   snapPoint={transf={0,-1,0,0,1,0,0,0,0,0,1,0,-approach-10,0,0,1},snapToBaseEdgeTypes={"STREET"},
    transportModes=modes,allowSnapToBaseEdgeEnds=true},
   subconstructions={{models=models,laneLists=lanes,
@@ -80,6 +55,7 @@ return function(_capture,_params,options)
  for _,x in ipairs({8,L/2-12,L/2+12,L-8,L+(turnback and 15 or 6)}) do
   if x~=poles[#poles] then poles[#poles+1]=x end
  end
+ waitingDirection.orient(result.subconstructions[1])
  return decorate(result,{length=L,through=true,platformHeight=crossing.floor,platformScale=crossing.floor/1.1,
   poles=poles,approach=approach,platformCrossing=platformCrossing})
 end

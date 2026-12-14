@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/Imsvale/parallelism",
+  "commit": "7099a0122e26e87651ea72679b27c7a4936c39d7",
+  "license": "MIT",
+  "upstream_sha256": {
+    "planner": "4ed77a44a01e930658cc9073fd1545edcf38a2d3f01facfa352d6343fcb5d0f7",
+    "geometry": "929b7e7c8b6a06230a3c7cb1830f07597ca5abca08a94f72fb00aee8a5f9a061",
+    "chain": "cbc87e27e8815fd4ed5410dbdd0d1cead7f805f1bfa0847c5c5c079fae60ca7e",
+    "shared": "f62ee784fca317ee8c2c86da42477f7d225aa99c6d41f50b1206a73740290714",
+    "menu_patch": "f3d65747463e3d5f69690690f2a9dc9de37c6fee2124f0a89bb0fa5790f05f5c",
+    "runtime.script": "f6eaa1fa4a9855a452119b79c20fae3be15c4dae880f7e2915e19329ed7508a2"
+  }
+}

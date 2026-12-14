@@ -1,0 +1,2 @@
+local models=require "mrnickert_ultimate_metro::/ulr_rail_models.lua"
+function data() return models.straight(4) end

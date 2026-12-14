@@ -1,3 +1,5 @@
+local waitingDirection=require "mrnickert_ultimate_metro::/passenger_waiting_util.lua"
+local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
 -- Supported viaduct, real stair openings and individual concrete stair treads.
 local terminus=require "mrnickert_ultimate_metro::/terminus_util.lua"
 local through=require "mrnickert_ultimate_metro::/through_station_util.lua"
@@ -6,6 +8,8 @@ local levels=require "mrnickert_ultimate_metro::/station_levels.lua"
 local H=levels.trackZ(1)
 local FLOOR=H+0.25
 local RUN,STEPS=18,61
+local PLATFORM_INNER,PLATFORM_OUTER,PLATFORM_CENTRE=4,9,6.5
+local STAIR_HALF_WIDTH=1.2
 local GROUND,PLAZA_HALF,PIER_SPACING=0.15,10.5,20
 local RISE=FLOOR-GROUND
 local BEAM_TOP,PIER_TOP=H-0.8,H-1.6
@@ -92,6 +96,10 @@ return function(capture,params,isThrough,L,fence,turnback)
     -- Outside the canopy/fascia; extend the inward bracket to the same wire.
     m.transf[14]=m.transf[14]<0 and -9.8 or 9.8
     m.transf[5]=m.transf[5]*7.3/4;m.transf[6]=m.transf[6]*7.3/4
+    -- Restore native vertical proportions. The surface builder shortens these
+    -- masts to 75%, lowering the 5.2m crossbar into the platform canopy.
+    -- Keep the outboard footing and horizontal reach; do not move the roof.
+    m.transf[11]=1
     m.transf[15]=FLOOR
    end
    models[#models+1]=m
@@ -99,15 +107,11 @@ return function(capture,params,isThrough,L,fence,turnback)
  end
  sub.models=models
  for i=1,vehicles do for _,node in ipairs(paths[i].nodes) do node[1][3]=H end end
- for _,edge in ipairs(r.edgeLists) do
-  for _,node in ipairs(edge.edges) do node[1][3]=H end
-  edge.params.type=isThrough and (fence and "mrnickert_ultimate_metro::/lightrail_fenced.street_template"
-   or "::/infrastructure/street/tram/tram_new.street_template")
-   or (fence and "mrnickert_ultimate_metro::/lightrail_station_approach.street_template"
-   or "mrnickert_ultimate_metro::/lightrail_double.street_template")
-  edge.edgeType="BRIDGE";edge.edgeTypeName="::/infrastructure/bridge/concrete.bridge"
-  edge.params.edgeType=edge.edgeType;edge.params.edgeTypeName=edge.edgeTypeName
- end
+ local template=isThrough and (fence and "mrnickert_ultimate_metro::/lightrail_fenced.street_template"
+  or "::/infrastructure/street/tram/tram_new.street_template")
+  or (fence and "mrnickert_ultimate_metro::/lightrail_station_approach.street_template"
+  or "mrnickert_ultimate_metro::/lightrail_double.street_template")
+ track.placeApproaches(r.edgeLists,H,template,"BRIDGE","::/infrastructure/bridge/concrete.bridge")
  local function add(id,x,y,z,sx,sy,sz)
   models[#models+1]={id=id,transf=matrix(x,y,z,sx,sy,sz)}
  end
@@ -133,31 +137,32 @@ return function(capture,params,isThrough,L,fence,turnback)
  -- Leave physical separation below transparent tram decals to prevent the
  -- underlying concrete triangles from showing through the rail layers.
  slab(first,last,-4,4,H-0.04,0.76)
- for _,interval in ipairs({{first,stairStart},{stairEnd,last}}) do
-  slab(interval[1],interval[2],-9,-4,H,0.8)
-  slab(interval[1],interval[2],4,9,H,0.8)
+ local function platform(x0,x1,y0,y1)
+  while x0<x1-1e-8 do
+   local length=math.min(40,x1-x0)
+   add("mrnickert_ultimate_metro::/surface_platform.mdl",x0,(y0+y1)/2,H,length/40,(y1-y0)/5,0.25/1.1)
+   x0=x0+length
+  end
+ end
+ local function platformBand(side,x0,x1,inner,outer,split)
+  local y0,y1=side==1 and inner or -outer,side==1 and outer or -inner
+  slab(x0,x1,y0,y1,H,0.8)
+  -- Split at the boarding limits so an authored module cannot span an approach.
+  platform(x0,split or x1,y0,y1)
+  if split then platform(split,x1,y0,y1) end
  end
  for _,side in ipairs({-1,1}) do
-  for _,band in ipairs({{4,5.3},{7.7,9}}) do
-   slab(stairStart,stairEnd,side==1 and band[1] or -band[2],
-    side==1 and band[2] or -band[1],H,0.8)
-  end
-  local function deck(x0,x1,y,width)
-   while x0<x1-1e-8 do
-    local length=math.min(40,x1-x0)
-    add("mrnickert_ultimate_metro::/surface_platform.mdl",x0,side*y,H,length/40,width/5,0.25/0.8)
-    x0=x0+length
-   end
-  end
-  deck(first,stairStart,6.5,5);deck(stairEnd,last,6.5,5)
-  deck(stairStart,stairEnd,4.65,1.3);deck(stairStart,stairEnd,8.35,1.3)
+  platformBand(side,first,stairStart,PLATFORM_INNER,PLATFORM_OUTER,0)
+  platformBand(side,stairEnd,last,PLATFORM_INNER,PLATFORM_OUTER,L)
+  platformBand(side,stairStart,stairEnd,PLATFORM_INNER,PLATFORM_CENTRE-STAIR_HALF_WIDTH)
+  platformBand(side,stairStart,stairEnd,PLATFORM_CENTRE+STAIR_HALF_WIDTH,PLATFORM_OUTER)
   -- Sixty-one visible treads: about 29.5cm deep and 20.1cm high.
   for i=1,STEPS do
    slab(stairStart+(i-1)*RUN/STEPS,stairStart+i*RUN/STEPS,
-    side*6.5-1.2,side*6.5+1.2,GROUND+i*RISE/STEPS,RISE/STEPS)
+    side*PLATFORM_CENTRE-STAIR_HALF_WIDTH,side*PLATFORM_CENTRE+STAIR_HALF_WIDTH,GROUND+i*RISE/STEPS,RISE/STEPS)
   end
   -- A sloping concrete waist supports the treads all the way to the ground.
-  local waist=matrix(stairStart,side*6.5-1.2,GROUND,RUN/6,2.4/4,0.25/2.4)
+  local waist=matrix(stairStart,side*PLATFORM_CENTRE-STAIR_HALF_WIDTH,GROUND,RUN/6,2*STAIR_HALF_WIDTH/4,0.25/2.4)
   waist[3]=RISE/6
   models[#models+1]={id=SLAB,transf=waist}
  end
@@ -196,7 +201,10 @@ return function(capture,params,isThrough,L,fence,turnback)
    if isThrough then fenceLine(L,last,side*5.65,H) end
   end
  end
- if not isThrough then slab(L,L+4,-4,4,FLOOR,0.25);crossGuard(L+4,-9,9,FLOOR) end
+ if not isThrough then
+  platform(L,last,-PLATFORM_INNER,PLATFORM_INNER)
+  crossGuard(last,-9,9,FLOOR)
+ end
  -- Native passenger-platform canopies cover the entire structural deck,
  -- including the terminus crossover sides. Only a final module is shortened.
  local roofRows={}
@@ -208,11 +216,13 @@ return function(capture,params,isThrough,L,fence,turnback)
  roofPost(first+2);roofPost(last-2);roofPost(stairStart-1);roofPost(stairEnd+1)
  for x=first+2,last-2,10 do roofPost(x) end
  for _,side in ipairs({-1,1}) do
-  local x=first
-  while x<last-1e-8 do
-   local span=math.min(40,last-x)
-   add("mrnickert_ultimate_metro::/elevated_platform_roof.mdl",x,side*6.5,FLOOR-1.1,span/40,1,1)
-   x=x+span
+  for _,interval in ipairs({{first,0},{0,L},{L,last}}) do
+   local x=interval[1]
+   while x<interval[2]-1e-8 do
+    local span=math.min(40,interval[2]-x)
+    add("mrnickert_ultimate_metro::/elevated_platform_roof.mdl",x,side*6.5,FLOOR-1.1,span/40,1,1)
+    x=x+span
+   end
   end
   for _,x in ipairs(roofRows) do
    add("::/assets/stations/rail/era_c_perron_pillar.mdl",x,side*6.5,FLOOR,1,1,3.82385/3.7637)
@@ -309,5 +319,6 @@ return function(capture,params,isThrough,L,fence,turnback)
  local frame={1,0,0,0,0,1,0,0,0,0,1,0,entryX,entryY-1,0,1}
  if sideStreet then frame={0,-1,0,0,1,0,0,0,0,0,1,0,entryX-1,entryY,0,1} end
  r.snapPoint={transf=frame,snapToBaseEdgeTypes={"STREET"},allowSnapToBaseEdgeEnds=true}
+ waitingDirection.orient(sub)
  return r
 end
