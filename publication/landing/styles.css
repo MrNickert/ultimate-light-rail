@@ -154,3 +154,36 @@ details p {max-width:73ch; padding-bottom:25px}
 @media (prefers-reduced-motion:reduce) {
   .photo img,.paths .panel {transition:none}
 }
+
+/* Full Station API guides and linked reference chapters. */
+.reference {display:grid; grid-template-columns:minmax(210px,24%) minmax(0,1fr); gap:clamp(24px,5vw,76px); align-items:start}
+.guide + .reference {margin-top:48px; border-top:1px solid var(--line); padding-top:48px}
+.reference nav {display:grid; gap:0; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; padding:16px; background:white; border:1px solid var(--line); border-radius:12px}
+.reference nav strong {padding:8px 10px 12px; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase}
+.reference nav a {line-height:1.35; font-size:.93rem; color:var(--muted); font-weight:550; padding:8px 10px; border-radius:6px}
+.reference nav .toc-h3 {padding-left:22px}
+.reference nav a:is(:hover,[aria-current]) {color:var(--teal); background:#e1f6ef; text-decoration:none}
+.reference article {max-width:84ch; min-width:0; overflow-wrap:anywhere; color:#304854}
+.reference article :is(h1,h2,h3,h4) {scroll-margin-top:30px; color:var(--ink); margin:1.6em 0 .55em; line-height:1.2}
+.reference article :is(h1,h2) {font-size:clamp(1.9rem,3vw,2.7rem)}
+.reference article h3,.reference article h1 ~ h2 {font-size:clamp(1.45rem,2.15vw,1.9rem)}
+.reference article h4,.reference article h1 ~ h3 {font-size:1.24rem}
+.reference article > :first-child {margin-top:0}
+.reference p {margin-bottom:1em; color:inherit}
+.reference article a {text-decoration:underline; text-underline-offset:.2em}
+.reference article a:hover {color:#033a31}
+.reference li {margin-bottom:.55em}
+.reference code {font: .92em/1.6 Consolas, monospace; color:#10574f; background:#e4efed; border-radius:4px; padding:.1em .26em}
+.reference pre {max-width:100%; overflow:auto; border-radius:10px; padding:20px; margin:1.35em 0; background:var(--navy)}
+.reference pre code {background:none; color:#d5f8ee; padding:0}
+.table-scroll {margin:1.35em 0; max-width:100%; overflow:auto; border:1px solid var(--line); border-radius:10px}
+.reference table {width:100%; min-width:460px; border-collapse:collapse; text-align:left; font-size:.96rem; background:white}
+.reference th,.reference td {padding:12px 16px; vertical-align:top}
+.reference th {background:#dcece8; color:var(--ink)}
+.reference td {border-top:1px solid var(--line)}
+.reference td:first-child {min-width:9em}
+@media (max-width:800px) {
+  .reference {grid-template-columns:minmax(0,1fr)}
+  .reference nav {position:static; max-height:none}
+  .reference article {width:100%}
+}

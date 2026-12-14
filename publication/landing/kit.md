@@ -1,8 +1,8 @@
 # Ultimate Light Rail Developer Kit
 
-This preview kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
+This ULR 2.0 kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
 
-**Preview compatibility** — The minimum distributed Core revision for the new layout options is still pending. Test those examples with a Core build containing the extensions. Before publishing, set the dependency to the first distributed revision that supports every feature you use.
+**Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin` to the numeric mod revision of the 2.0 release. Core release numbers and Station API versions are independent.
 
 ## Pick a starting point
 
@@ -13,7 +13,7 @@ This preview kit contains station guides, example source files and reference dec
 | A classic two-track add-on | [Contract station](examples/contract_station/) | [Asset kit](docs/asset-kit-v1.md) |
 | Connected levels | [Multi-level station](examples/multi_level/) | [Multi-level stations](docs/multi-level-stations.md) |
 
-The new layouts support one to six tracks on a single Ground or Elevated level. Underground and multi-level stations retain two tracks per level. See the [Core layout notes](docs/variable-station-core.md) for geometry and validation details.
+The new layouts support one to six tracks on a single Ground or Elevated level. Underground and multi-level stations retain two tracks per level. For underground designs in v1, use `buildStation()` or `buildInterchange()`. The v2 explorer shows level −1 using `platformWalkY` without `layout`. The original v2 profiles support levels −4 through +1. See the [Core layout notes](docs/variable-station-core.md) for geometry and validation details.
 
 ## Build your first add-on
 

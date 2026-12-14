@@ -32,6 +32,8 @@
   font-weight:600;
 }
 .ulr-explorer button:hover:not(:disabled) {background:#fff}
+.ulr-explorer button[data-option=level] {font-size:.8rem;padding-inline:1px}
+.ulr-explorer button[data-option=level] small {display:block;font-size:.75rem;font-weight:400;margin-top:3px}
 .ulr-explorer button:disabled {color:#73848a;cursor:default;text-decoration:line-through}
 .ulr-explorer button[aria-pressed=true]:not(:disabled) {background:var(--lx-nav);color:#fff}
 .ulr-explorer .lx-head button {padding:10px 20px;font-size:1rem}

@@ -9,11 +9,11 @@ Import `mrnickert_ultimate_metro::/station_api_v2.lua`.
 - `buildFixedStation(spec, capture, params)` returns a TF3 construction result with one station. Forward the construction update arguments for the engine callback signature. The layout is taken entirely from `spec`.
 - `describeLayout(layers)` returns the resolved rail and platform geometry in station coordinates. It accepts the same layer array as the builder and requires no models or access description.
 
-Give each fixed layout its own construction resource and declare an empty `params = {}` in its construction description. Use `station_menu.lua.getMenuCategory()` to place it in the shared Light Rail menu. The player can still position and rotate the whole construction. Declare the ULR mod dependency using the first distributed revision that includes v2.
+Give each fixed layout its own construction resource and declare an empty `params = {}` in its construction description. Use `station_menu.lua.getMenuCategory()` to place it in the shared Light Rail menu. The player can still position and rotate the whole construction. Set `revisionMin` to the earliest numeric Core revision supporting the features you use.
 
 ## Fixed layouts with one to six tracks
 
-For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. Require the first distributed Core revision containing this extension. The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
+For a new construction, select an existing Core profile with `layer.layout`. The creator fixes the entire layout. Keep the construction's `params={}` empty. Use a new construction ID even for an explicit two-track layout, since the variable planner can change the approaches. For `layer.layout`, set `revisionMin` to the numeric mod revision of ULR Core 2.0. The [in-game check](variable-station-core.md#validation) covered the fixed example's ground finish.
 
 ```lua
 local layers = {{
@@ -52,7 +52,7 @@ Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre t
 
 ## Original two-track profiles
 
-Omitting `layout` keeps the following contract and geometry.
+Omitting `layout` keeps the original two-track contract and geometry. Supply `platformWalkY` for both tracks. The v2 Layout Explorer uses this profile for Underground (−1) and offers single-level `layout` options for Ground (0) and Elevated (+1). The full API accepts original profiles at every level from −4 through +1.
 
 All coordinates are in metres. Models and access nodes are expressed relative to the same construction origin. Z points up. Each level's `center = {x, y}` is the midpoint of its two platforms. Local X runs along the track, and `yaw` rotates it counterclockwise in degrees. All three operations place their two vehicle stops at the midpoint. Track 1 is on local Y = −2.5m and track 2 is on Y = +2.5m, for a **5.0m track-centre spacing**. Rail gauge is 1.435m.
 

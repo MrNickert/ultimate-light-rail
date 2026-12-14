@@ -1,6 +1,6 @@
 # Component Kit v1 — Ultimate Light Rail 1.3.0
 
-For creators of visual station designs. The original component interface requires Core revision 49. Configurable stations require the first distributed revision that includes `buildConfigurableStation()`.
+For creators of visual station designs. The original component interface requires Core revision 49. Configurable stations using `buildConfigurableStation()` require ULR Core 2.0 or later.
 
 Updates and extensions within API v1 remain backward compatible with the documented contract. Breaking changes will use a new API version alongside v1, leaving existing conforming v1 add-ons supported. Read the [compatibility policy](compatibility.md).
 

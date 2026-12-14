@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Install Markdown renderer
+        run: python3 -m pip install --target dist/creator-hub-tools -r scripts/creator-hub-requirements.txt
       - name: Assemble static site and creator downloads
         run: python3 scripts/build_creator_hub.py
       - uses: actions/upload-pages-artifact@v4

@@ -1,5 +1,7 @@
 """Assemble the static Pages artifact and source-only downloads without changing release ZIPs."""
 from pathlib import Path
+from html import escape
+import re
 from shutil import copy2
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -7,6 +9,9 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "dist/creator-hub-tools"))
+from markdown_it import MarkdownIt
+
 OUT = ROOT / "dist/creator-hub"
 LANDING = """index.html styles.css hub.js content.js explorer.css explorer.js profiles.js
 api-components.html api-contract.html boards.css""".split()
@@ -26,6 +31,60 @@ EXAMPLES = {
     for folder in ("modular_tracks", "fixed_tracks")
 }
 MULTI = ["examples/multi_level/station.con.lua", "examples/multi_level/station.script.lua"]
+
+
+def doc_route(filename):
+    stem = Path(filename).stem
+    return stem[8:] if stem in ("station-api-v1", "station-api-v2") else "docs/" + stem
+
+
+def render_docs():
+    """Render inert templates so the viewer needs neither fetch nor a CDN."""
+    md = MarkdownIt("commonmark", {"html": False}).enable("table").disable("image")
+    md.renderer.rules["table_open"] = lambda *_: '<div class="table-scroll" tabindex="0"><table>'
+    md.renderer.rules["table_close"] = lambda *_: '</table></div>'
+    targets, links, templates = set(), set(), []
+    for path in DOCS:
+        route = doc_route(path)
+        tokens = md.parse((ROOT / path).read_text(encoding="utf-8"))
+        toc = []
+        for i, token in enumerate(tokens):
+            if token.type == "heading_open":
+                title = "".join(t.content for t in tokens[i + 1].children)
+                slug = "reference" if token.tag == "h1" else re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+                anchor = route + "/" + slug
+                if anchor in targets:
+                    raise ValueError(f"Duplicate reference anchor: {anchor}")
+                targets.add(anchor)
+                token.attrSet("id", anchor)
+                token.attrSet("tabindex", "-1")
+                toc.append(f'<a class="toc-{token.tag}" href="#{escape(anchor)}">{escape(title)}</a>')
+            if token.type in ("heading_open", "heading_close") and route.startswith("api-"):
+                token.tag = "h" + str(min(6, int(token.tag[1:]) + 1))
+            for child in token.children or ():
+                if child.type != "link_open":
+                    continue
+                href = child.attrGet("href")
+                if href.startswith("https://"):
+                    continue
+                name, _, fragment = href.partition("#")
+                if not name or "docs/" + name in DOCS:
+                    target = (doc_route(name) if name else route) + "/" + (fragment or "reference")
+                    child.attrSet("href", "#" + target)
+                    links.add(target)
+                elif re.fullmatch(r"(?:\.\./)?[\w./-]+(?:#[\w-]+)?", href):
+                    source = href[3:] if href.startswith("../") else "docs/" + href
+                    child.attrSet("href", "https://github.com/MrNickert/ultimate-light-rail/blob/main/" + source)
+                else:
+                    raise ValueError(f"Unsupported link in {path}: {href}")
+        html = md.renderer.render(tokens, md.options, {})
+        templates.append(
+            f'<template id="doc-{route}"><section class="reference">'
+            f'<nav aria-label="On this page"><strong>On this page</strong>{"".join(toc)}</nav>'
+            f'<article>{html}<a href="#{route}/reference">Back to top ↑</a></article></section></template>')
+    if links - targets:
+        raise ValueError(f"Missing documentation anchors: {links - targets}")
+    return "\n".join(templates)
 
 
 def copy(source, dest):
@@ -49,7 +108,7 @@ publication/media/api-components.png publication/media/api-contract.png""".split
 
 
 def source_zip(downloads, kind, files):
-    name = f"ultimate-light-rail-{kind}-preview"
+    name = f"ultimate-light-rail-{kind}"
     output = downloads / (name + ".zip")
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for target, source in sorted(files.items()):
@@ -65,6 +124,12 @@ def build():
         downloads = site / "downloads"
         for name in LANDING:
             copy(ROOT / "publication/landing" / name, site / "landing" / name)
+        page = site / "landing/index.html"
+        shell = page.read_text(encoding="utf-8")
+        marker = "<!-- documentation templates -->"
+        if shell.count(marker) != 1:
+            raise ValueError("Missing or duplicate reference mount point")
+        page.write_text(shell.replace(marker, render_docs()), encoding="utf-8")
         for name in MEDIA:
             copy(ROOT / f"publication/media/{name}.png", site / f"media/{name}.png")
         for name in [shot + ".png" for shot in SHOTS] + ["underground-cutaway.svg"]:

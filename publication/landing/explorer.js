@@ -9,7 +9,11 @@
   };
   const tracks = [1, 2, 3, 4, 5, 6];
   const choices = {
-    level: {0: "Ground", 1: "Elevated"},
+    level: {
+      0: "Ground<small>0 · 0 m</small>",
+      1: "Elevated<small>+1 · 12 m</small>",
+      "-1": "Underground<small>−1 · −18 m</small>"
+    },
     tracks, platforms: {standard: "Standard", island: "Island"},
     connections: [1, 2, 3],
     operation: {through: "Through", throughTurnback: "Turnback", terminus: "Terminus"},
@@ -24,6 +28,12 @@
 
   function files(s, kit) {
     if (s.version === 2) {
+      const profile = s.level < 0
+        ? `platformWalkY = {${getProfile(s).tracks.map(track => track[1]).join(", ")}},`
+        : `layout = {
+      tracks = ${s.tracks}, platforms = "${s.platforms}",
+      connections = ${s.connections},
+    },`;
       return {"layout.lua": `-- Use as spec.layers in station.buildFixedStation(spec, capture, params).
 -- Supply spec.apiVersion = 2, models and connected access separately.
 local station = require "${core}station_api_v2.lua"
@@ -31,10 +41,7 @@ local layers = {
   {
     level = ${s.level}, center = {0, 0}, yaw = 0,
     operation = "${s.operation}", platformLength = ${s.length},
-    layout = {
-      tracks = ${s.tracks}, platforms = "${s.platforms}",
-      connections = ${s.connections},
-    },
+    ${profile}
   },
 }
 
@@ -110,7 +117,7 @@ end
     const half = s.length / 2;
     const project = (x, y, h = z) => [c*x - t*y, plan ? -y : -(t*x + c*y)*.62 - h*.785];
     const corners = (l, b, r, u, h) => [[l,b,h], [r,b,h], [r,u,h], [l,u,h]];
-    const extent = [0, deck].flatMap(h => corners(x0,y0,x1,y1,h).map(p => project(...p)));
+    const extent = [Math.min(0,z), deck].flatMap(h => corners(x0,y0,x1,y1,h).map(p => project(...p)));
     const xs = extent.map(p => p[0]), ys = extent.map(p => p[1]);
     const left = Math.min(...xs), top = Math.min(...ys);
     const width = Math.max(...xs) - left, height = Math.max(...ys) - top;
@@ -130,8 +137,8 @@ end
     };
     let art = "";
     if (!plan) {
-      art += rect(x0+1,y0-1,x1+1,y1-1,0,"#15354118");
-      if (z) {
+      art += rect(x0+1,y0-1,x1+1,y1-1,Math.min(0,z),"#15354118");
+      if (z > 0) {
         art += rect(x0,y0,x1,y1,0,"#b2c2c433","#b8c5c6");
         for (let x=x0+6; x<x1; x+=16) {
           for (const y of [y0+2,y1-2]) {
@@ -263,7 +270,7 @@ end
     <div class="lx-box">
       <div class="lx-sidebar">
         <div class="lx-title"></div>
-        ${field("level","Placement")}
+        ${field("level","Placement · level and track height")}
         ${field("tracks","Tracks")}
         ${field("platforms","Platform arrangement")}
         ${field("connections","Connections per open end")}
@@ -295,7 +302,8 @@ end
     <p class="lx-note"></p>
     ${components()}
     <details class="lx-measure"><summary>Dimensions &amp; coordinates</summary><div></div></details>
-    <p class="lx-foot">Single-level Core layouts only. Underground and multi-level stations use their existing two-track layouts.
+    <p class="lx-foot">This explorer previews one level at a time. Core supports levels −4 through +1.
+      Underground and multi-level stations use the original two-track profiles.
       The drawing shows operational geometry. Buildings, access, platform detailing and structural supports are schematic or omitted.</p>`;
     const feedback = select(".lx-feedback");
     const code = select("code");
@@ -338,11 +346,21 @@ end
         : "This layer module needs your models, entrances and paths to every track. Connect it to your fixed station script and add the Core dependency.";
     }
 
+    let surface;
     function render() {
       const modular = s.version === 1;
+      const underground = !modular && s.level === -1;
+      if (underground && !surface) {
+        surface = {tracks:s.tracks, platforms:s.platforms, connections:s.connections};
+        Object.assign(s, {tracks:2, platforms:"standard", connections:1});
+      } else if (!underground && surface) {
+        Object.assign(s,surface);
+        surface = undefined;
+        if (s.level < 0) s.level = 0;
+      }
       const limit = modular ? kit.max : 6;
       s.tracks = Math.min(s.tracks,limit);
-      const island = s.tracks>1 && (!modular || kit.islands);
+      const island = !underground && s.tracks>1 && (!modular || kit.islands);
       if (!island) s.platforms="standard";
       const available = choices.connections.filter(n =>
         (!modular || kit.multiple || n===1) && window.ulrProfiles.profiles[
@@ -353,10 +371,12 @@ end
       for (const btn of all("[data-option]")) {
         const {option:k,value:v} = btn.dataset;
         btn.setAttribute("aria-pressed", String(String(s[k])===v));
-        btn.disabled = (k==="tracks" && +v>limit) || (k==="platforms" && v==="island" && !island) ||
+        if (k==="level" && v==="-1") btn.hidden = modular;
+        btn.disabled = btn.hidden || (k==="tracks" && (underground ? +v!==2 : +v>limit)) ||
+          (k==="platforms" && v==="island" && !island) ||
           (k==="connections" && !available.includes(+v));
       }
-      select(".lx-title").textContent = modular ? "Player preview" : "Fixed layout";
+      select(".lx-title").textContent = modular ? "Player preview" : underground ? "Classic two-track profile" : "Fixed layout";
       select(".lx-intro").textContent = modular
         ? "You supply the modules. Preview what players can build, then export the kit and its limits."
         : "Choose the exact layout for your building. Export the layer and use its coordinates to plan access.";
@@ -375,7 +395,9 @@ end
       const facts = {"Footprint":`${x1-x0} × ${y1-y0} m`,"Platforms":d.platforms.length,"Ports":d.ports.length,"Track Z":`${d.z[0]} m`};
       select(".lx-stats").innerHTML = Object.entries(facts).map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("");
       select(".lx-note").innerHTML = (modular
-        ? "Preview choices stay with the player. Only creator settings and module IDs change the exported files."
+        ? 'Preview choices stay with the player. Only creator settings and module IDs change the exported files. <a href="#api-v1/logical-levels">Classic v1 underground stations</a>'
+        : underground
+        ? "Level −1 has two tracks and two outside platforms. The exported layer uses platformWalkY to position the waiting lines."
         : "The exported layer fixes these choices at the station origin with zero rotation.") +
         (s.tracks===1 && s.operation==="through" ? " A single through track is one-way." : "") +
         (s.operation==="throughTurnback" ? " Turnback enables reversals on a through layout." : "") +

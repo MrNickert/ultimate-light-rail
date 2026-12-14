@@ -43,6 +43,7 @@ end
 
 local api=require "mrnickert_ultimate_metro::/station_api_v2.lua"
 local profile=require "mrnickert_ultimate_metro::/station_profile.lua"
+local track=require "mrnickert_ultimate_metro::/station_turnback_track.lua"
 local out=assert(io.open(arg[1].."/profiles.jsonl","w"))
 local function encode(values)
  if type(values)=="number" then return string.format("%.6f",values):gsub("0+$",""):gsub("%.$","") end
@@ -56,7 +57,7 @@ local function export(layer)
  -- Minimal authored shell. Only retain Core's vehicle lanes, never these
  -- artificial walking routes, native code, models or other engine resources.
  local access={nodes={door={88,88,0}},landings={},paths={},entrances={{node="door",streetYaw=45,snap=true}}}
- for i=1,layout.tracks do
+ for i=1,#d.tracks do
   local id="p"..i
   access.landings[id]={level=layer.level,track=i,along=10}
   access.paths[i]={kind="stairs",via={"door",id}}
@@ -74,14 +75,39 @@ local function export(layer)
    end
   end
  end
- for i,t in ipairs(d.tracks) do tracks[i]={t.y,t.walkY,t.platform,t.group,t.direction,t.stop[1]} end
- for i,p in ipairs(d.platforms) do platforms[i]={p.minY,p.maxY} end
- for i,p in ipairs(d.approaches) do ports[i]={p.position[1],p.position[2],p.join[1],p.group} end
- for i,z in ipairs(d.switchZones) do zones[i]={z.start[1],z.finish[1],z.group} end
- local key=table.concat({layer.level,layout.tracks,layout.platforms,layout.connections,layer.operation,layer.platformLength},"/")
- local f=d.footprint
- out:write('{"key":"',key,'","z":',encode({d.trackZ,d.platformZ,d.wireZ}),
-  ',"bounds":',encode({f[1][1],f[1][2],f[3][1],f[3][2]}),
+ local bounds
+ if layout then
+  for i,t in ipairs(d.tracks) do tracks[i]={t.y,t.walkY,t.platform,t.group,t.direction,t.stop[1]} end
+  for i,p in ipairs(d.platforms) do platforms[i]={p.minY,p.maxY} end
+  local f=d.footprint
+  bounds={f[1][1],f[1][2],f[3][1],f[3][2]}
+ else
+  -- The original two-track contract exposes XYZ points rather than layout
+  -- metadata. Its documented outer platform bands define the drawing width.
+  assert(layer.level==-1 and #d.tracks==2)
+  platforms={{-9,-4},{4,9}}
+  local first,last=d.tracks[1].start[1],d.tracks[1].finish[1]
+  for i,t in ipairs(d.tracks) do
+   local lane=built.subconstructions[1].laneLists[i]
+   local direction=lane.forwardOnly and (lane.nodes[1][1][1]<lane.nodes[#lane.nodes][1][1] and 1 or -1) or 0
+   tracks[i]={t.stop[2],t.platformStart[2],i,1,direction,t.stop[1]}
+  end
+  for _,p in ipairs(d.approaches) do
+   first,last=math.min(first,p.position[1]),math.max(last,p.position[1])
+  end
+  bounds={first,platforms[1][1],last,platforms[2][2]}
+ end
+ for i,p in ipairs(d.approaches) do ports[i]={p.position[1],p.position[2],p.join[1],p.group or 1} end
+ for i,z in ipairs(d.switchZones) do
+  local a,b=z.start[1],z.finish[1]
+  -- Store the approach join first on both sides.
+  if math.abs(a)<math.abs(b) then a,b=b,a end
+  zones[i]={a,b,z.group or 1}
+ end
+ local key=table.concat({layer.level,#d.tracks,layout and layout.platforms or "standard",
+  layout and layout.connections or 1,layer.operation,layer.platformLength},"/")
+ out:write('{"key":"',key,'","z":',encode({d.trackZ,d.platformZ,d.wireZ or d.trackZ+track.WIRE_HEIGHT}),
+  ',"bounds":',encode(bounds),
   ',"tracks":',encode(tracks),',"platforms":',encode(platforms),
   ',"ports":',encode(ports),',"zones":',encode(zones),',"lanes":',encode(lanes),'}',"\n")
 end
@@ -97,6 +123,11 @@ for level=0,1 do
     end
    end
   end
+ end
+end
+for _,operation in ipairs({"through","terminus","throughTurnback"}) do
+ for length=40,120,20 do
+  export({level=-1,center={0,0},yaw=0,operation=operation,platformLength=length,platformWalkY={-6.5,6.5}})
  end
 end
 out:close()

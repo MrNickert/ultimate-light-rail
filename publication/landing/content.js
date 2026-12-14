@@ -59,10 +59,11 @@ window.HUB = {
     { title: "Fixed tracks", body: "A v2 source pair and setup notes for a four-track terminus with two island platforms." },
     { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
   ],
-  preview: "The new layout options are in preview. The minimum Core revision will be confirmed at release.",
+  release: "ULR 2.0 adds configurable v1 stations and fixed v2 layouts with up to six tracks.",
   faq: [
     { title: "Do existing stations need an update?", body: "Existing v1 and v2 designs can keep their current contracts. Use a new construction ID for the new layout options, even when starting with two tracks." },
-    { title: "Where can I use one to six tracks?", body: "Choose a single Ground or Elevated level. Underground stations and multi-level interchanges keep two tracks per level." },
+    { title: "Where can I use one to six tracks?", body: "Choose a single Ground (0) or Elevated (+1) level in either API. Underground stations and multi-level interchanges keep two tracks per level." },
+    { title: "Can I plan an underground station?", body: "The v2 explorer shows level −1 with two tracks. Supply platformWalkY and omit layout. The full API supports levels −4 through +1. In v1, use buildStation() or buildInterchange() for underground designs." },
     { title: "Can I draw a custom track plan in v2?", body: "Choose one of the Core layouts. You control the building and passenger paths. Core determines rail spacing, switches and terminal positions." },
     { title: "What makes a line appear under Light Rail?", body: "It must serve a built-in or API-registered ULR station. A line that only uses Light Rail Track between ordinary stations stays in its native category." }
   ]

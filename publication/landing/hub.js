@@ -5,7 +5,7 @@
   const viewer = document.querySelector("#viewer");
   const menu = document.querySelector("#menu");
   const mod = "https://mod.io/g/transportfever3/m/ultimate-light-rail";
-  const files = ["developer-kit-preview", "modular-tracks-preview", "fixed-tracks-preview", "contract-example-1.3.0"];
+  const files = ["developer-kit", "modular-tracks", "fixed-tracks", "contract-example-1.3.0"];
   const download = i => "../downloads/ultimate-light-rail-" + files[i] + ".zip";
   const imageURL = name => "../media/hub/" + name + (name === "underground-cutaway" ? ".svg" : ".png");
   const network = ["ground", "elevated", "underground-lines", "hero", "track", "tools", "management"];
@@ -19,7 +19,7 @@
   ][index]]));
   const tag = title => `<div class="tag">${title}</div>`;
   const link = (url, text) => `<a class="action" href="${url}">${text} <span aria-hidden="true">→</span></a>`;
-  const preview = () => `<aside class="notice">${hub.preview}</aside>`;
+  const release = () => `<aside class="notice">${hub.release}</aside>`;
   const photo = name => `<button class="photo ${name}" data-photo="${name}" aria-label="Enlarge ${images[name].title}">
     <img loading="lazy" src="${imageURL(name)}" alt="${images[name].alt}"><span aria-hidden="true">⤢</span></button>`;
   const apiLabel = i => `<div class="label">Station API v${i + 1} <span>/</span> ${i ? "Fixed" : "Modular"}</div>`;
@@ -71,24 +71,27 @@
   function guide(i) {
     const api = hub.api[i];
     const version = "v" + (i + 1);
+    const inline = document.getElementById("doc-api-" + version);
     return `<div class="wrap block">
       <nav class="switches" aria-label="API version">${hub.api.map((a, j) =>
         `<a href="#api-v${j + 1}" ${j === i ? 'aria-current="page"' : ""}>v${j + 1} · ${a.title}</a>`).join("")}</nav>
-      ${heading("Station API " + version, api.title, api.body)}${preview()}
+      ${heading("Station API " + version, api.title, api.body)}${release()}
       <div class="guide">${steps(api.steps)}
         <aside>${photo(stations[i])}
           ${link("#explorer-" + version, "Open " + version + " explorer")}
           <a download href="${download(i + 1)}">Download example ↓</a>
-          <a href="https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-${version}.md">View full reference ↗</a>
+          ${inline ? `<a href="#api-${version}/reference">Read full reference ↓</a>` : ""}
+          <a href="https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-${version}.md">View on GitHub ↗</a>
           <a href="../docs/station-api-${version}.md" download>Download reference (.md) ↓</a>
           <a href="#downloads">All downloads →</a>
         </aside>
       </div>
+      ${inline ? inline.innerHTML : ""}
     </div>`;
   }
 
   function downloads() {
-    return `<section class="wrap block">${heading("Resources", "Downloads")}${preview()}
+    return `<section class="wrap block">${heading("Resources", "Downloads")}${release()}
       <div class="pair">${hub.downloads.map((item, i) => `
         <article class="panel"><div class="label">${["Station API v1 + v2", "Station API v1", "Station API v2", "Classic · v1"][i]}</div>
           <h3>${item.title}</h3><p>${item.body}</p>
@@ -134,16 +137,21 @@
   });
 
   function navigate() {
-    const hash = location.hash.slice(1);
+    const fragment = location.hash.slice(1);
+    const hash = fragment.split("/")[0];
+    const extraDoc = hash === "docs" && document.getElementById("doc-" + fragment.split("/").slice(0, 2).join("/"));
     const version = hash.endsWith("-v1") ? 1 : hash.endsWith("-v2") ? 2 : undefined;
     // Older links to the module grid now open the configurable layout view.
     const grid = ["modules", "grid-caption"].includes(hash);
     const route = grid ? "explorer" : hash.replace(/-v[12]$/, "");
     const pages = {
-      start: () => `<div class="wrap block">${heading("Get started", "Your first station")}${preview()}
+      start: () => `<div class="wrap block">${heading("Get started", "Your first station")}${release()}
         <div class="guide">${steps(hub.start)}<aside>${photo("ground")}${link("#explorer", "Open Layout Explorer")}
           <a href="#downloads">Get the developer kit ↓</a><a href="#api">Compare Station APIs →</a></aside></div></div>`,
-      api: () => version ? guide(version - 1) : `<div class="wrap block">${heading("API reference", "Who decides the layout?")}${preview()}${paths()}</div>`,
+      api: () => version ? guide(version - 1) : `<div class="wrap block">${heading("API reference", "Who decides the layout?")}${release()}${paths()}</div>`,
+      docs: () => extraDoc ? `<div class="wrap block">
+        <nav class="switches" aria-label="Station API guides"><a href="#api-v1">Station API v1</a><a href="#api-v2">Station API v2</a></nav>
+        ${extraDoc.innerHTML}</div>` : home(),
       explorer: () => `<div class="wrap workspace">${heading("Station design", "Layout Explorer")}<section id="explorer"></section></div>`,
       downloads
     };
@@ -155,12 +163,18 @@
     if (hash === "compatibility") document.querySelector("#faq details").open = true;
     document.title = main.querySelector("h1").innerText.replace(/\s+/g, " ") + " · ULR Creator Hub";
     document.querySelectorAll("#primary a").forEach(a => {
-      if (a.hash && a.hash === "#" + route) a.setAttribute("aria-current", "page");
+      if (a.hash && a.hash === "#" + (extraDoc ? "api" : route)) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
     const section = legacyFeatures.has(hash) ? "network" : hash === "compatibility" ? "faq" : hash;
     main.focus({preventScroll: true});
-    if (["network", "showcase", "makers", "faq"].includes(section) && document.getElementById(section)) {
+    const target = document.getElementById(fragment);
+    if (target?.matches(".reference article [id]")) {
+      target.focus({preventScroll: true});
+      target.scrollIntoView();
+      const current = [...main.querySelectorAll(".reference nav a")].find(a => a.hash === location.hash);
+      current?.setAttribute("aria-current", "location");
+    } else if (["network", "showcase", "makers", "faq"].includes(section) && document.getElementById(section)) {
       document.getElementById(section).scrollIntoView();
     } else window.scrollTo(0, 0);
   }
