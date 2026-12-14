@@ -1,0 +1,69 @@
+window.HUB = {
+  hero: {
+    title: "Design your own station.",
+    body: "Build a modular platform kit or a complete interchange for Transport Fever 3, with Ultimate Light Rail handling tracks, stops and passenger connections."
+  },
+  paths: [
+    { title: "The player", body: "You design the modules. Players choose the track count, platform arrangement and length when they build." },
+    { title: "The creator", body: "You choose a Core layout and design the whole station around it. Players place and rotate the finished building." }
+  ],
+  showcase: [
+    { title: "Arcspan", body: "Curved glass roofs repeat along the platforms. Each section follows the same rhythm, so the canopy grows with the station.", alt: "A blue and yellow tram between two platforms with curved glass canopies in an open field." },
+    { title: "Skyfold", body: "A single roof spans two crossing lines. Stairs link the elevated platforms to the concourse and the tracks at ground level.", alt: "Trams pass on two levels beneath Skyfold’s broad glass roof, with connecting stairs visible through the walls." }
+  ],
+  network: [
+    { title: "Ground", body: "Fan out from a double track into a busy terminus. Core fits the approach switches to the platform layout.", alt: "Three trams at a ground-level terminus with a fan of switches in the foreground." },
+    { title: "Elevated", body: "Take the line above street traffic. Elevated platforms sit 12 m above ground, with space below for roads and pedestrian access.", alt: "A tram approaches a raised station between high-rise buildings above a road junction." },
+    { title: "Underground", body: "Stack up to four levels at 18 m intervals. Each level keeps two tracks and can turn independently.", alt: "Two underground lines cross at different depths beneath a shared station entrance." },
+    { title: "Interchange", body: "Connect lines at different heights in one station. Passengers can change platforms without leaving the station.", alt: "An elevated line crosses a ground-level line at Skyfold on the edge of the city." },
+    { title: "Light Rail Track", body: "Lay single or double track with the railway builder. Add fences along the outer edges wherever you need them.", alt: "A tram follows a fenced double track past a green signal on a curve outside the city." },
+    { title: "Light Rail Tools", body: "Add or remove fences, place railway signals and find compatible signals from other mods in the same menu.", alt: "The Light Rail Tools menu shows a fence, a railway signal and additional signal designs." },
+    { title: "Management", body: "Filter lines by the ULR stations they serve. Assigned vehicles follow their line, so ordinary tram services stay separate.", alt: "The Light Rail filter is selected in the Lines overview beneath two highlighted routes at Skyfold." }
+  ],
+  cutaway: {
+    title: "Two levels below the street",
+    body: "The first pair of tracks sits 18 m below ground. Rotate the next pair by 90° at a depth of 36 m to create a crossing beneath the same entrance.",
+    alt: "Cutaway of a street entrance above two perpendicular underground platforms at depths of 18 m and 36 m."
+  },
+  start: [
+    { title: "Choose who sets the layout", body: "Pick v1 for reusable modules or v2 for a fixed building. Both use the same Core track profiles for new single-level layouts." },
+    { title: "Plan the platforms", body: "Try a layout in the explorer. Check where passengers will wait and leave room for the switches beyond the platforms." },
+    { title: "Start from an example", body: "Copy the matching source files into your mod, give the construction a unique ID and declare Ultimate Light Rail as a required dependency." },
+    { title: "Test a working line", body: "Connect the station to a street and the track network. Run a service, watch passengers board and check the station again after reloading the save." }
+  ],
+  api: [
+    {
+      title: "Modular stations",
+      body: "Supply a family of parts. Core assembles the station, adds supports and connects passengers to each stop.",
+      steps: [
+        { title: "Build a platform section", body: "Start with a 20 m section. Check the edges and roof joints with two copies placed end to end." },
+        { title: "Plan for shared platforms", body: "Supply island modules where the design differs on each side. Check that shelters leave both boarding edges clear." },
+        { title: "Expose player choices", body: "Use getConfigurableStationParams() in the construction description. Keep the generated edit flags so players can reconfigure eligible stations after placement." },
+        { title: "Generate the station", body: "Call buildConfigurableStation() with the same capabilities as the menu. Test the shortest and longest layouts your kit supports." }
+      ]
+    },
+    {
+      title: "Fixed stations",
+      body: "Choose a Core layout and fit your architecture to its track centres, platform edges and connection points.",
+      steps: [
+        { title: "Choose a profile", body: "For a four-track terminus, try two island platforms, 80 m of platform length and two approach connections. Set layout on the single layer." },
+        { title: "Measure before modelling", body: "Pass your layers to describeLayout(). Check platform corners, walking lines, wire height and the space needed for switches." },
+        { title: "Connect the building", body: "Supply the models, entrances and passenger paths. Give every waiting lane a route to a street entrance in both directions." },
+        { title: "Keep the layout fixed", body: "Pass the same layers to buildFixedStation(). Leave the construction parameters empty and give each design its own construction ID." }
+      ]
+    }
+  ],
+  downloads: [
+    { title: "Developer kit", body: "Both Station API guides, compatibility notes, examples and reference model declarations for the platform and canopy." },
+    { title: "Modular tracks", body: "A v1 construction description and update script with setup notes for a player-configurable station." },
+    { title: "Fixed tracks", body: "A v2 source pair and setup notes for a four-track terminus with two island platforms." },
+    { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
+  ],
+  preview: "The new layout options are in preview. The minimum Core revision will be confirmed at release.",
+  faq: [
+    { title: "Do existing stations need an update?", body: "Existing v1 and v2 designs can keep their current contracts. Use a new construction ID for the new layout options, even when starting with two tracks." },
+    { title: "Where can I use one to six tracks?", body: "Choose a single Ground or Elevated level. Underground stations and multi-level interchanges keep two tracks per level." },
+    { title: "Can I draw a custom track plan in v2?", body: "Choose one of the Core layouts. You control the building and passenger paths. Core determines rail spacing, switches and terminal positions." },
+    { title: "What makes a line appear under Light Rail?", body: "It must serve a built-in or API-registered ULR station. A line that only uses Light Rail Track between ordinary stations stays in its native category." }
+  ]
+};

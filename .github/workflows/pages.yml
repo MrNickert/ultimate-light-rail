@@ -18,26 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Assemble static site and creator downloads
-        shell: bash
-        run: |
-          python3 scripts/package_sdk.py
-          python3 scripts/package_contract_example.py
-          mkdir -p _site/{landing,media,downloads}
-          cp publication/landing/{index.html,styles.css} _site/landing/
-          cp publication/media/{cover.png,api-overview.png,gameplay-elevated-daylight.png,gameplay-fenced-crossing.png,gameplay-station-settings.png,gameplay-interchange-settings.png} _site/media/
-          cp dist/ultimate-light-rail-{developer-kit,contract-example}-*.zip _site/downloads/
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en">
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0;url=landing/">
-          <title>Ultimate Light Rail</title>
-          <a href="landing/">Open the Ultimate Light Rail website</a>
-          </html>
-          HTML
+        run: python3 scripts/build_creator_hub.py
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: dist/creator-hub
 
   deploy:
     if: github.ref == 'refs/heads/main'

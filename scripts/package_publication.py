@@ -57,8 +57,12 @@ api-overview.png cover.png gameplay-component-kit.png gameplay-elevated-daylight
 gameplay-elevated.png gameplay-fenced-crossing.png gameplay-interchange-settings.png
 gameplay-station-settings.png gameplay-station-variants.png'''.split())
 publication_files.update('landing/'+n for n in
- ['api-components.html','api-contract.html','index.html','README.md','styles.css'])
+ ['api-components.html','api-contract.html','README.md','boards.css'])
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+ # Keep the web app and its separate creator downloads outside the upload bundle.
+ z.writestr(prefix+'landing/index.html',
+            '<!doctype html><html lang="en"><meta charset="utf-8"><title>ULR Creator Hub</title>'
+            '<a href="https://mrnickert.github.io/ultimate-light-rail/landing/">Open the ULR Creator Hub</a></html>')
  for name in sorted(publication_files):z.write(pub/name,prefix+name)
  for n in names:z.write(root/'dist'/n,prefix+'downloads/'+n)
  z.writestr(prefix+'downloads/SHA256SUMS.txt',checksums)

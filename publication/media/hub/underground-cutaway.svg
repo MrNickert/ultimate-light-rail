@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title description">
+  <title id="title">Two underground levels</title>
+  <desc id="description">A shared street entrance connects two perpendicular underground lines. Each has two tracks and 80 metre platforms. The first is 18 metres below the street, the second is 36 metres below.</desc>
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#153d50"/><stop offset="1" stop-color="#0b202e"/>
+    </radialGradient>
+    <pattern id="grid" width="112" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 24 56 0 112 24 56 48Z" fill="none" stroke="#92cdcf" opacity=".09"/>
+    </pattern>
+    <pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0H20" fill="none" stroke="#415566" stroke-width="1.5" opacity=".45"/>
+    </pattern>
+    <g id="hall">
+      <rect x="-396" y="-35" width="792" height="70" fill="#071624"/>
+      <path d="M-393 0H393" stroke="#354d5c" stroke-dasharray="4 7" stroke-width="60"/>
+      <path d="M-397 -27H397M-397 -12H397M-397 12H397M-397 27H397" stroke="#c1d9e3" stroke-width="3"/>
+      <path d="M-320 -76H320V-36H-320ZM-320 36H320V76H-320Z" fill="currentColor"/>
+      <path d="M-320 -76H320V-36H-320ZM-320 36H320V76H-320Z" fill="url(#tiles)"/>
+      <path d="M-320 -43H320M-320 43H320" fill="none" stroke="white" stroke-width="4"/>
+      <path d="M-320 -61H320M-320 61H320" fill="none" stroke="#0f3944" stroke-width="6" stroke-dasharray="30 50"/>
+    </g>
+    <g id="deck">
+      <path d="M-336 -87V-65L204 166V144Z" fill="currentColor" opacity=".45" />
+      <path d="M204 144V166L336 109V87Z" fill="currentColor" opacity=".75"/>
+      <use href="#hall" transform="matrix(.84375 .3616 -.866 .375 0 0)"/>
+    </g>
+    <g id="shaft">
+      <path d="M-23 0 0 11 23 0V-198L0 -187 -23 -198Z" fill="#183f53" stroke="#84beca" stroke-width="2" opacity=".84"/>
+      <path d="M0 3V-189" stroke="#ecfffe" stroke-width="4" stroke-dasharray="7 7"/>
+    </g>
+  </defs>
+  <rect width="1280" height="800" fill="url(#sky)"/>
+  <rect width="1280" height="800" fill="url(#grid)"/>
+  <g transform="translate(505 0)">
+    <use href="#deck" transform="translate(0 600) scale(-1 1)" color="#f89a5f"/>
+    <use href="#shaft" y="600"/>
+    <use href="#deck" y="395" color="#70ebc9"/>
+    <use href="#shaft" y="395"/>
+    <g transform="translate(0 190)">
+      <path d="M-237 0V14L0 116 237 14V0Z" fill="#637e8a"/>
+      <path d="M-237 0 0 -102 237 0 0 102Z" fill="#cadbe0"/>
+      <g transform="matrix(.84 .36 -.84 .36 0 0)">
+        <rect x="-141" y="-141" width="282" height="282" fill="url(#tiles)"/>
+        <rect x="-141" y="52" width="282" height="89" fill="#455b6a"/>
+        <path d="M-135 97H135" stroke="#dbe8eb" stroke-width="4" stroke-dasharray="23 15"/>
+        <rect x="-55" y="-68" width="110" height="102" fill="#123545"/>
+        <path d="M-49 -64H49M-49 -52H49M-49 -40H49M-49 -28H49M-49 -16H49M-49 -4H49M-49 8H49M-49 20H49M-49 32H49" stroke="#93acb6" stroke-width="5"/>
+      </g>
+      <path d="M-75 -8V-48M18 32V-8M105 -5V-45M12 -45V-85" fill="none" stroke="#193547" stroke-width="6"/>
+      <path d="M-85 -49 12 -92 115 -48 18 -6Z" fill="#78eecf" stroke="#edfffa" stroke-width="3"/>
+      <path d="M-85 -49V-41L18 3V-6Z" fill="#439e91"/>
+    </g>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M620 143H903V186" stroke="#e2edf2"/>
+    <path d="M816 478H903V407" stroke="#70ebc9"/>
+    <path d="M654 558H903V609" stroke="#f89a5f"/>
+  </g>
+  <circle cx="620" cy="143" r="6" fill="#e2edf2"/>
+  <circle cx="816" cy="478" r="6" fill="#70ebc9"/>
+  <circle cx="654" cy="558" r="6" fill="#f89a5f"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#effaff" font-size="26">
+    <g font-weight="700" font-size="40">
+      <text x="938" y="179">Street</text>
+      <text x="938" y="380" fill="#70ebc9">−18 m</text>
+      <text x="938" y="585" fill="#f89a5f">−36 m</text>
+    </g>
+    <text x="938" y="219">Shared entrance</text>
+    <text x="938" y="421">Level 1 · 80 m · 0°</text>
+    <text x="938" y="626">Level 2 · 80 m · 90°</text>
+    <text x="895" y="753" font-size="19" letter-spacing="3" fill="#b3d2db">SCHEMATIC · NOT TO SCALE</text>
+  </g>
+</svg>
