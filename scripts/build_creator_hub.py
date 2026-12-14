@@ -30,6 +30,8 @@ EXAMPLES = {
     folder: [f"examples/{folder}/{file}" for file in ("README.md", "station.con.lua", "station.script.lua")]
     for folder in ("modular_tracks", "fixed_tracks")
 }
+EXAMPLES["fixed_tracks"].extend(
+    "examples/mixed_tracks/" + file for file in ("README.md", "station.con.lua", "station.script.lua", "structure.mdl"))
 MULTI = ["examples/multi_level/station.con.lua", "examples/multi_level/station.script.lua"]
 
 

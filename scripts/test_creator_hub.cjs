@@ -153,6 +153,72 @@ async function check(browser, width) {
     assert.doesNotMatch(await page.innerHTML(".lx-canvas"), /NaN|undefined/);
     await fit();
   }
+  const layer = n => page.locator('[data-layer-toggle="' + n + '"]');
+  const visible = n => page.locator('[data-visible="' + n + '"]');
+  const transform = k => page.locator('[data-transform="' + k + '"]');
+  const drawn = () => page.locator(".lx-canvas svg g[data-level]").count();
+  await option("tracks", 4).click();
+  await transform("yaw").fill("90");
+  await transform("x").fill("10");
+  await transform("y").fill("-7");
+  await layer(0).check();
+  await selected("level", 0);
+  await option("tracks", 4).click();
+  await option("connections", 2).click();
+  await option("platforms", "standard").click();
+  await option("operation", "through").click();
+  await option("length", 80).click();
+  await layer(-1).check();
+  await selected("level", -1);
+  await option("length", 60).click();
+  await option("operation", "throughTurnback").click();
+  await option("level", 1).click();
+  await selected("operation", "terminus");
+  await selected("length", 120);
+  assert.equal(await transform("yaw").inputValue(), "90");
+  assert.equal(await drawn(), 3);
+  assert.equal(await page.locator(".lx-level-data").count(), 3);
+  assert.match(await page.innerText(".lx-measure"), /10 terminals.*1610 waiting places/);
+  assert.equal(await page.locator(".lx-legend span").first().innerText(), "Track on level");
+  for (const [level, numbers] of [[0, [1,2,3,4]], [1, [5,6,7,8]], [-1, [9,10]]]) {
+    const table = page.locator('.lx-level-data[data-level="' + level + '"] table').first();
+    const headings = await table.locator("th").allTextContents();
+    const rows = await table.locator("tbody tr").evaluateAll(rows =>
+      rows.map(row => Array.from(row.cells, cell => cell.textContent)));
+    const column = name => rows.map(row => row[headings.indexOf(name)]);
+    assert.deepEqual(column("Track"), numbers.map((_, i) => String(i + 1)));
+    assert.deepEqual(column("Station terminal"), numbers.map(String));
+    // Four island tracks have local Y = -10.5, -2.5, 2.5, 10.5.
+    if (level === 1) assert.equal(column("Station stop XY")[0], "20.5, -7");
+  }
+  await fit();
+  if (width === 1440) {
+    await page.locator(".lx-box").screenshot({path: path.resolve(landing, "../../creator-hub-combined.png")});
+  }
+  const stats = await page.innerText(".lx-stats");
+  await visible(1).uncheck();
+  await visible(0).uncheck();
+  assert.ok(await visible(-1).isDisabled());
+  await option("view", "plan").click();
+  assert.equal(await drawn(), 1);
+  assert.equal(await page.innerText(".lx-stats"), stats);
+  await option("view", "lua").click();
+  const stacked = await code();
+  assert.match(stacked, /level = 0, center = \{0, 0\}, yaw = 0,\s+operation = "through", platformLength = 80,\s+layout = \{\s+tracks = 4, platforms = "standard"/);
+  assert.match(stacked, /level = 1, center = \{10, -7\}, yaw = 90,\s+operation = "terminus", platformLength = 120,\s+layout = \{\s+tracks = 4, platforms = "island"/);
+  assert.match(stacked, /level = -1,.*operation = "throughTurnback", platformLength = 60,\s+platformWalkY = \{-6\.5, 6\.5\}/s);
+  assert.deepEqual(stacked.match(/level = -?\d/g), ["level = 0", "level = 1", "level = -1"]);
+  await download("layout.lua");
+  await transform("x").fill("100001");
+  assert.ok(await page.isDisabled("[data-save]"));
+  await transform("x").fill("10");
+  assert.equal(await code(), stacked);
+  await layer(-1).uncheck();
+  assert.doesNotMatch(await code(), /platformWalkY/);
+  await layer(0).uncheck();
+  assert.ok(await layer(1).isDisabled());
+  await option("view", "iso").click();
+  assert.equal(await drawn(), 1);
   await option("tracks", 1).click();
   assert.ok(await option("platforms", "island").isDisabled());
   assert.equal(await option("connections", 1).getAttribute("aria-pressed"), "true");

@@ -22,6 +22,12 @@ After building the site, run `node scripts/test_creator_hub.cjs`. This requires 
 
 ## Maintain the site
 
+For v2, select Underground (−1), Ground (0) and Elevated (+1) together.
+Check the combined plan, 3D view and Lua layers after editing each level.
+Verify that both the fixed tracks archive and the developer kit include
+`fixed_tracks` and `mixed_tracks`, including the latter's `structure.mdl`.
+The explorer exports geometry. Creators supply models and connected access.
+
 - Edit English page copy in `content.js` and the developer kit introduction in `kit.md`. The latter becomes the README at the root of the kit.
 - The [Hub media directory](../media/hub/) contains gameplay screenshots supplied by the ULR author. The original technical illustration `underground-cutaway.svg` shows two levels 18 m and 36 m below ground. Match alternative text to each image when replacing it.
 - Keep the explorer and examples aligned with [Station API v1](../../docs/station-api-v1.md) and [Station API v2](../../docs/station-api-v2.md). Verify both paths and their downloads in the local build.

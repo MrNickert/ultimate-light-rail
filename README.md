@@ -46,7 +46,7 @@ Each track accommodates 35 waiting passengers per 20 m of platform length. An 80
 
 Bundled stations and the public light rail track become available in **1925**, matching the native modern tram track. The tram depot retains its native availability dates.
 
-The configurable Surface and Elevated station supports one to six tracks. Underground and multi-level stations use two tracks per level. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles and native electric tram track. Vehicles must fit the selected platform length because overlong vehicles can keep a crossover occupied. Select terminals or add waypoints when you need a particular track assignment.
+The configurable Surface and Elevated station supports one to six tracks. Underground levels and standard v1 interchanges use two tracks per level. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles and native electric tram track. Vehicles must fit the selected platform length because overlong vehicles can keep a crossover occupied. Select terminals or add waypoints when you need a particular track assignment.
 
 A door-side correction applies to bidirectional station lanes at fixed and
 variable terminus stations and through stations with Turnback, preserving the
@@ -70,7 +70,7 @@ Choose **Underground Interchange Station** in the Light Rail menu. Build an Unde
 
 ## Creating stations
 
-In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. Both APIs offer optional Core layouts for one to six tracks on a single Surface or Elevated level. [In-game checks](docs/variable-station-core.md#validation) confirmed the modular example's roofs and native editing and the fixed example's ground finish.
+In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. The configurable v1 builder supports one to six tracks on a single Surface or Elevated level. In v2, creators can choose that range independently on both levels of one station and combine them with two-track underground levels. [In-game checks](docs/variable-station-core.md#validation) confirmed the modular example's roofs and native editing and the fixed example's ground finish.
 
 - [Developer kit: getting started](docs/developer-kit-readme.md)
 - [20m components and model dimensions](docs/asset-kit-v1.md)
@@ -79,6 +79,7 @@ In API v1, creators supply modules and players can configure a station. In API v
 - [Standalone example mod](examples/contract_station/README.md)
 - [Player-configurable example files](examples/modular_tracks/README.md)
 - [Fixed four-track terminus example files](examples/fixed_tracks/README.md)
+- [Fixed three-level interchange example files](examples/mixed_tracks/README.md)
 
 Use `station_menu.lua` in your construction description to register stations in the Light Rail menu. Your own namespace requires no changes to the core mod.
 

@@ -1,0 +1,39 @@
+-- Fixed architectural shell for the parallel termini in station.script.lua.
+-- Each child reuses the 6 x 4 x 2.4 m concrete mesh from Core.
+function data()
+ local children={}
+ local function slab(x0,x1,y0,y1,z,depth)
+  children[#children+1]={
+   mesh="mrnickert_ultimate_metro::/elevated_concrete.msh",
+   materials={"::/infrastructure/bridge/concrete/mat/c_concrete_unskinned.mtl"},
+   transf={(x1-x0)/6,0,0,0,0,(y1-y0)/4,0,0,0,0,depth/2.4,0,x0,y0,z,1},
+  }
+ end
+ local function stairs(y,run,height,count)
+  local step=run/count
+  for i=1,count do
+   slab(45+(i-1)*step,45+i*step,y-1.5,y+1.5,height*(1-(i-0.5)/count),0.45)
+  end
+ end
+ -- Leave the ground rails and their overhead wires clear of the viaduct.
+ slab(-70,40,-13,13,11.96,0.76)
+ slab(40,45,-10,10,12,0.8)
+ for x=-65,35,20 do
+  slab(x-1,x+1,-14.5,14.5,11.2,0.8)
+  for _,y in ipairs({-14,14}) do slab(x-0.6,x+0.6,y-0.6,y+0.6,10.4,10.4) end
+ end
+ stairs(-3,24,12.25,72)
+ -- Below street level, two side platforms flank the original two-track pair.
+ slab(-70,45,-10,10,-18.04,0.8)
+ slab(-70,45,-10,10,-10,0.6)
+ for _,y in ipairs({-10,9.7}) do slab(-70,45,y,y+0.3,-10,8.1) end
+ slab(45,45.3,-10,1.5,0,18.1)
+ slab(45,45.3,4.5,10,0,18.1)
+ slab(45,75,1.2,1.5,0.6,18.7)
+ slab(45,75,4.5,4.8,0.6,18.7)
+ stairs(3,30,-17.65,104)
+ return {version=2,metadata={},boundingInfo={bbMin={-70,-14.6,-18.84},bbMax={75,14.6,12.25}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}},
+  lods={{visibleFrom=0,visibleTo=2000,node={name="mixed_termini",
+   transf={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1},children=children}}}}
+end

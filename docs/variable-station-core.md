@@ -19,6 +19,9 @@ The [v1 configurable builder](station-api-v1.md#player-configurable-stations)
 and [v2 fixed layouts](station-api-v2.md#fixed-layouts-with-one-to-six-tracks)
 also use the shared planner. Both opt-in routes use it even for two tracks.
 The original API entry points and profiles retain their two-track behaviour.
+In v2, Ground and Elevated can each opt into their own layout in one fixed
+station. Original two-track profiles can share the station with those layouts.
+Every underground level keeps its original two-track profile.
 Creator mods should import only the public APIs and lightweight menu helper.
 
 ## Shared operational layout
@@ -61,6 +64,12 @@ end nodes for post-placement network connections and maxNodeSnapAngle=0 during
 construction, including elevated bridge approaches.
 
 ## Validation
+
+Automated v2 checks covered 2–4–2, 2–4–4, 0–2–4, 0–4–4 and 2–6–6
+(Underground, Ground, Elevated, with 0 meaning absent), plus a six-level
+station. All 72 legacy results matched baseline `815a5b1` byte for byte.
+The historical snapshot comparison showed the same 27 differences before
+and after this change. In-game verification of mixed v2 layouts is pending.
 
 The single-level API extension was checked against baseline `b4b2cad`.
 The focused checks passed with the following coverage.

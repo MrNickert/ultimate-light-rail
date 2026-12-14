@@ -21,6 +21,58 @@
 }
 .ulr-explorer .lx-head {margin-bottom:20px;gap:12px 24px}
 .ulr-explorer .lx-head p {flex:1 1 270px;color:#425c67}
+.ulr-explorer .lx-stack,.ulr-explorer .lx-visible {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 22px;
+  padding:13px 20px;
+  background:white;
+  border:1px solid var(--lx-line);
+  border-radius:12px;
+  margin-bottom:13px;
+}
+.ulr-explorer .lx-stack>div {margin-right:auto}
+.ulr-explorer .lx-stack p {font-size:.84rem}
+.ulr-explorer :is(.lx-stack,.lx-visible) label {
+  cursor:pointer;
+  font-size:.88rem;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.ulr-explorer :is(.lx-stack,.lx-visible) input {margin:0;width:17px;height:17px;accent-color:var(--lx-teal)}
+.ulr-explorer .lx-visible {
+  margin:0;
+  gap:8px 14px;
+  border:none;
+  border-bottom:1px solid var(--lx-line);
+  border-radius:0;
+  font-size:.85rem;
+}
+.ulr-explorer .lx-visible label {border-bottom:3px solid var(--level-color);padding:3px 0}
+.ulr-explorer .lx-visible small {margin-left:auto;color:#425c67;font-size:.81rem}
+.ulr-explorer .lx-transform {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ulr-explorer .lx-transform label {font-size:.8rem;font-weight:600}
+.ulr-explorer .lx-transform input {
+  box-sizing:border-box;
+  margin-top:5px;
+  width:100%;
+  font:inherit;
+  font-weight:400;
+  border:1px solid #aac2c1;
+  border-radius:6px;
+  padding:8px 5px;
+  color:inherit;
+  background:var(--lx-paper);
+}
+.ulr-explorer .lx-transform input:invalid {border-color:#ad3017}
+.ulr-explorer .lx-transform span {grid-column:1/-1;color:#ad3017;font-size:.84rem}
+.ulr-explorer .lx-transform span:empty {display:none}
+.ulr-explorer .lx-level-data {min-width:0;overflow-wrap:anywhere}
+.ulr-explorer .lx-level-data h3 {font-size:1.16rem;letter-spacing:-.02em}
+.ulr-explorer .lx-level-data+.lx-level-data {margin-top:24px;padding-top:8px;border-top:1px solid var(--lx-line)}
 .ulr-explorer .lx-options {display:flex;gap:3px;padding:3px;background:#e8efee;border-radius:8px}
 .ulr-explorer button {
   padding:7px 4px;
@@ -149,6 +201,10 @@
   .ulr-explorer .lx-canvas {min-height:clamp(230px,48vw,365px)}
 }
 @media(max-width:640px) {
+  .ulr-explorer .lx-stack,.ulr-explorer .lx-visible {padding:12px;gap:8px 12px}
+  .ulr-explorer .lx-stack>div,.ulr-explorer .lx-visible small {flex-basis:100%}
+  .ulr-explorer :is(.lx-stack,.lx-visible) label {font-size:.8rem;gap:4px}
+  .ulr-explorer .lx-visible strong {display:none}
   .ulr-explorer .lx-head .lx-options {width:100%}
   .ulr-explorer .lx-head button {padding:10px 5px}
   .ulr-explorer .lx-sidebar,.ulr-explorer .lx-models {grid-template-columns:minmax(0,1fr)}

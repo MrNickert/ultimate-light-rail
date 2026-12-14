@@ -26,7 +26,7 @@ window.HUB = {
     alt: "Cutaway of a street entrance above two perpendicular underground platforms at depths of 18 m and 36 m."
   },
   start: [
-    { title: "Choose who sets the layout", body: "Pick v1 for reusable modules or v2 for a fixed building. Both use the same Core track profiles for new single-level layouts." },
+    { title: "Choose who sets the layout", body: "Pick v1 for reusable modules or v2 for a fixed building. In v2, you can combine different track layouts in one building." },
     { title: "Plan the platforms", body: "Try a layout in the explorer. Check where passengers will wait and leave room for the switches beyond the platforms." },
     { title: "Start from an example", body: "Copy the matching source files into your mod, give the construction a unique ID and declare Ultimate Light Rail as a required dependency." },
     { title: "Test a working line", body: "Connect the station to a street and the track network. Run a service, watch passengers board and check the station again after reloading the save." }
@@ -44,10 +44,10 @@ window.HUB = {
     },
     {
       title: "Fixed stations",
-      body: "Choose a Core layout and fit your architecture to its track centres, platform edges and connection points.",
+      body: "Choose a Core layout for each level. Fit your building to the track centres, platform edges and connection points.",
       steps: [
-        { title: "Choose a profile", body: "For a four-track terminus, try two island platforms, 80 m of platform length and two approach connections. Set layout on the single layer." },
-        { title: "Measure before modelling", body: "Pass your layers to describeLayout(). Check platform corners, walking lines, wire height and the space needed for switches." },
+        { title: "Combine levels", body: "Select −1, 0 or +1 together or separately. Adjust each level’s position, rotation, operation and length. Set tracks independently on Ground and Elevated." },
+        { title: "Measure before modelling", body: "Check the combined plan and 3D view. Copy the Lua layers into describeLayout() to locate platforms, walking lines and switches." },
         { title: "Connect the building", body: "Supply the models, entrances and passenger paths. Give every waiting lane a route to a street entrance in both directions." },
         { title: "Keep the layout fixed", body: "Pass the same layers to buildFixedStation(). Leave the construction parameters empty and give each design its own construction ID." }
       ]
@@ -56,13 +56,13 @@ window.HUB = {
   downloads: [
     { title: "Developer kit", body: "Both Station API guides, compatibility notes, examples and reference model declarations for the platform and canopy." },
     { title: "Modular tracks", body: "A v1 construction description and update script with setup notes for a player-configurable station." },
-    { title: "Fixed tracks", body: "A v2 source pair and setup notes for a four-track terminus with two island platforms." },
+    { title: "Fixed tracks", body: "Two v2 examples with setup notes. Try a four-track terminus or a three-level 2–4–4 interchange with a structural model." },
     { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
   ],
-  release: "ULR 2.0 adds configurable v1 stations and fixed v2 layouts with up to six tracks.",
+  release: "ULR 2.0 adds configurable v1 stations and fixed v2 layouts with up to six tracks on each Ground and Elevated level.",
   faq: [
     { title: "Do existing stations need an update?", body: "Existing v1 and v2 designs can keep their current contracts. Use a new construction ID for the new layout options, even when starting with two tracks." },
-    { title: "Where can I use one to six tracks?", body: "Choose a single Ground (0) or Elevated (+1) level in either API. Underground stations and multi-level interchanges keep two tracks per level." },
+    { title: "Where can I use one to six tracks?", body: "In v1, choose a single Ground or Elevated level. In v2, choose the track count independently on both levels in the same station. Underground levels keep two tracks each." },
     { title: "Can I plan an underground station?", body: "The v2 explorer shows level −1 with two tracks. Supply platformWalkY and omit layout. The full API supports levels −4 through +1. In v1, use buildStation() or buildInterchange() for underground designs." },
     { title: "Can I draw a custom track plan in v2?", body: "Choose one of the Core layouts. You control the building and passenger paths. Core determines rail spacing, switches and terminal positions." },
     { title: "What makes a line appear under Light Rail?", body: "It must serve a built-in or API-registered ULR station. A line that only uses Light Rail Track between ordinary stations stays in its native category." }

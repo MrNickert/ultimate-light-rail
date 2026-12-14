@@ -1,6 +1,6 @@
 # Station API v2
 
-Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, level frames, entrances and passenger paths. The original profiles require platform walking lines. A single-level `layout` can derive them automatically. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
+Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, level frames, entrances and passenger paths. The original profiles require platform walking lines. A Ground or Elevated layer with `layout` can derive them automatically. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
 
 ## Entry points
 
@@ -31,15 +31,21 @@ Pass the same `layers` to `buildFixedStation()`. The repository's `examples/fixe
 | `platforms` | `"standard"` (default) or `"island"` from two tracks. Standard begins with a side platform and shares the inner platforms between tracks 2–3, 4–5 and so on. Island pairs tracks 1–2, 3–4 and so on. An unpaired final track gets a side platform. |
 | `connections` | Number of independent groups per active end. Defaults to 1. Maximum 1 for 1–3 tracks, 2 for 4 tracks and 3 for 5–6 tracks. |
 
-Use exactly one layer at level 0 or +1. Levels below ground and all multi-level stations retain the original two-track profiles. Keep the existing length and operation choices. A single through track runs one way unless you choose `throughTurnback`. Core controls the track spacing, grouping and switches. Use the actual geometry when modelling your building.
+Choose `layout` independently for Ground (0) and Elevated (+1). Either or both can use one to six tracks in the same station. Mix these with original two-track profiles on any other level. Underground levels −1 through −4 always require two tracks and `platformWalkY` without `layout`. Keep the existing length and operation choices. A single through track runs one way unless you choose `throughTurnback`. Core controls the track spacing, grouping and switches. Use the actual geometry when modelling your building.
 
 Coordinates are in metres. The track bundle is centred on `center` at the midpoint of the boarding length. Local X runs along the tracks. Local Y increases with track number. The local boarding interval is −L/2 to +L/2. A positive `yaw` rotates the layer counterclockwise in degrees. Platform floors sit 0.25 m above the track base.
 
 Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre towards the served track. To override them, supply one local Y per track strictly inside its 5 m platform band. Each island line must stay on the half nearest its own track. Provide a reachable landing for **each track**. A shared stair may use one landing node with authored paths branching to both track landings. Core creates one terminal per track with 35 waiting places per 20 m.
 
+### Combine levels in one building
+
+In the v2 Layout Explorer, select any combination of −1, 0 and +1. Set each level’s centre, yaw, operation and length, then choose the track and platform arrangement for each Ground or Elevated level. Check the combined plan and 3D view before copying the Lua `layers` table. The explorer supplies geometry only. Add your own models and connect every track landing to the shared access network, including routes between levels.
+
+The [mixed tracks example](../examples/mixed_tracks/README.md) combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. In-game verification of this combination is pending.
+
 ### Reading the layout
 
-`describeLayout(layers)` takes the same layers as the builder. XYZ points use construction coordinates after translation and rotation. Scalar Y offsets below use the layer's local frame. Indices start at 1.
+`describeLayout(layers)` takes the same layers as the builder. Results follow canonical level order (0, +1, −1, −2, −3, −4), skipping unused levels. Match results by `level` when your input order differs. The table below describes layers with `layout`. XYZ points use construction coordinates after translation and rotation. Scalar Y offsets below use the layer's local frame. Indices start at 1.
 
 | Result | Use |
 | --- | --- |
@@ -52,7 +58,7 @@ Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre t
 
 ## Original two-track profiles
 
-Omitting `layout` keeps the original two-track contract and geometry. Supply `platformWalkY` for both tracks. The v2 Layout Explorer uses this profile for Underground (−1) and offers single-level `layout` options for Ground (0) and Elevated (+1). The full API accepts original profiles at every level from −4 through +1.
+Omitting `layout` keeps the original two-track contract and geometry. Supply `platformWalkY` for both tracks. The v2 Layout Explorer uses this profile for Underground (−1) and offers independent `layout` options for Ground (0) and Elevated (+1). The full API accepts original profiles at every level from −4 through +1.
 
 All coordinates are in metres. Models and access nodes are expressed relative to the same construction origin. Z points up. Each level's `center = {x, y}` is the midpoint of its two platforms. Local X runs along the track, and `yaw` rotates it counterclockwise in degrees. All three operations place their two vehicle stops at the midpoint. Track 1 is on local Y = −2.5m and track 2 is on Y = +2.5m, for a **5.0m track-centre spacing**. Rail gauge is 1.435m.
 
@@ -75,7 +81,7 @@ Keep the following **longitudinal space beyond the boarding platforms** clear. E
 | `terminus` | 30m scissors crossover | Track ends at the platform end | Start only, 40m beyond the start of the platform |
 | `throughTurnback` | 30m scissors crossover | 30m scissors crossover | Both ends, 40m beyond each platform end |
 
-An interchange uses one entry per logical level. The levels may use different lengths, orientations and operations. V2 gets its passenger paths and layer positions from the specification, including when levels are vertically aligned. The canonical terminal order is level 0, +1, −1, −2, −3, −4, skipping unused levels, then track 1 and 2. Keep an existing construction's level and terminal assignments stable to preserve line stops. A materially different station layout should have a new construction resource ID.
+An interchange uses one entry per logical level. The levels may use different lengths, orientations and operations. V2 gets its passenger paths and layer positions from the specification, including when levels are vertically aligned. The canonical terminal order is level 0, +1, −1, −2, −3, −4, skipping unused levels, then ascending track number within each level. Keep an existing construction's level and terminal assignments stable to preserve line stops. A materially different station layout should have a new construction resource ID.
 
 ## Specification
 
@@ -83,7 +89,7 @@ An interchange uses one entry per logical level. The levels may use different le
 | --- | --- |
 | `apiVersion` | The number `2`. |
 | `models` | Nonempty array of `{id, position = {x,y,z}, yaw}`. Use mod-qualified `.mdl` IDs. Models are placed once and should contain no transport providers, terminal data or pedestrian lanes. |
-| `layers` | Nonempty array of `{level, center = {x,y}, yaw, operation, platformLength, platformWalkY = {track1Y, track2Y}}`. With a [single-level layout](#fixed-layouts-with-one-to-six-tracks), add `layout` and omit or adapt `platformWalkY`. |
+| `layers` | Nonempty array of `{level, center = {x,y}, yaw, operation, platformLength, platformWalkY = {track1Y, track2Y}}`. On each layer using a [Ground or Elevated layout](#fixed-layouts-with-one-to-six-tracks), add `layout` and omit or adapt `platformWalkY`. |
 | `access.nodes` | Map of named points in construction coordinates, `id = {x,y,z}`. Add points at real landings and changes of direction. |
 | `access.landings` | Map of named platform joins, `id = {level, track, along}`. The signed `along` runs from −L/2 to +L/2. ULR inserts a matching point into the platform walking lane. Each track needs a reachable landing. |
 | `access.paths` | Array of `{kind = "walk" or "stairs", via = {nodeId, ...}}`. Paths are bidirectional. Both regular nodes and platform landing IDs are valid references. Supply horizontal run for every segment, including stairs. |
