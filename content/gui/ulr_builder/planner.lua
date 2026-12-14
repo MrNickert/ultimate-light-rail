@@ -1659,6 +1659,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 	-- track branching off is known
 	local anchorCuts = {}
 
+	local corridorRun = {}
 	local drawnEntities = {}
 	-- nodes of the drawn road: the builder holds them while dragging, the plan must not
 	-- remove them (the game asserted in ProposalStreetGraph::IsNodeLocked)
@@ -2307,7 +2308,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 				-- the parallel as it would run, then cut or lengthened to an end slid onto a
 				-- road (branchPoint): cut exactly where it meets the road, lengthened by a
 				-- straight piece (a gap under a minimum piece: the end just moves)
-				local props = { comp = d.comp, template = d.template, segmentType = d.segmentType, playerOwned = getPlayerOwned(d.entity) }
+				local props = { comp = d.comp, template = d.template, segmentType = d.segmentType, playerOwned = getPlayerOwned(d.entity), primaryEntity = d.entity, corridorRun = corridorRun }
 				local p0 = branchFrom[node0.entity] or node0.position
 				local p1 = branchFrom[node1.entity] or node1.position
 				local t0, t1 = geometry.offsetTangents(d.edge.p0, d.edge.p1, d.edge.t0, d.edge.t1, p0, p1)
@@ -2763,6 +2764,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 									otherWidth = widthOf(comp.roadTemplate) or plannedWidth() }
 								local cut = addSplit(entity, u, node, angle)
 								cut.level = level or nil
+								cut.primaryEntity,cut.corridorRun = oe.props.primaryEntity,oe.props.corridorRun
 								stats.crossings = stats.crossings + 1
 								if logging then
 									log("  crossing edge " .. entity .. string.format(" at its plain node %d, %.1f deg ", plainNode, angle) .. shared.vecToString(x.pointA))
@@ -2785,6 +2787,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 									otherWidth = widthOf(comp.roadTemplate) or plannedWidth() }
 								local cut = addSplit(entity, x.ub, node, angle)
 								cut.level = level or nil
+								cut.primaryEntity,cut.corridorRun = oe.props.primaryEntity,oe.props.corridorRun
 								stats.crossings = stats.crossings + 1
 								-- roads: the spacing the game needs between parallel roads crossing a
 								-- road at this angle (native X, 2026-10-03: the corners of neighboring
@@ -2936,6 +2939,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 									local cut = addSplit(entity, u, node, angle)
 									if level then
 										cut.level, cut.otherWidth = true, widthOf(comp.roadTemplate) or plannedWidth()
+										cut.primaryEntity,cut.corridorRun = oe.props.primaryEntity,oe.props.corridorRun
 									end
 									stats.crossings = stats.crossings + 1
 									log("  crossing edge " .. entity .. string.format(" at u = %.3f, %.1f deg, through own node %d ", u, angle, node.entity)
@@ -3188,6 +3192,112 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 		return radius >= 0.95 * tightest
 	end
 
+	-- Only the current own 5m double corridor may share a level-crossing envelope.
+	-- This metadata is transient planner provenance, never serialized onto BaseEdge.
+	local function sharedCrossings(c, junctions)
+		local groups = {}
+		if streets or #offsets ~= 1 or math.abs(math.abs(offsets[1])-5) > .001
+			or #drawn == 0 or #drawn > 64 or #junctions > 64 or not isStreet(c.edges[1].comp.roadType) then
+			return groups
+		end
+		local ok = pcall(function()
+			local name = templateOf(drawn[1])
+			local ns = "mrnickert_ultimate_metro::/"
+			if name ~= ns.."ulr_light_rail.street_template" then return end
+			local template = getTemplate(name)
+			if not template or template.trackDistance ~= 5 or sizeOf(template.laneConfigs) ~= 1
+				or math.abs(template.laneConfigs[1].width-6) > .001 or template.defaultEdgeDecorations == nil
+				or #template.defaultEdgeDecorations ~= 0 then return end
+			local style = api.res.streetStyleRep.get(api.res.streetStyleRep.find(ns.."ulr_light_rail.street"))
+			local tagged = false
+			for _,tag in ipairs(style.categoryList.categories) do if tag == "ulr_native_rail" then tagged = true end end
+			if not tagged then return end
+			local byEntity, byJunction, repeated = {}, {}, {}
+			local function currentOwner(id)
+				if id < 0 then return overlay ~= nil and overlay.edges[id] ~= nil end
+				local owner = api.engine.getComponent(id,api.type.ComponentType.PLAYER_OWNED)
+				if owner ~= nil and owner.player ~= api.engine.util.getPlayer() then return false end
+				local construction = api.engine.system.streetConnectorSystem.getConstructionEntityForEdge(id)
+				return construction == nil or (type(construction)=="number" and construction < 0)
+			end
+			for _,d in ipairs(drawn) do
+				if byEntity[d.entity] or templateOf(d) ~= name or styleOf(d) ~= ns.."ulr_light_rail.street"
+					or d.comp.roadType ~= trackRoadType() or d.comp.distance ~= 5
+					or not currentOwner(d.entity) then return end
+				local lanes = laneConfigsOf(d.comp,name)
+				if sizeOf(lanes) ~= 1 or math.abs(lanes[1].width-6) > .001 then return end
+				byEntity[d.entity] = d
+			end
+			for _,j in ipairs(junctions) do
+				if byJunction[j.id] then repeated[j.id] = true end
+				byJunction[j.id] = j
+			end
+			local function primaryTopology(node, source)
+				local segments = node2segments[node]
+				if not segments or #segments ~= 4 then return false end
+				local roads, tracks, hasSource, seen = 0,0,false,{}
+				for _,id in ipairs(segments) do
+					if seen[id] then return false end
+					seen[id] = true
+					local comp = getEdgeComp(id)
+					if not comp then return false end
+					if isStreet(comp.roadType) then
+						if comp.roadTemplate ~= c.edges[1].comp.roadTemplate or comp.type ~= c.edges[1].comp.type then return false end
+						roads = roads+1
+					elseif byEntity[id] then
+						tracks = tracks+1
+						hasSource = hasSource or id == source
+					else return false end
+				end
+				return roads == 2 and tracks == 2 and hasSource
+			end
+			local candidates, counts = {}, {}
+			for _,secondary in ipairs(junctions) do
+				local cut = cutAt[secondary.id]
+				local d = cut and byEntity[cut.primaryEntity]
+				if d and cut.corridorRun == corridorRun and cut.level and secondary.merges
+					and cut.angle and cut.angle >= MIN_CROSSING_ANGLE and cut.angle <= 90
+					and not repeated[secondary.id] then
+					local primary, angle
+					for _,node in ipairs({d.node0,d.node1}) do
+						local j = byJunction[node]
+						local a = j and levelCrossingAngle(node,c)
+						if j and j ~= secondary and j.merges and not repeated[node] and a and a >= MIN_CROSSING_ANGLE
+							and a <= 90 and primaryTopology(node,d.entity) then
+							if primary then primary=nil;break end
+							primary,angle=j,a
+						end
+					end
+					if primary then
+						local u,distance = geometry.closestParameter(cut.node.position,d.edge)
+						local sourcePoint = geometry.hermite(d.edge.p0,d.edge.p1,d.edge.t0,d.edge.t1,u)
+						if math.abs(distance-5) <= .1 and math.abs(sourcePoint.z-cut.node.position.z) < NODE_SNAP_HEIGHT then
+							local pair = {primary=primary,secondary=secondary,angle0=angle,angle1=cut.angle}
+							candidates[#candidates+1] = pair
+							counts[primary.id] = (counts[primary.id] or 0)+1
+							counts[secondary.id] = (counts[secondary.id] or 0)+1
+						end
+					end
+				end
+			end
+			for _,pair in ipairs(candidates) do
+				local a,b=pair.primary,pair.secondary
+				if counts[a.id]==1 and counts[b.id]==1 then
+					local group={members={[a.id]=true,[b.id]=true},count=2,run=corridorRun,
+						primary=a.id,secondary=b.id,angle0=pair.angle0,angle1=pair.angle1}
+					a.sharedCrossingGroup,b.sharedCrossingGroup=group,group
+					groups[a.id],groups[b.id]=group,group
+				end
+			end
+		end)
+		-- Unreadable/unsupported native data never grants a geometry exception.
+		if not ok then
+			for _,j in ipairs(junctions) do j.sharedCrossingGroup=nil end
+			return {}
+		end
+		return groups
+	end
+
 	local splitEntities = {}
 	for entity in pairs(splits) do
 		splitEntities[#splitEntities + 1] = entity
@@ -3301,6 +3411,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 					end
 				end
 			end
+			local sharedCrossingAt = sharedCrossings(c,junctions)
 			local relayStart = clockMs()
 			local result = chainModule.relay(c, junctions, {
 				joinTolerance = EXISTING_MAX_DEVIATION,
@@ -3357,10 +3468,18 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 				if a0 and a1 then
 					minimum = levelReach(a0, plannedWidth()) + levelReach(a1, plannedWidth())
 					tolerance = LEVEL_REACH_TOLERANCE
+					local group = sharedCrossingAt[p.node0]
+					if group and group == sharedCrossingAt[p.node1] and group.count == 2
+						and p.node0 ~= p.node1 and group.members[p.node0] and group.members[p.node1] then
+						-- The native verdict decides this one overlapping corridor interval.
+						minimum,tolerance = .01,0
+					end
 				end
-				if length < minimum - tolerance and not stats.shortPiece then
+				if (length ~= length or length >= math.huge or length <= 0 or length < minimum - tolerance) and not stats.shortPiece then
 					stats.shortPiece = string.format("a piece of %.1f m next to a crossing or branch at %s, the game needs %.1f m",
 						length, shared.vecToString(n0.position), minimum)
+					stats.shortPieceDetail = string.format("length=%.3f minimum=%.3f angle0=%s angle1=%s sharedGroup=%s",
+						length,minimum,tostring(a0),tostring(a1),tostring(sharedCrossingAt[p.node0] ~= nil))
 					problemAt(n0.position)
 				end
 			end
@@ -4188,18 +4307,98 @@ end
 
 -- Identifies a drag and the settings it is planned with, to plan again only when one
 -- of them changed. The builder asks about the same drag many times.
+-- Serialize explicit engine fields, never userdata/table addresses. Full numeric
+-- precision matters: a height, gradient or native setting change is a new plan.
+local function signatureWriter()
+	local parts, pins = {}, {}
+	local function value(v)
+		local kind = type(v)
+		if v == nil then parts[#parts + 1] = "n"
+		elseif kind == "number" then parts[#parts + 1] = "d" .. string.format("%.17g", v)
+		elseif kind == "string" then parts[#parts + 1] = "s" .. #v .. ":" .. v
+		elseif kind == "boolean" then parts[#parts + 1] = v and "t" or "f"
+		else error("unsupported native signature value: " .. kind, 0) end
+	end
+	local function fields(object, names)
+		for __, name in ipairs(names) do value(object and object[name]) end
+	end
+	local function list(container, write)
+		-- Keep native lists/elements alive until their last field has been read.
+		if container == nil then value(nil); return end
+		parts[#parts + 1] = "["
+		for __, item in ipairs(planner.pinned(container, pins)) do write(item) end
+		parts[#parts + 1] = "]"
+	end
+	local function vector(v) fields(v, { "x", "y", "z" }) end
+	local function edge(comp, e)
+		fields(comp, { "node0", "node1", "type", "typeIndex", "roadType", "roadTemplate", "roadStyle", "distance", "roadDevelopmentLocked" })
+		vector(e.p0); vector(e.p1); vector(e.t0); vector(e.t1)
+		list(comp and comp.laneConfigs, function(lane)
+			fields(lane, { "forward", "height", "width", "offset", "speed" })
+			local modes = {}
+			for mode, on in pairs(lane.transportModes or {}) do
+				local modeParts = signatureWriter()
+				modeParts.value(mode); modeParts.value(on)
+				modes[#modes + 1] = modeParts.finish()
+			end
+			table.sort(modes)
+			list(modes, value)
+		end)
+		list(comp and comp.edgeDecorations, function(decoration)
+			value(decoration[1]); value(decoration[2])
+		end)
+		list(comp and comp.objects, function(object)
+			value(object[1]); value(object[2])
+		end)
+	end
+	local function nodeConfig(comp)
+		fields(comp, { "trafficLightPreference", "doubleSlipSwitch", "userModifiedLaneConnections", "userModifiedTrafficLightStates" })
+		list(comp and comp.laneConnections, function(connection)
+			fields(connection, { "segment0", "lane0", "segment1", "lane1", "withRoad", "withTram" })
+		end)
+		list(comp and comp.crosswalks, value)
+		local lights = comp and comp.trafficLightConfig
+		fields(lights, { "trafficLightType" })
+		list(lights and lights.states, function(state)
+			fields(state, { "duration", "minDuration", "canSkip" })
+			list(state.lockedLanes, value)
+		end)
+	end
+	return { value = value, fields = fields, list = list, vector = vector, edge = edge, nodeConfig = nodeConfig,
+		finish = function() return table.concat(parts, ";") end }
+end
+
 local function signatureOf(drawn, ...)
-	local parts = {}
-	-- by count, not ipairs: a setting may be nil (e.g. spacing left at the default)
-	for i = 1, select("#", ...) do
-		parts[#parts + 1] = tostring((select(i, ...)))
-	end
+	local writer = signatureWriter()
+	for i = 1, select("#", ...) do writer.value((select(i, ...))) end
 	for __, d in ipairs(drawn) do
-		local e = d.edge
-		parts[#parts + 1] = string.format("%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f",
-			e.p0.x, e.p0.y, e.p1.x, e.p1.y, e.t0.x, e.t0.y, e.t1.x, e.t1.y)
+		writer.value(d.entity); writer.value(d.segmentType); writer.value(d.template)
+		writer.edge(d.comp, d.edge)
 	end
-	return table.concat(parts, ";")
+	return writer.finish()
+end
+
+-- Preview identity also covers the builder's relaid pieces, removals and lane
+-- connections. Drawn geometry alone does not identify a combined proposal.
+function planner.proposalSignatureOf(streetProposal, ...)
+	local writer = signatureWriter()
+	for i = 1, select("#", ...) do writer.value((select(i, ...))) end
+	for __, name in ipairs({ "addedSegments", "removedSegments" }) do
+		writer.list(streetProposal[name], function(segment)
+			writer.value(segment.entity); writer.value(segment.type)
+			writer.edge(segment.comp, toEdge(segment.comp))
+		end)
+	end
+	for __, name in ipairs({ "addedNodes", "removedNodes" }) do
+		writer.list(streetProposal[name], function(node)
+			writer.value(node.entity); writer.vector(node.comp and node.comp.position)
+		end)
+	end
+	writer.list(streetProposal.nodeConfigsToAdd, function(config)
+		writer.value(config.entity); writer.nodeConfig(config.comp)
+	end)
+	writer.list(streetProposal.nodeConfigsToRemove, writer.value)
+	return writer.finish()
 end
 
 -- Decides when to plan a drag that keeps changing. The builder asks about the drag

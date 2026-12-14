@@ -3,12 +3,16 @@ from pathlib import Path
 import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 pub=root/'publication'
+CORE_VERSION='1.4.0'
+# This release contains only the core. Existing SDK/example archives are separate
+# historical artifacts and are neither rebuilt nor bundled here.
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId'] and fields['revision']==mod['revision']==78
+assert fields['modId']==mod['modId'] and fields['revision']==mod['revision']==80
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
-assert fields['version']=='1.3.0' and info['url']==fields['homepage']
+assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
+assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'
 assert fields['tags']==info['tags']==['Script Mod','Tram','Road Station','Road Construction','Depot']
 assert fields['galleryImages']==[f'_metadata/{n}.png' for n in range(1,5)]
 md=(pub/'modio-description.md').read_text(encoding='utf-8')
@@ -31,22 +35,33 @@ gallery={'0.png':'cover.png','1.png':'cover.png','2.png':'api-overview.png','3.p
 assert {p.name for p in (root/'_metadata').glob('*.png')}==set(gallery)
 for target,source in gallery.items(): assert (root/'_metadata'/target).read_bytes()==(pub/'media'/source).read_bytes()
 assert (pub/'landing/index.html').is_file() and (pub/'modio-preview.html').is_file()
-names=['ultimate-light-rail-1.3.0.zip','ultimate-light-rail-developer-kit-1.3.0.zip','ultimate-light-rail-contract-example-1.3.0.zip']
+names=[f'ultimate-light-rail-{CORE_VERSION}.zip']
 for name in names:
  with zipfile.ZipFile(root/'dist'/name) as z:
   assert z.testzip() is None
   if name==names[0]:
    for file in ['mod.json','_metadata/modinfo.json','_metadata/description.html',*[f'_metadata/{n}.png' for n in range(5)],'content/gui/native_construction.lua','content/gui/additive_line_filter.lua','content/gui/light_rail_line_filter.tga','content/passenger_crossing_util.lua']:
     assert z.read(mod['modId']+'/'+file)==(root/file).read_bytes(),'Rebuild the core package first: '+file
-  if 'developer-kit' in name: assert any(n.endswith('/docs/compatibility.md') for n in z.namelist())
 checksums=''.join(hashlib.sha256((root/'dist'/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names)
-prefix='ultimate-light-rail-modio-upload-1.3.0/'
-out=root/'dist/ultimate-light-rail-modio-upload-1.3.0.zip'
+prefix=f'ultimate-light-rail-modio-upload-{CORE_VERSION}/'
+out=root/f'dist/ultimate-light-rail-modio-upload-{CORE_VERSION}.zip'
+# Only publication deliverables belong in the upload bundle. In particular,
+# local staging backups, diagnostic files and older archives must never enter it.
+publication_files=set('''api-presentation-snippets.lua Apply-Staging-Update.ps1
+capacity-update-changelog.txt interchange-update-changelog.txt
+maintenance-update-changelog.txt media-provenance.json modhub-description.html
+modio-description.html modio-description.md modio-fields.json modio-preview.html
+README.md release-notes.md screenshots-needed.md summary.txt'''.split())
+publication_files.update('media/'+n for n in '''api-components.png api-contract.png
+api-overview.png cover.png gameplay-component-kit.png gameplay-elevated-daylight.png
+gameplay-elevated.png gameplay-fenced-crossing.png gameplay-interchange-settings.png
+gameplay-station-settings.png gameplay-station-variants.png'''.split())
+publication_files.update('landing/'+n for n in
+ ['api-components.html','api-contract.html','index.html','README.md','styles.css'])
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
- for p in sorted(pub.rglob('*')):
-  if p.is_file() and 'downloads' not in p.relative_to(pub).parts: z.write(p,prefix+p.relative_to(pub).as_posix())
+ for name in sorted(publication_files):z.write(pub/name,prefix+name)
  for n in names:z.write(root/'dist'/n,prefix+'downloads/'+n)
  z.writestr(prefix+'downloads/SHA256SUMS.txt',checksums)
 with zipfile.ZipFile(out) as z:assert z.testzip() is None
 print(out)
-print('PASS: revision 78, approved tags, selected artwork, source provenance, concise native copy, API promise and current download integrity. In-game validation remains a separate check.')
+print('PASS: core-only 1.4.0/revision 80; approved tags, artwork, source provenance, native copy, API promise and download integrity. SDK/example archives are not included. In-game validation remains separate.')

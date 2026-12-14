@@ -15,6 +15,9 @@ local HOLD_STILL_CALLS = 60
 -- how often (ms) a tooltip call checks that the existing edges and nodes the preview
 -- names are still there
 local REFS_CHECK_MS = 250
+-- A nearby building/track may change without removing any referenced entity.
+-- Refresh visual plans periodically; runtime independently judges every build.
+local PREVIEW_MAX_AGE_MS = 1000
 
 -- dev experiment: a Selector in the road builder, to see the build click (it disables
 -- the builder, see where it is added)
@@ -48,6 +51,7 @@ local preview = {
 }
 
 local function clearPreview()
+	preview.signature, preview.plannedAt, preview.cacheHits = nil, nil, 0
 	-- the drag is over: buildings it ran into are not in the way of the next one
 	if #preview.bulldoze > 0 then
 		preview.bulldoze = {}
@@ -75,8 +79,8 @@ local function clearPreview()
 end
 
 -- identifies a drawn proposal, to plan again only when the drag changed
-local function signatureOf(drawn)
-	return planner.signatureOf(drawn, preview.count, preview.side, preview.spacing, preview.reverse, preview.resName)
+local function signatureOf(streetProposal)
+	return planner.proposalSignatureOf(streetProposal, preview.count, preview.side, preview.spacing, preview.reverse, preview.resName)
 end
 
 local previewDebounce = planner.newDebounce(planner.PLAN_EVERY, planner.CHEAP_PLAN_MS)
@@ -129,18 +133,24 @@ local function updatePreview(proposal)
 		clearPreview()
 		return
 	end
-	local signature = signatureOf(drawn)
+	local signature = signatureOf(proposal.proposal)
+	local now = planner.clockMs()
+	local refresh = false
 	if signature == preview.signature and preview.bulldozeVersion == preview.plannedBulldozeVersion then
-		return
+		preview.cacheHits = (preview.cacheHits or 0) + 1
+		refresh = now and (not preview.plannedAt or now < preview.plannedAt or now - preview.plannedAt >= PREVIEW_MAX_AGE_MS)
+			or (not now and preview.cacheHits >= 60)
+		if not refresh then return end
 	end
 	-- while the drag moves the preview follows every few changes, and settles where it
 	-- stops; a building newly found in the way is planned again right away
 	local planKey = signature .. "|" .. preview.bulldozeVersion
-	if not previewDebounce.shouldPlan(planKey) then
+	if not refresh and preview.signature ~= nil and not previewDebounce.shouldPlan(planKey) then
 		previewPerf.paced = previewPerf.paced + 1
 		return
 	end
 	previewDebounce.planned(planKey)
+	preview.plannedAt, preview.cacheHits = now, 0
 	preview.plannedBulldozeVersion = preview.bulldozeVersion
 	-- segments of the live proposal can come without a track type, the one selected in
 	-- the menu is what is being built
@@ -247,8 +257,6 @@ local function updatePreview(proposal)
 	preview.roadJunctions = preview.builder == shared.STREET_BUILDER and (stats.crossings + stats.anchored) > 0
 	-- the crossing angle, for the refusal's text (Better Construction Tooltip's option)
 	preview.spacingAngle = stats.spacingAngle
-	-- the drag check waits for the game's verdict on plans like this (game script)
-	preview.needsVerdict = (stats.crossings + stats.anchored) > 0
 	preview.shallow = stats.shallow
 	preview.tooClose = stats.junctionsTooClose
 	preview.nearBend = stats.nearBend
@@ -596,7 +604,7 @@ function patch.install()
   local count=builder and params.mode~=2 and (params[shared.KEY_COUNT]==1 and 1 or 2)or 1
   local side,spacing,reverse=shared.SIDE_LEFT,shared.GAP,false
   api.gui.fireGuiScriptEvent(shared.EVENT_ID,shared.EVENT_SET_PARAMS,{
-   builder=builder,count=count,side=side,spacing=spacing,reverse=false,resName=definition and definition.resName})
+   builder=builder,count=count,side=side,spacing=spacing,reverse=false,mode=params.mode,resName=definition and definition.resName})
   -- Native action and parameter references are forwarded exactly as in Parallelism.
   local result=getActionParams(definition,params,...)
   if builder then
@@ -779,6 +787,7 @@ function patch.install()
 		return false
 	end
 	local loggedSecondRenderable = false
+	local loggedProtectedChildren = false
 	local function secondRenderableLeftOut(by)
 		if not loggedSecondRenderable then
 			loggedSecondRenderable = true
@@ -792,15 +801,32 @@ function patch.install()
    if params and params.children and type(params.tool)=="string"and params.tool:find("construction-menu-",1,true)==1 then
     if preview.proposals[1]and not planner.refsStillThere(preview.refs)then clearPreview()end
     if preview.proposals[1]and shared.showPreview()then
-     if holdsViewer(params.children)then secondViewerLeftOut("another mod's already there, ours")
+     -- Lua may expose a protected metatable as an opaque token. Testing a
+     -- no-op restoration leaves it intact and tells us whether an append
+     -- guard can be installed. Do not inject a viewer we cannot guard safely.
+     local meta=getmetatable(params.children)
+     local guardable=type(params.children)=="table"and pcall(setmetatable,params.children,meta)
+     if not guardable then
+      if not loggedProtectedChildren then
+       loggedProtectedChildren=true
+       shared.log("ULR extra preview omitted: protected action children metatable; unsupported preview interoperability")
+      end
+     elseif holdsViewer(params.children)then secondViewerLeftOut("another mod's already there, ours")
      else params.children[#params.children+1]=makeViewer(1)end
     end
    end
   end
 		-- (another mod's wrapper after ours adding a second viewer or line set: refused)
 		local children = params and type(params.children) == "table" and params.children or nil
-		if children and getmetatable(children) == nil then
-			setmetatable(children, { __newindex = function(t, k, v)
+		local ownedGuard = nil
+		local previousMeta = children and getmetatable(children) or nil
+		if children and (previousMeta == nil or type(previousMeta) == "table") then
+			-- Preserve a foreign table's behavior while guarding appends made by inner
+			-- wrappers. Never modify the shared foreign metatable itself.
+			local guard = {}
+			if previousMeta then for key, value in pairs(previousMeta) do guard[key] = value end end
+			local previousNewIndex = previousMeta and previousMeta.__newindex
+			guard.__newindex = function(t, k, v)
 				if viewers[v] and holdsViewer(t) then
 					secondViewerLeftOut("another mod's")
 					return
@@ -809,15 +835,21 @@ function patch.install()
 					secondRenderableLeftOut("another mod's")
 					return
 				end
-				rawset(t, k, v)
-			end })
+				if type(previousNewIndex) == "function" then previousNewIndex(t, k, v)
+				elseif previousNewIndex ~= nil then previousNewIndex[k] = v
+				else rawset(t, k, v) end
+			end
+			-- A protected foreign metatable cannot be replaced with standard Lua.
+			-- Leave it intact; do not strip its protection or use debug overrides.
+			if pcall(setmetatable, children, guard) then ownedGuard = guard end
 		end
-		local result = ActionDescriptor(params, ...)
-		if children and getmetatable(children) ~= nil then
-			setmetatable(children, nil)
+		local ok, result = pcall(ActionDescriptor, params, ...)
+		if ownedGuard and getmetatable(children) == ownedGuard then
+			setmetatable(children, previousMeta)
 		end
 		viewers = {}
 		renderables = {}
+		if not ok then error(result, 0) end
 		return result
 	end
 

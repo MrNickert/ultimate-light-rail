@@ -1,0 +1,16 @@
+-- Alpha0 texture, not alphaScale-only: discard in COLOR, DEPTH and NORMAL.
+function data()
+ return {order=0,type="PHYS_TRANSPARENT_NRML_MAP_OP",params={
+  map_albedo_opacity={fileName="mrnickert_ultimate_metro::/ulr_rail_transparent.tga",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_metal_gloss_ao={fileName="::/infrastructure/track/shared/mat/tex/rail_tileable_mga.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_normal={fileName="::/infrastructure/track/shared/mat/tex/rail_tileable_nrm.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT",redGreen=true},
+  map_op_1={fileName="mrnickert_ultimate_metro::/ulr_rail_transparent.tga",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_op_2={fileName="mrnickert_ultimate_metro::/ulr_rail_transparent.tga",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  operation_1={mode="TEXCOORD",op="NO_OP",opacity=1,scale={1,1}},
+  operation_2={mode="TEXCOORD",op="NO_OP",opacity=1,scale={1,1}},
+  alpha_test={cutout=true,alphaThreshold=.5,a2CThreshold=.5},
+  alpha_scale={alphaScale=1},normal_scale={normalScale=1},
+  polygon_offset={factor=0,units=0,forceDepthWrite=false,forceColorWrite=false},
+  two_sided={twoSided=false,flipNormal=false}
+ }}
+end

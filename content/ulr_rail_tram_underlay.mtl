@@ -1,0 +1,17 @@
+-- Native standalone Tram background: street_fill.gtex -> gravel_03.tmat.
+-- Opaque TRACK body; material size36m matches terrain detailSize1/36.
+function data()
+ return {order=0,type="PHYSICAL_NRML_MAP_OP",params={
+  fade_out_range={fadeOutEndDist=0,fadeOutStartDist=0},
+  map_albedo={fileName="::/terrain/materials/gravel_03/tex/gravel_03_albedo.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_metal_gloss_ao={fileName="::/terrain/materials/gravel_03/tex/gravel_03_metal_gloss_ao_h.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_normal={fileName="::/terrain/materials/gravel_03/tex/gravel_03_nrml.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT",redGreen=true},
+  map_op_1={fileName="::/terrain/materials/shared/tex/overlay_0.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  map_op_2={fileName="::/terrain/materials/shared/tex/overlay_0.dds",type="TWOD",wrapS="REPEAT",wrapT="REPEAT"},
+  normal_scale={normalScale=1},
+  operation_1={mode="WORLD_XY",op="OVERLAY",opacity=.2,scale={1/720,1/720}},
+  operation_2={mode="TEXCOORD",op="NO_OP",opacity=1,scale={1,1}},
+  polygon_offset={factor=0,units=0,forceDepthWrite=true,forceColorWrite=true},
+  two_sided={flipNormal=false,twoSided=false}
+ }}
+end

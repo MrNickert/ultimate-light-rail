@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -117,6 +117,7 @@ CONTENT.add("content/ulr_double_rail_connection.lua")
 CONTENT.update({'content/ulr_rail_fence.edge.lua','content/ulr_rail_tram_multi_pole.mdl'})
 CONTENT.update({'content/ulr_rail_tram_span.mdl','content/ulr_rail_tram_span.msh','content/ulr_rail_tram_span.msh.blob'})
 CONTENT.update({'content/gui/ulr_builder/shared.lua','content/gui/ulr_builder/chain.lua','content/gui/ulr_builder/runtime.script.lua', 'content/gui/ulr_builder/notification.script.lua', 'content/gui/ulr_builder/runtime.gs.lua', 'content/licenses/parallelism.txt', 'content/gui/ulr_builder/geometry.lua', 'content/gui/ulr_builder/menu.lua', 'content/gui/ulr_builder/notification.res.lua', 'content/gui/ulr_builder/planner.lua'})
+CONTENT.update({"content/"+name for name in ("ulr_rail_visual_height.lua","ulr_rail_fence.mdl","ulr_rail_tram_underlay.mtl","ulr_rail_invisible_sleeper.mtl","ulr_rail_transparent.tga")})
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))

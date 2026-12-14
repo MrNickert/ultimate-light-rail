@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**Release 1.3.0 · mod revision 78 · Station API v1**
+**Release 1.4.0 · mod revision 80 · Station API v1**
 
 [Visit the Ultimate Light Rail website](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -8,13 +8,21 @@ The additive UI integration (revision 52) has been tested in-game alongside Undo
 
 Tram-based light rail for Transport Fever 3, with a dedicated construction menu, track and configurable passenger stations.
 
-## Native Light Rail builder (development)
+## Native Light Rail builder
 
-ULR Light Rail now uses the native railway drawing tool with **Tracks: Double / Single**. A fresh Light Rail selection defaults to Double, using 5 m spacing and an extra live preview; the native first rail is followed by a separately validated second placement. ULR Tram and existing stations retain their original network. In-game acceptance is pending; see [implementation, limits and test checklist](docs/native-single-double-builder.md).
+**Light Rail Track** uses the native railway drawing tool with **Tracks: Double / Single**.
+Double defaults to 5 m centers, with an extra live preview and a separately validated
+second placement. New Light Rail has **no automatic fences**. Place or remove its
+fence using the dedicated ULR entry in the native **Rail Tools**. **Tram Track** and
+existing stations retain their original network and fence options.
+
+Nick accepted the integrated main mod's functionality and latest icons and previews
+in-game. Independent source/package QA and local installation checks passed. See
+[implementation and limits](docs/native-light-rail.md).
 
 ## Playing
 
-Open **Light Rail**, between Road and Rail. The tram depot, light rail track and participating stations share one searchable catalogue.
+Open **Light Rail**, between Road and Rail. The tram depot, **Tram Track**, **Light Rail Track** and participating stations share one searchable catalogue.
 
 | Setting | Choices |
 | --- | --- |
@@ -32,7 +40,7 @@ Bundled stations and the public light rail track become available in **1925**, m
 
 Each station layer has two platform tracks. Terminus stations include a crossover. Through stations can add a crossover at each end using Turnback. Both support reversing without a visible turning loop. Use tram vehicles and native electric tram track. Vehicles must fit the selected platform length: overlong vehicles can keep a crossover occupied. Select terminals or add waypoints when you need a particular track assignment.
 
-Surface stations have low platforms, furniture and a landscaped forecourt at the terminus end. Through stations have a pedestrian underpass. Elevated stations include a concrete structure, canopies and one central street-level entrance; tracks are at +12m. Underground tracks default to −18 m, with a fixed hall and a street-level entrance connected by stairs. The public light rail track has low metal fences and preserves native tram traffic behaviour.
+Surface stations have low platforms, furniture and a landscaped forecourt at the terminus end. Through stations have a pedestrian underpass. Elevated stations include a concrete structure, canopies and one central street-level entrance; tracks are at +12m. Underground tracks default to −18 m, with a fixed hall and a street-level entrance connected by stairs. ULR Tram preserves native tram traffic behaviour and its original fence options; native Light Rail is fence-free by default.
 
 Underground stations use a maintenance base of **30,000** (about **$180,000/year at the previously tested settings**), matching the rebalanced vanilla underground stop. No separate cost mod is required for ULR stations. A saved, one-time migration updates player-owned bundled underground stations still using the previous base of 180,000. The migration also adjusts bundled elevated stations on the old default rate. It retains station geometry, lines and accrued charges. Already adjusted or nonstandard costs are skipped. Migration changes remain in the save after removing a mod; no automatic refunds or reversions are performed.
 
@@ -80,14 +88,3 @@ The three ZIPs in `dist/` contain the core mod, optional example mod and develop
 ## Publishing
 
 The [publication package](publication/README.md) contains the English mod.io page copy, GitHub release text, a gameplay-based cover layout and the final screenshot capture list. It also records the remaining year-boundary and public-download checks.
-
-
-### Native ULR Light Rail builder (integration awaiting in-game validation)
-
-ULR Light Rail uses the native railway builder with Double (default) or Single,
-fixed 5 m centers, and the existing ULR profile, paving, fences and tram-style
-catenary. The native menu/preview and deferred parallel placement are adapted from
-Imsvale's MIT-licensed Parallelism. The second rail is placed separately after the
-primary is in the world. The temporary selection diagnostic profiles were removed.
-ULR Tram, stations and Station API v1/v2 keep their existing engine resources.
-See `docs/native-light-rail.md` and `docs/parallelism-provenance.json`.

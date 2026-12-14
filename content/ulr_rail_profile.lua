@@ -10,16 +10,13 @@ return function(previewPair)
    previewIcon="mrnickert_ultimate_metro::/ui/ulr_light_rail_preview.tga"},
   roadType="TRACK",streetStyle="mrnickert_ultimate_metro::/ulr_light_rail.street",
   laneConfigs={
-   {forward=true,height=0.014,width=6,offset=0,speed=100/3.6,transportModes=modes},
+   {forward=true,height=.52999997,width=6,offset=0,speed=100/3.6,transportModes=modes},
   },
   trackDistance=previewPair and 6 or 5,
   borderGroundTex="::/infrastructure/street/shared/street_border.gtex",
   fillGroundTex="::/infrastructure/street/shared/street_fill.gtex",
   sidewalkFillGroundTex="::/infrastructure/street/shared/street_sidewalk_fill.gtex",
-  defaultEdgeDecorations={
-   {"mrnickert_ultimate_metro::/ulr_rail_fence.edge",false},
-   {"mrnickert_ultimate_metro::/ulr_rail_fence.edge",true},
-  },
+  defaultEdgeDecorations={},
   cost=120,maintenanceCost=20,
   emissions={noise=0,pollution=0,pollutionRadius=0,radius=0},
   modifiers={maxSpeedModifier=0,noiseModifier=0,pollutionModifier=0},

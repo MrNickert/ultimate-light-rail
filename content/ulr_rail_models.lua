@@ -1,11 +1,14 @@
 -- Visual adapters only. Reuse the same native meshes as the existing ULR builders.
 local M={}
+local height=require "mrnickert_ultimate_metro::/ulr_rail_visual_height.lua"
 local I={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
-local function model(children,minimum,maximum)
- return {boundingInfo={bbMin=minimum,bbMax=maximum},
+local function model(children,minimum,maximum,raiseVisual)
+ local result={boundingInfo={bbMin=minimum,bbMax=maximum},
   collider={type="BOX",params={halfExtents={0,0,0}},transf=I},
   lods={{node={name="RootNode",transf=I,children=children},visibleFrom=0,visibleTo=2000}},
   metadata={},version=2}
+ if raiseVisual==false then return result end
+ return height.raise(result)
 end
 function M.empty() return model({},{0,0,0},{0,0,0}) end
 function M.straight(length)
@@ -30,6 +33,6 @@ function M.pole(inner)
   materials={"::/assets/streets/mat/tram_pole.mtl"},
   transf=transform}},
   inner and {-0.2,-0.2,0} or {-0.134,-0.15,0},
-  inner and {6.13368,0.2,8.5} or {3.15,0.15,8.5})
+  inner and {6.13368,0.2,8.5} or {3.15,0.15,8.5},false)
 end
 return M

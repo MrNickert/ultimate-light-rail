@@ -1,8 +1,11 @@
 param([switch]$CheckOnly)
 
 $ErrorActionPreference = 'Stop'
+if (-not $CheckOnly -and (Get-Process TransportFever3 -ErrorAction SilentlyContinue)) {
+    throw 'Close Transport Fever 3 fully before updating staging.'
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archiveName = 'ultimate-light-rail-1.3.0.zip'
+$archiveName = 'ultimate-light-rail-1.4.0.zip'
 $archivePath = Join-Path $PSScriptRoot "downloads/$archiveName"
 $checksumPath = Join-Path $PSScriptRoot 'downloads/SHA256SUMS.txt'
 $checksums = @(Get-Content -LiteralPath $checksumPath | Where-Object {
@@ -15,8 +18,8 @@ if ((Get-FileHash -LiteralPath $archivePath).Hash -ne $expected) { throw 'Core a
 $modId = 'mrnickert_ultimate_metro'
 $target = 'C:\Program Files (x86)\Steam\userdata\87691647\3493540\local\staging_area\mrnickert_ultimate_metro'
 $mod = Get-Content -LiteralPath (Join-Path $target 'mod.json') -Raw | ConvertFrom-Json
-if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78)) {
-    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 78."
+if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78, 79, 80)) {
+    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 80."
 }
 
 $retired = @(
@@ -43,7 +46,7 @@ try {
     if (-not $modEntry) { throw 'Missing archive mod.json.' }
     $reader = [IO.StreamReader]::new($modEntry.Open())
     try { $candidate = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-    if ($candidate.modId -ne $modId -or $candidate.revision -ne 78) { throw 'Unexpected release candidate.' }
+    if ($candidate.modId -ne $modId -or $candidate.revision -ne 80) { throw 'Unexpected release candidate.' }
 
     # Update mod.json after content, while leaving all listing metadata in place.
     $expectedRuntime = $runtimePaths + @('strings.json', 'credits.txt', 'mod.json')
@@ -73,7 +76,10 @@ try {
         Write-Output "Verified staging revision $($mod.revision). Files to update: $($updates.Count). Prototype files to remove: $($removals.Count)."
         return
     }
-    if ($paths.Count -eq 0) { Write-Output 'Staging already matches Ultimate Light Rail 1.3.0.'; return }
+    if ($paths.Count -eq 0) { Write-Output 'Staging already matches Ultimate Light Rail 1.4.0.'; return }
+    if (Get-Process TransportFever3 -ErrorAction SilentlyContinue) {
+        throw 'Close Transport Fever 3 fully before updating staging.'
+    }
 
     $backup = Join-Path $PSScriptRoot ('staging-backups/' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
     foreach ($path in $paths) {
@@ -108,6 +114,6 @@ try {
         }
         throw
     }
-    Write-Output "Staged Ultimate Light Rail 1.3.0 (revision 78). Prototype files removed: $($removals.Count). Backup: $backup"
+    Write-Output "Staged Ultimate Light Rail 1.4.0 (revision 80). Prototype files removed: $($removals.Count). Backup: $backup"
     Write-Output 'Refresh the Mod Hub and run validation before uploading.'
 } finally { $archive.Dispose() }

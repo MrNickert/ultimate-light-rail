@@ -1,5 +1,5 @@
 -- Native parallel-strip girder: thin tram wire, no railway gantry or inner mast.
-function data()
+local function original()
  local I={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
  return {version=2,metadata={},
   boundingInfo={bbMin={-2.5,-.0125,5.1875},bbMax={2.5,.0125,5.2125}},
@@ -8,3 +8,5 @@ function data()
    name="ulr_tram_support_wire",mesh="mrnickert_ultimate_metro::/ulr_rail_tram_span.msh",
    materials={"::/infrastructure/street/shared/mat/tram_cable.mtl"},transf=I}}}}}}
 end
+
+function data() return original() end

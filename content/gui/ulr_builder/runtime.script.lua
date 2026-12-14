@@ -45,6 +45,7 @@ local spikeLogged = false
 
 -- gui state: player builds waiting to be applied before their parallel tracks are built
 local pending = {}
+local internalCommands,internalFrames,internalTicket = 0,0,0
 
 --------------------------------------------------------------------------------
 -- logging
@@ -128,8 +129,6 @@ end
 -- one of the extra tracks would cross another track flatter than the game allows, the
 -- whole drag is refused, with the reason, instead of building the rest around it.
 local lastRefusal = nil
--- the last drag checked and the answer (crossings: its plan crossed or joined roads)
-local lastCheck = { signature = nil, result = nil, crossings = false }
 -- dev aid: how often the builder asks and what answering costs, logged every so often
 local perf = { requests = 0, planned = 0, planMs = 0, measureMs = 0, worstMs = 0, judged = 0, judgeMs = 0 }
 
@@ -144,13 +143,6 @@ end
 
 -- the game's verdict on the menu's preview, pushed by the menu patch
 local previewVerdict = {}
--- the game's verdicts by drag signature, the last few: holding still, the builder can
--- alternate between two slightly different drags (seen 2026-10-03), and a check that
--- knew only the latest verdict waited forever
-local verdicts, verdictOrder = {}, {}
-local loggedSignatures = false
-local MAX_VERDICTS = 32
-
 -- Refuse road drags whose spacing is below what the game needs between parallel roads
 -- crossing a road at that angle (planner: stats.spacingNeeded). Off until it is clear
 -- what the mod can build and what the game will not (the user, 2026-10-03).
@@ -385,54 +377,17 @@ local function checkPlayerProposal(param)
 	if #drawn == 0 then
 		return nil
 	end
-	local signature = planner.signatureOf(drawn, current.count, current.side, current.spacing, current.reverse, current.resName)
-	local verdict = verdicts[signature]
-	-- the game judged the preview of this very drag and would not build it: refuse the
-	-- drag rather than build part of it (the verdict arrives a little after the preview).
-	-- Not only critical errors: "Too Much Curvature" came as a plain message and the
-	-- build failed. The one message let through is Collision for roads, which the
-	-- preview reports next to a road end the drawn road is about to continue (judged
-	-- before the drawn road exists) and which builds. Messages come translated, so this
-	-- only knows the English one.
-	-- (with junctions in the plan a Collision is real: it once failed the build after the
-	-- drawn road had been built)
-	local blocking = verdict ~= nil and (verdict.critical
-		or (verdict.message ~= nil
-			and not (verdict.message == "Collision" and current.builder == shared.STREET_BUILDER
-				and not verdict.roadJunctions)))
-	if blocking then
-		local message = "Parallel " .. shared.nounOf(current.builder) .. " cannot be built here"
-			.. (verdict.message and (" (" .. verdict.message .. ")") or "")
-			.. (verdict.roadJunctions and ". Junctions too close together? Try more spacing." or "")
-		message = withAngle(message, { spacingAngle = verdict.spacingAngle })
-		if message ~= lastRefusal then
-			lastRefusal = message
-			shared.log("check: " .. message)
-		end
-		local errorMessages = {}
-		errorMessages[message] = true
-		return { errorMessages = errorMessages, skipRender = false }
-	end
-	if signature == lastCheck.signature then
-		return lastCheck.result
-	end
-	-- Every position is planned: the builder asks only when the drag changes, so an
-	-- answer reused from an earlier position (planning only every few changes while it
-	-- was expensive) could stick on the position the drag stopped at (seen in game: a
-	-- refusal the preview of that very position did not have).
+	-- Preview events can be late, and the world may change without changing this
+	-- drag. They never authorize placement: judge the current full proposal below.
+	local signature = planner.proposalSignatureOf(param[1].proposal, current.count, current.side,
+		current.spacing, current.reverse, current.resName)
 	local started = planner.clockMs()
 	for __, d in ipairs(drawn) do
 		d.template = current.resName
 	end
 	local distance = planner.parallelDistance(current.resName, current.spacing)
-	-- Only the verdict is needed here, not the game objects of a proposal; but where the
-	-- game is asked for its verdict below (crossings, none from the preview yet), it needs
-	-- them. A drag that crossed at its last position likely does at this one: planned in
-	-- full right away, not once for the check and again for the game (twice the time on
-	-- the drags that take the longest, and the builder waits for this answer).
-	local full = verdict == nil and lastCheck.crossings
 	local fullPlanned, stats = planner.makeProposal(drawn, geometry.offsets(current.count, current.side, distance), nil,
-		not full and shared.PERF_MEASURES, { reverse = current.reverse, overlay = param[1].proposal })
+		false, { reverse = current.reverse, overlay = param[1].proposal })
 	if started then
 		local took = planner.clockMs() - started
 		perf.planned = perf.planned + 1
@@ -477,6 +432,7 @@ local function checkPlayerProposal(param)
 	if message ~= lastRefusal then
 		lastRefusal = message
 		shared.log("check: " .. (message or "ok"))
+		if stats.shortPiece then shared.log("short-piece detail: "..tostring(stats.shortPieceDetail or stats.shortPiece)) end
 	end
 	local result = nil
 	if message ~= nil then
@@ -484,20 +440,12 @@ local function checkPlayerProposal(param)
 		errorMessages[message] = true
 		result = { errorMessages = errorMessages, skipRender = false }
 	end
-	-- Experiment (2026-10-03): the game's verdict on the drawn and our part together,
-	-- asked right here instead of waiting for the preview's (the builder asks only when
-	-- the drag changes, so a check waiting for the preview's verdict waited forever).
-	-- Logged only for now, to compare with the preview's verdicts.
-	-- The game's verdict on our part, asked right here: the same judgement the preview gets
-	-- (our plan against the world, before the drawn road exists), without its delay. A
-	-- drag released before the preview's verdict arrived was built in part (2026-10-03).
-	-- (not when the preview's verdict on this very drag is already in: one judgement less,
-	-- each leaves a large native object behind)
-	if result == nil and verdict == nil and (stats.crossings + stats.anchored) > 0 then
+	-- Always judge both tracks synchronously, including a simple straight drag.
+	-- A cached preview cannot establish that the current world is still safe.
+	if result == nil then
 		local ok, err = pcall(function()
-			local planned = fullPlanned or planner.makeProposal(drawn, geometry.offsets(current.count, current.side, distance), nil, false,
-				{ reverse = current.reverse, overlay = param[1].proposal })
-			if planned then
+			local planned = assert(fullPlanned, "the parallel plan is missing")
+			do
 				-- judged together with the builder's part: it was planned against it
 				planned = planner.joinWithBuilder(param[1].proposal, planned, current.resName)
 				local context = api.type.Context.new()
@@ -525,6 +473,7 @@ local function checkPlayerProposal(param)
 					planned.constructionsToRemove = planner.buildingsInTheWay(planned, candidates)
 					data = api.engine.util.proposal.makeProposalData(planned, context)
 				end
+				assert(type(data.errorState.critical) == "boolean", "the engine verdict is incomplete")
 				local gameMessage = #data.errorState.messages > 0 and tostring(data.errorState.messages[1]) or nil
 				-- same rule as for the preview: any message stops it, but a road Collision
 				-- without junctions (a road end the drawn road continues, judged before it exists)
@@ -575,7 +524,6 @@ local function checkPlayerProposal(param)
 			shared.log("judged together: failed: " .. tostring(err))
 		end
 	end
-	lastCheck = { signature = signature, result = result, crossings = (stats.crossings + stats.anchored) > 0 }
 	return result
 end
 
@@ -693,7 +641,12 @@ local function sendBuild(label, proposal, stats, onDone)
 	context.extendProposalRedoPillars = true
 	-- (how long the game takes with it, from sending to the result)
 	local sent = planner.clockMs()
-	api.cmd.sendCommand(api.cmd.makeWorldBuildProposalCmd(proposal, context, false, true, true), function(res, success)
+	local callbackHandled=false
+    local command=api.cmd.makeWorldBuildProposalCmd(proposal, context, false, true, true)
+    internalCommands=internalCommands+1;internalFrames=0;internalTicket=internalTicket+1;local ticket=internalTicket
+    local sentOk,sentErr=pcall(function() api.cmd.sendCommand(command, function(res, success, resultEntities)
+        if callbackHandled or ticket~=internalTicket then shared.log("duplicate/late internal command callback ignored"); return end
+        callbackHandled=true; internalCommands=math.max(0,internalCommands-1)
 		local costs = ""
 		pcall(function()
 			costs = ", costs " .. tostring(res.resultProposalData.costs)
@@ -715,8 +668,9 @@ local function sendBuild(label, proposal, stats, onDone)
 				message = #messages > 0 and tostring(messages[1]) or nil
 			end)
 		end
-		onDone(success, message, res)
-	end)
+		onDone(success, message, res, resultEntities)
+	end)end)
+    if not sentOk then callbackHandled=true;internalCommands=math.max(0,internalCommands-1);error(sentErr) end
 end
 
 -- Shows the player a message in the game's notifications.
@@ -733,6 +687,7 @@ local function notify(description)
 		shared.log("notification failed: " .. tostring(err))
 	end
 end
+
 
 -- Diagnostic, not for play (ONE_BY_ONE_DIAGNOSTIC): builds the track at offsets[index],
 -- then the next one once that is in the world, one command per track planned from the
@@ -800,7 +755,7 @@ local function buildCombined(job)
 		proposal.constructionsToRemove = bulldoze
 		shared.log("  bulldozes " .. #bulldoze .. " buildings: " .. table.concat(bulldoze, ", "))
 	end
-	sendBuild("all tracks", proposal, stats, function(success, message)
+	sendBuild("all tracks", proposal, stats, function(success, message, res, resultEntities)
 		if not success then
 			if ONE_BY_ONE_DIAGNOSTIC then
 				shared.log("combined build failed, ONE_BY_ONE_DIAGNOSTIC: building the tracks one by one")
@@ -982,19 +937,31 @@ end
 -- there, and edges it split are found in their new state.
 local function runJob(job)
 	local ok, err = pcall(function()
+        assert(internalCommands==0,"another automatic build is still in flight")
+        if job.count == 1 then return end
 		local comp = planner.getEdgeComp(job.drawn[1].entity)
 		job.distance = planner.parallelDistance(comp.roadTemplate, job.spacing)
 		job.offsets = geometry.offsets(job.count, job.side, job.distance)
-		local perChunk = parallelsPerChunk(job)
-		if perChunk < #job.offsets then
-			buildInChunks(job, perChunk)
-		else
-			buildCombined(job)
-		end
+		buildCombined(job)
 	end)
 	if not ok then
-		shared.log("runJob failed: " .. tostring(err))
+		shared.log("runJob failed: " .. tostring(err)); notify("Automatische bouw niet voltooid: " .. tostring(err))
 	end
+end
+
+-- Bound duplicate native apply notifications for the secondary build.
+local seenDraws,drawOrder={},{}
+local function acceptDraw(drawn)
+ local keys={}
+ for _,d in ipairs(drawn)do
+  local e=d.edge
+  keys[#keys+1]=tostring(d.entity)..":"..tostring(d.comp.roadTemplate)..string.format(":%.5f,%.5f,%.5f,%.5f,%.5f,%.5f",e.p0.x,e.p0.y,e.p0.z,e.p1.x,e.p1.y,e.p1.z)
+ end
+ table.sort(keys);local key=table.concat(keys,";")
+ if seenDraws[key]then shared.log("duplicate primary apply ignored");return false end
+ seenDraws[key]=true;drawOrder[#drawOrder+1]=key
+ if #drawOrder>64 then seenDraws[table.remove(drawOrder,1)]=nil end
+ return true
 end
 
 local function onPlayerBuild(param)
@@ -1012,14 +979,19 @@ local function onPlayerBuild(param)
 	if #drawn == 0 then
 		return
 	end
+    for _,d in ipairs(drawn) do if not shared.isRailName(d.comp.roadTemplate) or d.comp.roadTemplate ~= current.resName then notify("Automatische bouw gestopt: gemengde of onbekende spoorstukken"); return end end
 
+    -- Single is native only: no postbuild work, pending queue or extra commands.
+    if current.count==1 then return end
+    if not acceptDraw(drawn) then return end
 	local job = { drawn = drawn, count = current.count, side = current.side, spacing = current.spacing,
-		reverse = current.reverse, builder = current.builder, frames = 0 }
+		reverse = current.reverse, builder = current.builder, template = current.resName, frames = 0 }
 	if planner.isApplied(drawn) then
 		shared.log("  player build already in the world")
 		runJob(job)
 	else
-		pending[#pending + 1] = job
+		if #pending >= 12 then notify("Automatische bouw gestopt: wachtrij vol"); return end
+        pending[#pending + 1] = job
 	end
 end
 
@@ -1055,6 +1027,7 @@ return {
 	end,
 
 	guiUpdate = function(_userParams, _state, _guiState)
+        if internalCommands>0 then internalFrames=internalFrames+1;if internalFrames>300 then internalTicket=internalTicket+1;internalCommands=0;notify("Automatische bouw niet voltooid: parallel-command timeout; geen late vervolgacties of retry") end end
 		local ok, err = pcall(processPending)
 		if not ok then
 			pending = {}
@@ -1065,11 +1038,12 @@ return {
 	guiHandleEvent = function(_userParams, _state, _guiState, _src, id, name, param)
 		if name == shared.EVENT_SET_PARAMS then
 			current.resName = param.resName
+            current.mode = param.mode
 			local builder = param.builder or shared.TRACK_BUILDER
 			local reverse = param.reverse or false
 			if param.count ~= current.count or param.side ~= current.side or param.spacing ~= current.spacing
 				or reverse ~= current.reverse or builder ~= current.builder then
-				current.count = param.resName==shared.RAIL and param.builder==shared.TRACK_BUILDER and math.min(2,math.max(1,tonumber(param.count)or 1))or 1
+				current.count = shared.isRailName(param.resName) and param.builder==shared.TRACK_BUILDER and math.min(2,math.max(1,tonumber(param.count)or 1))or 1
 				current.side = shared.SIDE_LEFT
 				current.spacing = shared.GAP
 				current.reverse = false
@@ -1084,16 +1058,8 @@ return {
 			previewVerdict = { signature = param.signature, critical = param.critical, message = param.message,
 				roadJunctions = param.roadJunctions, spacingAngle = param.spacingAngle,
 				bulldozeConstructions = param.bulldozeConstructions or {}, bulldozeBuildings = param.bulldozeBuildings or {} }
-			if param.signature then
-				if verdicts[param.signature] == nil then
-					verdictOrder[#verdictOrder + 1] = param.signature
-					if #verdictOrder > MAX_VERDICTS then
-						verdicts[table.remove(verdictOrder, 1)] = nil
-					end
-				end
-				verdicts[param.signature] = previewVerdict
-			end
-		elseif name == "builder.proposalCreate" and id == shared.TRACK_BUILDER and current.resName == shared.RAIL then
+		elseif name == "builder.proposalCreate" and id == shared.TRACK_BUILDER and shared.isRailName(current.resName) and current.mode~=2 then
+            if internalCommands>0 then return {errorMessages={["ULR automatische bouw is nog bezig"] = true}} end
 			perf.requests = perf.requests + 1
 			logPerf()
 			if MEASURE_CROSSINGS then
@@ -1110,7 +1076,7 @@ return {
 				local ok, result = pcall(checkPlayerProposal, param)
 				if not ok then
 					shared.log("checkPlayerProposal failed: " .. tostring(result))
-					result = nil
+					result = { errorMessages = { ["Parallel track validation failed; build refused"] = true }, skipRender = false }
 				end
 				if shared.SPIKE_TAKEOVER and current.builder == shared.STREET_BUILDER then
 					-- experiment: does the builder hide its own preview without refusing?
@@ -1124,14 +1090,15 @@ return {
 					return result
 				end
 			end
-		elseif name == "builder.proposalApply" and id == shared.TRACK_BUILDER and current.resName == shared.RAIL then
+		elseif name == "builder.proposalApply" and id == shared.TRACK_BUILDER and shared.isRailName(current.resName) and current.mode~=2 then
+            if internalCommands>0 then shared.log("apply ignored while internal command is in flight"); return end
 			if DEBUG_DUMP then
 				local ok, err = pcall(dumpProposal, id, param)
 				if not ok then
 					shared.log("dumpProposal failed: " .. tostring(err))
 				end
 			end
-			if current.count > 1 then
+			if current.count >= 1 then
 				local ok, err = pcall(onPlayerBuild, param)
 				if not ok then
 					shared.log("onPlayerBuild failed: " .. tostring(err))

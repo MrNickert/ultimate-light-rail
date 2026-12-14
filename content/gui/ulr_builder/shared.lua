@@ -116,6 +116,7 @@ function shared.modParam(_key) return nil end
 function shared.showPreview() return true end
 function shared.maxCount(_builder) return 2 end
 shared.RAIL="mrnickert_ultimate_metro::/ulr_light_rail.street_template"
+function shared.isRailName(name)return name==shared.RAIL end
 shared.TRAM="mrnickert_ultimate_metro::/lightrail_fenced.street_template"
 shared.SPACING=5
 shared.GAP=nil -- use native trackDistance (5 m), not lane width (6 m)

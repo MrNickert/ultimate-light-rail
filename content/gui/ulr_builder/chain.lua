@@ -161,7 +161,15 @@ function chain.relay(c, junctions, opts)
 				local need
 				if a.merges and b.merges then
 					-- level crossings side by side along a road are one wide crossing: no gap
-					need = a.corner + b.corner
+					local group = a.sharedCrossingGroup
+					if group and group == b.sharedCrossingGroup and group.count == 2 and group.run ~= nil
+						and a.id ~= b.id and group.members[a.id] and group.members[b.id]
+						and p.s-last.s > EPS and p.s-last.s < math.huge then
+						-- Same current own corridor only; native proposal validation is mandatory.
+						need = 0
+					else
+						need = a.corner + b.corner
+					end
 				elseif a.merges or b.merges then
 					-- a level crossing along a road next to a junction: the crossing's area
 					-- (fullCorner) and the road's ramp up to the track, then the junction's area

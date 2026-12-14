@@ -2,33 +2,61 @@
 
 ## Implementation
 
-ULR Tram keeps its existing STREET resource and identifiers. ULR Light Rail uses
+**Tram Track** keeps its existing STREET resource and identifiers. **Light Rail Track** uses
 the accepted single-lane native TRACK resource, railway signals and native railway
 routing. Double is the default, Single remains available, and centers are fixed at
-5 m. The ULR toolbar adds only Single/Double; ULR Tram remains a separate catalogue entry.
+5 m. The ULR toolbar adds only Single/Double; **Tram Track** remains a separate catalogue entry.
 Known parallel-builder controls are hidden for ULR while their native indices are retained.
 Their extra jobs are disabled only while this ULR rail is selected.
 
 The implementation adapts Parallelism at commit
 `7099a0122e26e87651ea72679b27c7a4936c39d7` (MIT, copyright 2026 Imsvale):
 
-- The planner, geometry and chain helpers retain their upstream algorithms; only
-  module paths and copyright headers differ. Generic graph helpers are kept as
-  dependencies; road-building UI, overlays and experimental selectors are absent.
+- The planner, geometry and chain helpers retain the upstream geometry/graph
+  algorithms. ULR adds proposal identity and validation safeguards around them.
+  Road-building UI, overlays and experimental selectors are absent.
 - Native menu definitions are augmented in place and the native action receives
   its selected definition and parameter references unchanged.
 - Live geometry is planned against the native proposal. The joined preview uses
-  the builtin ProposalViewer, strong node registries, stale-reference checks and
-  the upstream children-table guard against duplicate viewers/renderables.
+  the builtin ProposalViewer, strong node registries and stale-reference checks.
+  Its cache identity includes 3D geometry, native settings, topology and node
+  configuration, with periodic refresh for nearby world changes.
+- Before confirming a Double build, the runtime synchronously asks the engine to
+  judge the current complete proposal, including a simple straight drag. A late
+  preview verdict cannot authorize placement; missing plans, failed checks and
+  incomplete engine verdicts refuse the build.
+- The action wrapper guards duplicate viewers/renderables while preserving foreign
+  children-table metatables. A protected table that cannot be guarded keeps its
+  original state; ULR omits its additional preview and reports unsupported preview
+  interoperability. This is not a guarantee of compatibility with every UI mod.
 - Native proposal events validate and place the primary. The imported lifecycle
   waits for insertion and builds the single extra rail separately. ULR settings
   events are scoped to this rail resource, capped at two, with fixed left side
   and 5 m centers. Single, other rails and Tram never start a parallel job.
-- The profile's lane configurations, road style, edge decorations and distance
-  are carried through by the upstream planner. ULR meshes, materials, paving,
-  original rail meshes and single-track mast remain in use. The rail-only fence
-  offset is 0.65 m (Tram stays 0.15 m); multi-track catenary uses a bare native
-  tram mast and thin support-wire tails joined to the central span.
+  These remain two build actions: failure of the second can leave only the drawn
+  rail, and a single atomic undo step is not guaranteed.
+- The profile's lane configurations, road style and distance are carried through
+  by the planner. The integrated appearance follows the accepted standalone ULR
+  bed, rail, junction and native mast configuration. It does not modify vanilla
+  railway defaults.
+
+## Fences and native catenary
+
+New native Light Rail is fence-free. There is no automatic fence postprocessing
+or deferred fence queue. Use the dedicated ULR fence in native **Rail Tools** to
+place or remove fences manually. The tool is scoped to ULR Light Rail; original
+ULR Tram and station fence options remain available. Native tools manage the
+fence with its track, including removal when the associated track is removed.
+
+Manual fences are not a junction-outline solution: overlap or unwanted fence
+segments at switches and splits remain a known limitation. No partial native
+fence trimming or automatic outer contour is promised. A future ULR shortcut is
+outside this integration.
+
+Native mast and wire placement is the accepted policy. A shared double-track
+catenary and identical rendering of adjacent Singles and Double were earlier
+research goals, not current acceptance blockers. The native arrangement does not
+promise one shared overhead structure for every pair.
 
 Full attribution is in `content/licenses/parallelism.txt`, `credits.txt` and
 `CREDITS.md`; upstream file hashes are in `parallelism-provenance.json`.
@@ -37,21 +65,29 @@ profiles have been removed from the runtime package and installer.
 
 ## Validation and remaining manual checks
 
-`python scripts/test_native_builder.py --baseline ../baseline` exercises the
+`python scripts/test_native_builder.py --baseline <baseline-directory>` exercises the
 actual imported planner on the ULR profile, native-action identity, collision
 verdicts, duplicate-preview guards, count/spacing limits and deferred placement.
-It also runs the upstream geometry/chain tests. The baseline files outside
-this feature, including stations/API remain identical; the native rail profile/style now use 5 m spacing and a thin tram support wire.
-These tests use Lua API fixtures; they do not simulate TF3's C++ UI/network engine.
+It also runs the upstream geometry/chain tests and derives the tram arm height
+reference from the installed native mesh. Regression cases cover missing or stale
+preview verdicts, failed engine/planner checks, 3D/native-setting identity and
+foreign metatable handling. These are Lua API fixtures and configuration/geometry
+checks, not a simulation of TF3's C++ rendering, routing or reservation engine.
 
-Before release, fully restart TF3 and check selecting ULR Light Rail, a straight
-and a curved Double drag (both previews and both placed rails), extending an open
-pair, collision refusal, switching Single/Tram, railway signals, and vehicles.
-Inspect shared outer fences and catenary for the pair, as well as bridge/tunnel
-appearance. The old selection crash is not considered fixed until this build
-passes the in-game selection check. No version bump, publication or save
-migration is part of this change.
+Earlier builder fixture and UI checks covered proposal safeguards, but their
+historical passes do not validate this production port. Nick accepted the
+standalone straight/curve/junction appearance, native mast placement and
+fence-free continuation in both Single and Double. Current independent
+source/package QA passed for the native builder, Light Rail, UI, crossings and
+package checks. The main mod is locally installed and post-install QA passed.
+Nick subsequently accepted the integrated main mod's functionality, including its
+UI, manual fence tool, Single/Double continuation and latest icons and previews,
+in-game.
 
+Known limitations remain separate from that acceptance: manual fences do not
+guarantee clean contours at splits or junctions. Second-build failure
+can leave the primary rail; placement and undo remain non-atomic. Mixed Tram
+endpoint routing retains the limitation below.
 
 ## Mixed Tram endpoint limitation
 
