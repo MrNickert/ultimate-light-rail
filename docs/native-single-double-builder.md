@@ -17,7 +17,8 @@ placement is accepted, without a requirement for a shared double-track structure
 The separate **Tram Track** catalogue entry, station resources and their original fence
 options remain available. Parallelism extras are hidden only for ULR Light Rail;
 native height, mode and alignment controls remain. Station API v1/v2 are unchanged.
-The scripted second rail still has a mixed STREET/TRACK endpoint limitation.
+
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. The Double test confirmed placement at both starts. Vehicle routing across the transition remains unverified.
 
 Nick accepted the integrated main mod's functionality, including its UI, manual
 fence tool, Single/Double continuation and latest icons and previews, in-game.

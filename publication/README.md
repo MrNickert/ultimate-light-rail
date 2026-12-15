@@ -2,7 +2,7 @@
 
 Release candidate 2.0.0 uses mod revision 83 and Station APIs v1 and v2. In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. Packaging does not publish the mod.
 
-This upload preparation bundles only the 2.0.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Recheck the revised deck finish and stairs in game. Validate the final revision 83 separately.
+This upload preparation bundles only the 2.0.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Nick confirmed the R2 deck finish and stairs visually on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Validate the final revision 83 separately.
 
 ## Visual direction and gallery
 

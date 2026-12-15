@@ -70,6 +70,8 @@ The cover and API overview are illustrative promotional artwork. These two scree
 
 - Create a line and assign tram vehicles that fit the platform length.
 
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.
+
 Select terminals or add waypoints when you need a particular track assignment. Overlong vehicles can keep a terminus crossover occupied. No additional vehicle fleet is included.
 
 
