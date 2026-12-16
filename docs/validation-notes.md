@@ -2,6 +2,14 @@
 
 The additive adapters contain no tool lookup at module load and register no second native Construction tool. UI installation is deferred to the engine setup callback. The native GameBar and ConstructionListWindow remain in use. See `ui-integration.md` for engine coupling and diagnostics.
 
+## Mixed tracks SDK example
+
+The 2–4–4 station functioned in the earlier in-game test with local validation mod revision 1 and Core revision 82. The deck showed visible texture artifacts. The subsequent change to the SDK example uses Core’s world-mapped deck finish and revises both stairways. Nick confirmed the revised R2 deck and stairs visually in game with local Core revision 82. The final revision 83 package still needs a separate owner check.
+
+## Tram Track endpoints
+
+Nick confirmed Double placement with SNAP-R2 (planner checksum prefix `A76011F8`). He started at each open ULR Tram Track end and built inward to the existing Light Rail section. Logs showed both rails sharing the tram node at each start, with 5 m between them. Vehicle routing across these joins remains unverified. In either Single or Double, ending a drag on an open Tram Track endpoint may fail to snap.
+
 ## Door-side correction and Simplified Chinese
 
 Focused independent automated QA passed for both changes. Nick tested and confirmed

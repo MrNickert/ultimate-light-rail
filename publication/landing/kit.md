@@ -16,7 +16,7 @@ This ULR 2.0 kit contains station guides, example source files and reference dec
 
 In v1, players configure one Ground or Elevated level with one to six tracks. In v2, creators choose one to six tracks independently on Ground and Elevated, even in a shared station. Underground levels always have two tracks. For underground designs in v1, use `buildStation()` or `buildInterchange()`. The v2 explorer combines −1, 0 and +1 in a plan, 3D view and Lua `layers` table. Level −1 uses `platformWalkY` without `layout`. Supply your own models and connected passenger paths. The original v2 profiles support levels −4 through +1. See the [Core layout notes](docs/variable-station-core.md) for geometry and validation details.
 
-The 2–4–4 mixed tracks example demonstrates functional geometry only. Its deck textures showed visible artifacts in game. Supply your own finished surfaces before publishing a design.
+Use the 2–4–4 example as a starting point for shared access across three levels. The R2 deck and stairs passed a visual check on local Core revision 82. Check the deck and both stairways again after adapting the structure to your design.
 
 ## Build your first add-on
 

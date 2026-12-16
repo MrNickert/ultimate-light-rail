@@ -16,7 +16,7 @@ window.HUB = {
     { title: "Elevated", body: "Take the line above street traffic. Elevated platforms sit 12 m above ground, with space below for roads and pedestrian access.", alt: "A tram approaches a raised station between high-rise buildings above a road junction." },
     { title: "Underground", body: "Stack up to four levels at 18 m intervals. Each level keeps two tracks and can turn independently.", alt: "Two underground lines cross at different depths beneath a shared station entrance." },
     { title: "Interchange", body: "Connect lines at different heights in one station. Passengers can change platforms without leaving the station.", alt: "An elevated line crosses a ground-level line at Skyfold on the edge of the city." },
-    { title: "Light Rail Track", body: "Lay single or double track with the railway builder. Add fences along the outer edges wherever you need them.", alt: "A tram follows a fenced double track past a green signal on a curve outside the city." },
+    { title: "Light Rail Track", body: "In Single or Double, start at each open Tram Track end and join on Light Rail Track. Finishing on Tram Track may miss the snap.", alt: "A tram follows a fenced double track past a green signal on a curve outside the city." },
     { title: "Light Rail Tools", body: "Add or remove fences, place railway signals and find compatible signals from other mods in the same menu.", alt: "The Light Rail Tools menu shows a fence, a railway signal and additional signal designs." },
     { title: "Management", body: "Filter lines by the ULR stations they serve. Assigned vehicles follow their line, so ordinary tram services stay separate.", alt: "The Light Rail filter is selected in the Lines overview beneath two highlighted routes at Skyfold." }
   ],
@@ -56,7 +56,7 @@ window.HUB = {
   downloads: [
     { title: "Developer kit", body: "Both Station API guides, compatibility notes, examples and reference model declarations for the platform and canopy." },
     { title: "Modular tracks", body: "A v1 construction description and update script with setup notes for a player-configurable station." },
-    { title: "Fixed tracks", body: "A four-track terminus and a 2–4–4 interchange. The interchange demonstrates geometry only. Its deck textures show visible artifacts." },
+    { title: "Fixed tracks", body: "Start with a four-track terminus or see how a 2–4–4 interchange connects ten stops to one street entrance." },
     { title: "Classic station", body: "An example add-on using the original two-track v1 contract. Inspect how a separate mod registers its station with Core." }
   ],
   release: "Use revisionMin = 83 for ULR 2.0 configurable v1 stations and v2 layers with layout. Existing profiles keep their earlier requirements.",

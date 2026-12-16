@@ -41,7 +41,7 @@ Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre t
 
 In the v2 Layout Explorer, select any combination of −1, 0 and +1. Set each level’s centre, yaw, operation and length, then choose the track and platform arrangement for each Ground or Elevated level. Check the combined plan and 3D view before copying the Lua `layers` table. The explorer supplies geometry only. Add your own models and connect every track landing to the shared access network, including routes between levels.
 
-The mixed tracks example in `examples/mixed_tracks/` combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. The test station worked in game. Its deck textures showed visible artifacts, so use it as a geometry reference only.
+The mixed tracks example in `examples/mixed_tracks/` combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. Use this example as a starting point for connecting all ten boarding positions to one entrance. Adapt the building and passenger paths together when moving a level.
 
 ### Reading the layout
 

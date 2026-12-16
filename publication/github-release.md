@@ -2,7 +2,9 @@
 
 ## Revision 83
 
-Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations and independent Ground and Elevated layouts to fixed v2 interchanges. Explore both APIs in the new Creator Hub. Light Rail Tools includes fences and railway signals, and dedicated filters separate ULR services from ordinary trams and trains.
+Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations, independent Ground and Elevated layouts to fixed v2 interchanges, and an interactive Creator Hub. Double placement now supports starting both rails at an open ULR Tram Track end. Light Rail Tools and dedicated filters remain available.
+
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.
 
 ## Revision 82
 
@@ -63,6 +65,6 @@ API v1 updates and extensions remain backward compatible with the documented con
 - **Players:** `ultimate-light-rail-2.0.0.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
-The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example demonstrates functional geometry and has visible deck texture artifacts. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
+The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example provides a starting point for connecting platforms across three levels. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
 
 [API compatibility policy](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/compatibility.md)

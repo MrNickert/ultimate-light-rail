@@ -12,7 +12,7 @@
 <p>With Station API v1, supply platform and canopy modules on a 20 m grid. Players can choose one to six tracks on a single Ground or Elevated level. Core handles terminals, switches, access and pedestrian routes.</p>
 <p>With Station API v2, design a fixed building and connect its passenger paths. Choose one to six tracks independently on Ground and Elevated, and combine them with two-track underground levels. New configurable v1 stations and v2 layers with layout require Core revision 83.</p>
 <p><strong>A stable dependency:</strong> updates and extensions within the documented API v1 contract remain backward compatible. Breaking changes will introduce a new API version alongside v1. Existing conforming v1 station packs remain supported.</p>
-<p><a href="https://mrnickert.github.io/ultimate-light-rail/landing/">Open the Creator Hub</a> for interactive layouts, both API guides and the developer kit. The separate 2–4–4 SDK example demonstrates geometry only and has visible deck texture artifacts.</p>
+<p><a href="https://mrnickert.github.io/ultimate-light-rail/landing/">Open the Creator Hub</a> for interactive layouts, both API guides and the developer kit. The separate 2–4–4 SDK example shows how to connect three station levels to one street entrance.</p>
 <p><a href="https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip">Classic v1 kit</a> · <a href="https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip">Classic v1 example</a> · <a href="https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-v1.md">Read the v1 guide</a></p>
 <h2>In the game</h2>
 <p><img src="media/gameplay-elevated.png" alt="Actual gameplay: an elevated Ultimate Light Rail station in a working city" /></p>
@@ -20,6 +20,7 @@
 <p>The cover and API overview are illustrative promotional artwork. These two screenshots show the current in-game assets.</p>
 <h2>Start building</h2>
 <ol><li>Enable Ultimate Light Rail and load your game.</li><li>Open <strong>Light Rail</strong> between Road and Rail on the construction bar.</li><li>Place a station, connect electric tram track and a tram depot.</li><li>Create a line and assign tram vehicles that fit the platform length.</li></ol>
+<p>When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.</p>
 <p>Select terminals or add waypoints when you need a particular track assignment. Overlong vehicles can keep a terminus crossover occupied. No additional vehicle fleet is included.</p>
 <h2>Compatibility and credits</h2>
 <p>Keep Ultimate Light Rail and any required station packs enabled while their infrastructure is present in your save. Mods replacing the same native construction UI may conflict. Development-save migration and console compatibility are not promised.</p>
