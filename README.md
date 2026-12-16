@@ -16,6 +16,8 @@ second placement. New Light Rail has **no automatic fences**. Place or remove it
 fence using the dedicated entry in **Light Rail > Tools**. **Tram Track** and
 existing stations retain their original network and fence options.
 
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across the transition remains unverified.
+
 **Light Rail > Tools** lists the fence and railway signals; signals also remain
 in Rail. Native placement limits apply. In-game checks confirmed the fence
 thumbnail and successful placement and operation of native signals and BOStrab

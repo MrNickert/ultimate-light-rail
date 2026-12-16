@@ -31,7 +31,7 @@
     "_metadata/4.png"
   ],
   "richDescription": "_metadata/description.html",
-  "inGameValidation": "In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. The earlier 2–4–4 SDK test used local validation revision 1 and Core revision 82. A visual check of the revised example deck and stairs is pending. Final revision 83 validation and upload remain pending.",
+  "inGameValidation": "In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. The earlier 2–4–4 SDK test used local validation revision 1 and Core revision 82. The R2 deck and stairs passed a visual check on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Final revision 83 validation and upload remain pending.",
   "nativeDescriptionHtml": "modhub-description.html",
   "localLandingPage": "landing/index.html",
   "modioContentPreview": "modio-preview.html"

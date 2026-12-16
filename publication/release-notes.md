@@ -2,7 +2,9 @@
 
 ## Revision 83
 
-Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations and independent Ground and Elevated layouts to fixed v2 interchanges. Explore both APIs in the new Creator Hub. Light Rail Tools includes fences and railway signals, and dedicated filters separate ULR services from ordinary trams and trains.
+Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations, independent Ground and Elevated layouts to fixed v2 interchanges, and an interactive Creator Hub. Double placement now supports starting both rails at an open ULR Tram Track end. Light Rail Tools and dedicated filters remain available.
+
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.
 
 ## Revision 82
 

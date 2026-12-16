@@ -19,6 +19,6 @@ Core orders terminals by level 0, +1, −1, −2, −3, −4, skipping absent le
 
 Use the [v2 guide](../../docs/station-api-v2.md) to adapt the layout. Recalculate the structure, access paths and landings whenever you move a level or change its tracks. The Layout Explorer supplies layer geometry only.
 
-Use this example as a functional starting point. Inspect the deck finish along the full elevated approach and check how each staircase meets the hall and street. The revised deck and stairs still need a visual check in game.
+Use this example as a functional starting point. Inspect the deck finish along the full elevated approach and check how each staircase meets the hall and street. The R2 example’s revised deck and stairs passed an in-game visual check with local Core revision 82.
 
 For your design, check all three approaches, overhead and tunnel clearance, street snapping, transfers, boarding at all ten stops and line assignments after saving and reloading.

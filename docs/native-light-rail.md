@@ -86,16 +86,20 @@ in-game.
 
 Known limitations remain separate from that acceptance: manual fences do not
 guarantee clean contours at splits or junctions. Second-build failure
-can leave the primary rail; placement and undo remain non-atomic. Mixed Tram
-endpoint routing retains the limitation below.
+can leave the primary rail; placement and undo remain non-atomic.
 
-## Mixed Tram endpoint limitation
+## Joining ULR Tram Track to Light Rail Track
 
-`planner.isPlanned` accepts only the planned network kind. `findLooseEnd` and
-`findEdgeAt` use that filter; a STREET edge is treated by separate level-crossing
-rules, not as the opposite lane of a tram-track endpoint. The primary native
-builder can make its mixed connection, but the scripted parallel does not inherit
-that operation or the lane configuration of its shared STREET base node. This
-explains a limitation of this imported planner; it does not establish an engine
-inability to connect the second rail. Automatic mixed-endpoint connections are
-not changed in this refinement. Do not equate overlapping geometry with routing.
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track.
+
+For Double, the native builder must first attach the drawn rail to the tram
+endpoint. The planner checks for one matching two-lane ULR Tram Track edge,
+the expected alignment and a 2.5 m offset from its centre node. It reflects
+the first lane position across that node and checks the position of the second
+rail. A match lets both rails share the tram node while keeping separate
+positions 5 m apart. This check cannot supply a missing native snap.
+
+In the SNAP-R2 test, the player built Double from each tram end towards the
+existing Light Rail section. The logs showed the shared node and 5 m spacing
+at both starts. This confirms placement in that setup. Vehicle routing across
+the transition remains unverified.
