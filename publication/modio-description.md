@@ -29,7 +29,7 @@ Terminus stations include the crossover needed for reversing operations, without
 
 ## Underground Interchange
 
-Build an Underground Interchange with one to four layers. Choose a platform length of 40–120 m and an angle of 0°, 45°, 90° or 135° per layer. Each layer has Turnback crossovers. A shared street entrance and internal stairs connect all platforms.
+Build an Underground Interchange with one to four layers. Choose a platform length of 40–120 m and an angle of 0°, 45°, 90° or 135° per layer. Each layer has Turnback crossovers. Internal stairs connect all platforms. Choose Compact, Plaza or Central Hall for one, two or eight pedestrian connections respectively. Follow the yellow guides to connect paths. Each access point has a 200 m catchment radius.
 
 ## Built for players. Open to station creators.
 

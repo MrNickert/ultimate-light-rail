@@ -2,6 +2,8 @@
 
 Select a station you own and choose **Configure** in its information window. The configurable passenger, Cargo and Combined stations, the previous two-track passenger station and the Underground Interchange expose their settings through TF3's `postConstructionModifiable` interface. Legacy stations keep their original options. Loading a save does not convert an existing passenger station to cargo.
 
+At an Underground Interchange, allow room for the [selected entrance](../README.md#underground-interchange) and check pedestrian paths along the yellow guides after a change. Loading a station without a saved entrance type preserves its original entrance.
+
 At a Combined station, check **Cargo tracks** after changing **Tracks**. The highest-numbered tracks serve cargo, so changing the total can move the boundary between services. Underground fixes the split at one track each. Through always uses Turnback. Recheck the terminal assigned to each line after changes.
 
 TF3 normally shows its configuration button for constructions with slots. ULR's `StationGroupEowExtensionPoint` plugin also opens the native editor for eligible slotless stations. It deduplicates interchange subconstructions and leaves construction changes to TF3.
@@ -22,6 +24,7 @@ The product owner confirmed native editing on the modular v1 example in local bu
 
 - Select both an existing saved station and a newly placed station; open configuration with mouse/keyboard and controller where available.
 - Change length, fences, track count, connection count and island platforms for Surface/Elevated; verify geometry, connected roads/tram tracks, lines, stops and alternative stops after each change.
+- Load an interchange built before revision 86. Check its original entrance, then change entrance type where space permits. Reconnect paths if needed and check passenger access after saving and reloading.
 - Exercise Through/Terminus, access mode, underground depth/angle and Underground Interchange levels/lengths. Large geometry changes may be rejected or need external connections adjusted.
 - Attempt expansion into an obstructing construction and confirm the original station remains when TF3 rejects the change. Verify visible menu values after rejection.
 - Save and reload. Confirm that settings persist, eligible modular stations can be edited and fixed stations retain their layout.

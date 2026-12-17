@@ -32,7 +32,7 @@ local function resource(path)
  local env=setmetatable({_ = function(k)return k end},{__index=_G})
  assert(loadfile('content/'..path,'t',env))();return env.data()
 end
-for name,count in pairs({['configurable_light_rail_station.con.lua']=14,['light_rail_station.con.lua']=9,['underground_interchange.con.lua']=9})do
+for name,count in pairs({['configurable_light_rail_station.con.lua']=14,['light_rail_station.con.lua']=9,['underground_interchange.con.lua']=10})do
  local desc=resource(name)
  local editable=filter(desc.params,true)
  assert(#editable==count,name..': editable parameters missing')

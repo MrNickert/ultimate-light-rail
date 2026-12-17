@@ -1,4 +1,20 @@
-# Ultimate Light Rail 2.0.1
+# Ultimate Light Rail 2.1.0
+
+## Revision 86
+
+Choose **Entrance type** when building an Underground Interchange with one to four layers. The entrance can fit a small street corner or serve a station with several pedestrian approaches.
+
+| Entrance type | Footprint | Street stairways | Pedestrian connections |
+| --- | --- | --- | --- |
+| Compact | 16 × 16 m | 1 | 1 |
+| Plaza | 32 × 32 m | 2 | 2 |
+| Central Hall | 48 × 48 m | 4 | 8 |
+
+Use the yellow guides to connect pedestrian paths. Each access point has a 200 m catchment radius. Choosing a larger entrance adds access points without increasing platform capacity. Existing interchanges without an entrance choice keep their original entrance.
+
+This update also corrects the English and Dutch layer labels and two Dutch descriptions. Station API v1 and v2 are unchanged.
+
+## Ultimate Light Rail 2.0.1
 
 ## Revision 85
 

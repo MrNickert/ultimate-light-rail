@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.0.1"
+VERSION = "2.1.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -48,6 +48,8 @@ CONTENT = {
     "content/underground_platform_end_fill.msh",
     "content/underground_platform_end_fill.msh.blob",
     "content/interchange_util.lua",
+    "content/interchange_entrance.lua",
+    "content/entrance_green.lua",
     "content/station_levels.lua",
     "content/interchange_builder.lua",
     "content/interchange_plaza.lua",
@@ -138,13 +140,17 @@ CONTENT.update({'content/ulr_rail_fence.edge.lua','content/ulr_rail_tram_multi_p
 CONTENT.update({'content/ulr_rail_tram_span.mdl','content/ulr_rail_tram_span.msh','content/ulr_rail_tram_span.msh.blob'})
 CONTENT.update({'content/gui/ulr_builder/shared.lua','content/gui/ulr_builder/chain.lua','content/gui/ulr_builder/runtime.script.lua', 'content/gui/ulr_builder/notification.script.lua', 'content/gui/ulr_builder/runtime.gs.lua', 'content/licenses/parallelism.txt', 'content/gui/ulr_builder/geometry.lua', 'content/gui/ulr_builder/menu.lua', 'content/gui/ulr_builder/notification.res.lua', 'content/gui/ulr_builder/planner.lua'})
 CONTENT.update({"content/"+name for name in ("ulr_rail_visual_height.lua","ulr_rail_fence.mdl","ulr_rail_tram_underlay.mtl","ulr_rail_invisible_sleeper.mtl","ulr_rail_transparent.tga")})
+CONTENT.update(f"content/entrance_{kind}.{ext}" for kind in ("compact", "plaza", "hall")
+               for ext in ("mdl", "msh", "msh.blob"))
+CONTENT.update(f"content/entrance_{name}" for name in (
+    "solid.mtl", "glass.mtl", "solid_alb.dds", "solid_mga.dds", "glass_albo.dds", "glass_mga.dds"))
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 85
+assert mod["revision"] == 86
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100
@@ -156,14 +162,14 @@ keys = set()
 for name in FILES:
     data = (ROOT / name).read_bytes()
     assert not data.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM: {name}"
-    text = "" if name.endswith((".tga", ".blob", ".png")) else data.decode("utf-8")
+    text = "" if name.endswith((".tga", ".blob", ".png", ".dds")) else data.decode("utf-8")
     assert name == name.lower() and " " not in name
-    if name.endswith((".lua", ".mdl", ".msh")):
+    if name.endswith((".lua", ".mdl", ".msh", ".mtl")):
         assert name.startswith("content/gui/native_") or name in {"content/maintenance_migration.script.lua","content/gui/ulr_builder/runtime.script.lua"} or ("api.cmd" not in text and "addModifier" not in text)
         assert not name.endswith(".gs.lua") or name in {"content/maintenance_migration.gs.lua","content/gui/ulr_builder/runtime.gs.lua"}, "Only maintenance migration and the scoped native rail builder may run automatically"
         if not name.startswith("content/gui/native_"): keys.update(re.findall(r'_\("([^"]+)"\)', text))
         for resource in re.findall(re.escape(mod["modId"]) + r"::/([a-z0-9_./]+)", text):
-            assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh", ".mtl")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
+            assert (f"content/{resource}" if resource.endswith((".lua", ".tga", ".mdl", ".msh", ".mtl", ".dds")) else f"content/{resource}.lua") in CONTENT, f"Missing local dependency: {resource}"
     payload[name] = data
 assert {"en", "nl"} <= set(strings), "Required English/Dutch localization missing"
 for language in strings:

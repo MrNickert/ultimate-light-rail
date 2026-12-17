@@ -1,4 +1,4 @@
-# Architecture — Ultimate Light Rail 2.0.1
+# Architecture — Ultimate Light Rail 2.1.0
 
 ## Runtime
 
@@ -32,4 +32,6 @@ The standard station menu maps its depth selection to a logical level. The publi
 
 The native construction settings select one to four consecutive layers. Each active layer has an independent angle (0, 45, 90 or 135 degrees) and platform length (40, 60, 80, 100 or 120m). Track depths are fixed at 18m intervals. The construction update builds the geometry for the native placement preview from the current settings.
 
-The core uses Station API v1 to build each underground through layer with Turnback. It centres and combines the layers into one station, with a single public street entrance and two stair flights between each adjacent pair of concourses. The default two-layer layout preserves the earlier fixed configuration. The separate four-level test resource remains loadable for existing saves.
+The core uses Station API v1 to build each underground through layer with Turnback. It centres and combines the layers into one station, with a shared entrance building and two stair flights between each adjacent pair of concourses. The default two-layer layout preserves the earlier fixed configuration. The separate four-level test resource remains loadable for existing saves.
+
+The built-in Underground Interchange reads `entranceType` independently of the layer settings. Compact, Plaza and Central Hall provide one, two and eight external pedestrian connections respectively. Each external node has a 200 m catchment radius. A missing parameter preserves the original entrance. The entrance choice leaves terminal capacity and the public Station API v1 and v2 contracts unchanged.

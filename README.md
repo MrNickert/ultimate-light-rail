@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**Release 2.0.1 · mod revision 85 · Station APIs v1 and v2**
+**Release 2.1.0 · mod revision 86 · Station APIs v1 and v2**
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -61,7 +61,17 @@ Underground stations use a maintenance base of **30,000** (about **$180,000/year
 
 ### Underground Interchange
 
-Choose **Underground Interchange Station** in the Light Rail menu. Build an Underground Interchange with one to four layers. Choose a platform length of 40–120 m and an angle of 0°, 45°, 90° or 135° per layer. Each layer has Turnback crossovers. A shared street entrance and internal stairs connect all platforms. Track depths are −18, −36, −54 and −72 m. The default is two 80 m layers at 0° and 90°.
+Choose **Underground Interchange Station** in the Light Rail menu. Build an Underground Interchange with one to four layers. Choose a platform length of 40–120 m and an angle of 0°, 45°, 90° or 135° per layer. Each layer has Turnback crossovers. Internal stairs connect all platforms. Track depths are −18, −36, −54 and −72 m. The default is two 80 m layers at 0° and 90°.
+
+Choose **Entrance type** independently of the layer count.
+
+| Entrance type | Footprint | Street stairways | Pedestrian connections |
+| --- | --- | --- | --- |
+| Compact | 16 × 16 m | 1 | 1 |
+| Plaza | 32 × 32 m | 2 | 2 |
+| Central Hall | 48 × 48 m | 4 | 8 |
+
+Use the yellow guides to connect pedestrian paths. Each access point has a 200 m catchment radius. Choosing a larger entrance adds access points without increasing platform capacity. Existing interchanges without an entrance choice keep their original entrance.
 
 [Maintenance and existing stations](docs/maintenance.md) · [Installation](docs/installation.md) · [Validation and limitations](docs/validation.md)
 

@@ -1,4 +1,4 @@
-# Installation — Ultimate Light Rail 2.0.1 · revision 85
+# Installation — Ultimate Light Rail 2.1.0 · revision 86
 
 1. For a manual installation, close TF3 and extract the Core ZIP into your local mod directory or Steam `staging_area`. Check that `mrnickert_ultimate_metro` appears directly inside that directory.
 2. Enable **Ultimate Light Rail** and load your save.
@@ -18,6 +18,10 @@ A line chooses a valid path, which does not necessarily use both tracks. Select 
 ## Optional example mod
 
 The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides optional examples. Enable an example mod alongside Core. The developer kit contains documentation and source files and is not directly installable.
+
+## Connecting an Underground Interchange
+
+In **Light Rail**, choose **Underground Interchange Station**. Set **Entrance type** to Compact, Plaza or Central Hall and leave room for the [entrance footprint](../README.md#underground-interchange). Use the yellow guides to connect pedestrian paths. Each access point has a 200 m catchment radius. Choosing a larger entrance adds access points without increasing platform capacity. Existing interchanges without an entrance choice keep their original entrance.
 
 ## Compatibility
 
