@@ -1,0 +1,66 @@
+name: Publish GitHub release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.release.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test release safeguards offline
+        run: python scripts/test_github_release.py
+      - name: Validate Core and publication packages
+        run: |
+          python scripts/package.py
+          python scripts/package_publication.py
+      - name: Check release metadata and version transition
+        id: release
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python scripts/github_release.py check
+          else
+            python scripts/github_release.py check --before "$BEFORE"
+          fi
+
+  publish:
+    needs: validate
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.validate.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ulr-github-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build from the event commit on a clean runner
+        run: |
+          python scripts/package.py
+          python scripts/package_publication.py
+          python scripts/github_release.py check
+      - name: Verify and publish the Core archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/github_release.py publish
