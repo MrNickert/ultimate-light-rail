@@ -39,13 +39,33 @@ The test candidate uses additive native recipe integration. GameBar and Construc
 
 Four known model warnings concern native game textures using BC3/DXT5 where the validator recommends BC1/DXT1 for opaque maps. They reference the native park-bench material, station canopy atlas (two models), and tram paving metal/gloss map. Those textures are not bundled or modified by this mod. The warning is recorded rather than suppressed or "fixed" by redistributing modified base-game textures.
 
+## GitHub releases
+
+[Publish GitHub release](../.github/workflows/release.yml) validates pull requests targeting `main` with read-only permissions. On a push to `main` that changes [modio-fields.json](modio-fields.json), automatic publication requires both a higher stable `X.Y.Z` version and a higher integer `revision`. A revision change alone does not publish a release.
+
+1. Update both fields and keep the revision consistent with [mod.json](../mod.json) and the packaging checks.
+2. Start [github-release.md](github-release.md) with the exact heading `# Ultimate Light Rail X.Y.Z · revision N`, substituting the new version and revision. Update the release notes and download names.
+3. To validate locally from the repository root, run the following commands in order. Append `--before <previous-commit-sha>` to the last command to check the increase against a previous 40-character commit SHA.
+
+```sh
+python scripts/package.py
+python scripts/package_publication.py
+python scripts/github_release.py check
+```
+
+The workflow creates a draft for `vX.Y.Z` at the triggering commit. It uses [github-release.md](github-release.md) as the release notes and attaches only `dist/ultimate-light-rail-X.Y.Z.zip` and `dist/SHA256SUMS.txt`. It downloads and verifies the draft assets before publishing.
+
+To backfill a missing release, open **Actions → Publish GitHub release → Run workflow**, select `main` and run it without inputs. This manual action (`workflow_dispatch`) uses the current metadata on `main` only. If the published tag, target and assets already match, the workflow leaves the release unchanged. A conflict, orphan tag or existing draft requires manual inspection. The workflow never overwrites or deletes an existing tag or published release. For a correction to a published build, prepare a new version and revision.
+
+The [Pages workflow](../.github/workflows/pages.yml) publishes the Creator Hub and its downloads separately. Nick handles final validation and upload to mod.io through Mod Hub.
+
 ## Upload workflow
 
 1. Check that the source manifest, packaging checks, staging script and publication fields target revision 86. Keep the fallback in a separate directory. Build UI and artwork, then the 2.1.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
 2. Compare the staged runtime with the clean 2.1.0 / revision 86 release core. Verify that the archive, publication fields and staging script all target revision 86 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core; local diagnostic resources must not enter the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
 3. Refresh the Mod Hub. Check the cover, selected gallery, concise description and five tags. Check the three entrance footprints and the yellow pedestrian guides. Run its validation again and confirm that the Construction-tool error is absent. Record any remaining warnings.
 4. Load the staged core and check Passenger, Cargo, Combined and Underground Interchange stations. Separate SDK/example validation is outside this core upload preparation.
-5. Push the final commit. If distributing this update on GitHub, use the new `v2.1.0` release tag and attach only the core and its checksums.
+5. Merge the reviewed release PR into `main`. Check the [GitHub release workflow](#github-releases) and verify that the release links to the expected commit and offers the Core ZIP and its checksum.
 6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.1.0-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
 
 7. The in-game uploader reads the integer revision in `mod.json` and offers a changelog field. It exposes no setting for the separate mod.io file version. Put `2.1.0` in the changelog. The mod.io Version column may still show `1.0`.
