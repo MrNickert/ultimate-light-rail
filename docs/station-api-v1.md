@@ -1,5 +1,7 @@
 # Station API v1 — Ultimate Light Rail
 
+Station API v1 supports passenger stations only. The Cargo and Combined stations in Core revision 84 are built-in constructions. The API exposes no freight terminal or cargo track settings.
+
 The public API builds tram-based passenger stations. `buildStation()` builds one station at one level. [`buildInterchange()`](multi-level-stations.md) builds one station with multiple connected levels. The core owns geometry, the transport network, terminals, entrances and pedestrian routes; a design supplies visual components.
 
 ## Compatibility commitment

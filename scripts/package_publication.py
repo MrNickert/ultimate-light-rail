@@ -8,7 +8,7 @@ CORE_VERSION='2.0.0'
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==83
+assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==84
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
 assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
 assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'

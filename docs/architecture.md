@@ -1,8 +1,8 @@
-# Architecture — Ultimate Light Rail 1.3.0
+# Architecture — Ultimate Light Rail 2.0.0
 
 ## Runtime
 
-`light_rail_station.con.lua` describes the construction menu and settings. Its update script translates selections into named values and calls `station_api_v1.buildStation()`. The public API validates the contract; `station_layout_builder.lua` dispatches to the surface, underground or elevated builder. `station_components.lua` applies the visual kit without changing transport geometry.
+The catalogue uses `configurable_light_rail_station.con.lua` for passenger stations. The legacy `light_rail_station.con.lua` remains available for existing stations. The Cargo and Combined resources use `cargo_station_config.lua` for settings and `cargo_station.lua` to adapt terminals on a fresh station layout. See [variable stations](variable-station-core.md) for the shared planner and service split. Both public Station APIs remain passenger-only.
 
 `station_standard_kit.lua` selects explicit 20m models for bundled designs. `station_menu.lua` provides a lightweight, standalone category helper for construction descriptions. External asset mods use the same public helpers.
 

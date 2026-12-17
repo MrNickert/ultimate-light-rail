@@ -150,19 +150,70 @@ local function canopy(ctx,p)
   end
 end
 local function furniture(ctx,p,index)
+ local bench="::/assets/buildings/res/grd_frn/bench_c_metal.mdl"
+ local bin="::/assets/buildings/com/misc/trashcan_c_01.mdl"
+ local stop="::/stations/street/small_stops/small_new.mdl"
+ if not ctx.spec.kit and not ctx.params.ulrPlacement then
+  local L,c=ctx.L,ctx.L/2
+  local facing=ctx.plan.tracks[p.tracks[1]].y<p.y and -1 or 1
+  -- Only the island straddling a Combi split has a freight half to spare.
+  local mixed=false
+  if #p.tracks==2 and ctx.params.ulrCombiTracks then
+   local n=#ctx.plan.tracks
+   local freight=tonumber(ctx.params["ulrCargoTracks"..n]) or 1
+   mixed=p.tracks[1]==n-math.max(1,math.min(n-1,math.floor(freight)))
+  end
+  local y=p.y+(mixed and -.6 or 0)
+  local function seat(x)
+   local m=G.matrix(x,y,ctx.F)
+   m[1],m[2],m[5],m[6]=0,facing,-facing,0
+   G.add(ctx,bench,m)
+  end
+  if ctx.H>0 then
+   -- Centre a pair between each end pillar (2 m) and the stair landing.
+   local x=(2+c-13)/2
+   seat(x);seat(L-x)
+   G.add(ctx,bin,G.matrix(x+2,y,ctx.F))
+   G.add(ctx,bin,G.matrix(L-x-2,y,ctx.F))
+   return
+  end
+  -- Snap clear of the surface mast row with the rotated model half-length
+  -- plus 15 cm of mast and half a metre of walking clearance.
+  local function clear(x,r)
+   local mast=4+20*math.floor((x-4)/20+.5)
+   if math.abs(x-mast)<r+.65 then return mast+(x<mast and -1 or 1)*(r+.65) end
+   return x
+  end
+  local shelterX,seatX,binX=c,c/2,c*1.5
+  if ctx.holes[index] then
+   if L==40 then shelterX,seatX,binX=nil,6,L-6
+   else
+    shelterX=(c-12)/2
+    seatX,binX=c+13+(c-14)*.3,c+13+(c-14)*.7
+   end
+  elseif not ctx.options.terminus then
+   shelterX,seatX,binX=c/2,c*1.4,c*1.7
+  end
+  if shelterX then
+   G.add(ctx,stop,G.matrix(clear(shelterX,3.68),p.y-(mixed and 1.25 or 0),ctx.F,1,mixed and .9 or 1))
+  end
+  seat(clear(seatX,1.07))
+  G.add(ctx,bin,G.matrix(clear(binX,.29),y,ctx.F))
+  return
+ end
  local kit=ctx.spec.kit and ctx.spec.kit.side or {}
  local function place(role,default,x,y)
   if role==false then return end
   local id=type(role)=="table" and role.model or default
   if id then G.add(ctx,id,G.matrix(x,y,ctx.F)) end
  end
- place(kit.benches,"::/assets/buildings/res/grd_frn/bench_c_metal.mdl",3,p.y)
- place(kit.bins,"::/assets/buildings/com/misc/trashcan_c_01.mdl",ctx.L-3,p.y)
+ place(kit.benches,bench,3,p.y)
+ place(kit.bins,bin,ctx.L-3,p.y)
  place(kit.lights,nil,ctx.L-6,p.y)
  local shelter=p.modules and p.modules.shelter
  if type(shelter)=="table" or (ctx.H==0 and (ctx.L>=60 or not ctx.holes[index])) then
   local x=(type(shelter)=="table" or ctx.hasRoof) and 7 or 3
-  place(shelter,"::/stations/street/small_stops/small_new.mdl",x,p.y)
+  place(shelter,stop,x,p.y)
  end
 end
 local function elevated(ctx,first,last)

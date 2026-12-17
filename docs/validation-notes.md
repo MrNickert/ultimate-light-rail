@@ -1,10 +1,12 @@
 # Release validation notes
 
+See [revision 84 validation](validation.md) for cargo and platform furniture. The notes below record earlier checks.
+
 The additive adapters contain no tool lookup at module load and register no second native Construction tool. UI installation is deferred to the engine setup callback. The native GameBar and ConstructionListWindow remain in use. See `ui-integration.md` for engine coupling and diagnostics.
 
 ## Mixed tracks SDK example
 
-The 2–4–4 station functioned in the earlier in-game test with local validation mod revision 1 and Core revision 82. The deck showed visible texture artifacts. The subsequent change to the SDK example uses Core’s world-mapped deck finish and revises both stairways. Nick confirmed the revised R2 deck and stairs visually in game with local Core revision 82. The final revision 83 package still needs a separate owner check.
+The 2–4–4 station functioned in the earlier in-game test with local validation mod revision 1 and Core revision 82. The deck showed visible texture artifacts. The subsequent change to the SDK example uses Core’s world-mapped deck finish and revises both stairways. Nick confirmed the revised R2 deck and stairs visually in game with local Core revision 82. This evidence applies to the local example only.
 
 ## Tram Track endpoints
 

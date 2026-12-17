@@ -1,12 +1,12 @@
 # Variable standard stations and creator profiles
 
-The standard builder supports one to six tracks for Surface and Elevated.
-Only three new logical settings are visible: Tracks, Connections and Island
-platforms. Connections use native visibility callbacks so only one matching
-row appears: fixed one for 1-3 tracks, 1-2 for four, 1-3 for five/six. The
-separate internal save keys keep a stale unsupported selection out of the UI.
-All new controls are hidden underground. The existing Underground builder
-and interchange layouts remain unchanged.
+Surface and Elevated support one to six tracks for Passenger and Cargo, and two to six for Combined. Connections per open end are fixed at one for up to three tracks, selectable from one to two for four tracks and one to three for five or six. Native visibility callbacks show the applicable row. Underground keeps two tracks per level.
+
+## Cargo and Combined stations
+
+`cargo_station_config.lua` reuses the standard station rows. Combined reads the numeric value of `ulrCombiTracks` as the total. Only the matching `ulrCargoTracksN` row appears, with choices from one to N−1. Two tracks fix the cargo count at one. Combined Through forces Turnback to provide bidirectional access.
+
+`cargo_station.lua` calls `station_config_util.lua` and adapts the fresh result. Cargo uses every terminal. Combined assigns the selected number of highest-numbered terminals to cargo, leaving the lower-numbered terminals for passengers. Each freight terminal has a native `CARGO` lane in 10 m segments, capacity equal to platform length in metres and a `UNIVERSAL` transfer rule with load speed modifier 1. Its vehicle edges exclude approaches. `cargo_platform.lua` applies the freight finish. These internal settings are outside both public Station APIs.
 
 ## Compatibility
 
@@ -41,7 +41,7 @@ Turnback the single direction supports loops; with Turnback the track is
 bidirectional. The side platform is on the road-facing local negative-Y side.
 No extra direction or platform-side control is added. Both platform styles use
 2 platforms at three tracks and 3 platforms at five tracks. A shared platform
-can serve two terminals, each with 35 waiting passengers per 20m.
+can serve two terminals, each passenger terminal holding 35 waiting passengers per 20 m.
 
 ## Architecture and access
 
@@ -65,13 +65,15 @@ construction, including elevated bridge approaches.
 
 ## Validation
 
+See [revision 84 validation](validation.md) for Cargo, Combined and platform furniture. The results below cover earlier profiles.
+
 Automated v2 checks covered 2–4–2, 2–4–4, 0–2–4, 0–4–4 and 2–6–6
 (Underground, Ground, Elevated, with 0 meaning absent), plus a six-level
 station. All 72 legacy results matched baseline `815a5b1` byte for byte.
 The historical snapshot comparison showed the same 27 differences before
 and after this change. The in-game check confirmed functional behaviour for
 the 2–4–4 test station. The game log listed local validation mod revision 1
-and Core revision 82. The packaged revision 83 needs its own final check.
+and Core revision 82. This check covered the local build only.
 That earlier test showed visible deck texture artifacts. The revised example
 uses Core’s elevated deck finish and updated stair geometry. Nick confirmed both
 visual changes in game on R2 with local Core revision 82. The earlier test covered only the 2–4–4 layout.
