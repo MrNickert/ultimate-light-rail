@@ -1,8 +1,8 @@
 # Ultimate Light Rail 2.0.0 — publication package
 
-Release candidate 2.0.0 uses mod revision 83 and Station APIs v1 and v2. In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. Packaging does not publish the mod.
+Ultimate Light Rail 2.0.0 targets mod revision 84 and Station APIs v1 and v2. In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. Packaging does not publish the mod.
 
-This upload preparation bundles only the 2.0.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Nick confirmed the R2 deck finish and stairs visually on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Validate the final revision 83 separately.
+The upload bundle must contain only the 2.0.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Nick confirmed the R2 deck finish and stairs visually on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Keep the revision 83 fallback separate from the revision 84 upload.
 
 ## Visual direction and gallery
 
@@ -29,16 +29,18 @@ Script Mod, Tram, Road Station, Road Construction, Depot. These labels were pres
 
 ## Validation
 
+The initial cargo prototype loaded and unloaded goods in TF3 on Surface, Elevated and Underground. In revision 84, the Cargo platform visuals and corrected Combined track count passed in-game checks. Automated checks passed for 359 configurations. The latest furniture placement still needs visual confirmation on Surface and Elevated, including shared island platforms. Check a save and reload with both services before release.
+
 The test candidate uses additive native recipe integration. GameBar and ConstructionListWindow are retained. A small checked bar adapter inserts the button and calls previous wrappers through; a scoped construction-content adapter appends the category and restores native helpers after each callback. See `docs/ui-integration.md`. The earlier integration was tested alongside Undo!. Validate the final candidate in Mod Hub before uploading.
 
 Four known model warnings concern native game textures using BC3/DXT5 where the validator recommends BC1/DXT1 for opaque maps. They reference the native park-bench material, station canopy atlas (two models), and tram paving metal/gloss map. Those textures are not bundled or modified by this mod. The warning is recorded rather than suppressed or "fixed" by redistributing modified base-game textures.
 
 ## Upload workflow
 
-1. Build UI and artwork, then the 2.0.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
-2. Compare the staged runtime with the clean 2.0.0 / revision 83 release core. Use `Apply-Staging-Update.ps1` if the staged files need updating. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core; local diagnostic resources must not enter the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
+1. Check that the source manifest, packaging checks, staging script and publication fields target revision 84. Earlier revision 83 archives use the same 2.0.0 filename. Keep the fallback in a separate directory. Build UI and artwork, then the 2.0.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
+2. Compare the staged runtime with the clean 2.0.0 / revision 84 release core. Verify that the archive, publication fields and staging script all target revision 84 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core; local diagnostic resources must not enter the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
 3. Refresh the Mod Hub. Check the cover, selected gallery, concise description and five tags. Run its validation again and confirm that the Construction-tool error is absent. Record any remaining warnings.
-4. Load the staged core and check the published stations and Underground Interchange. Separate SDK/example validation is outside this core upload preparation.
+4. Load the staged core and check Passenger, Cargo, Combined and Underground Interchange stations. Separate SDK/example validation is outside this core upload preparation.
 5. Push the final commit. If distributing this update on GitHub, use the new `v2.0.0` release tag and attach only the core and its checksums.
 6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.0.0-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
 

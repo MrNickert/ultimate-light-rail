@@ -1,5 +1,15 @@
 # Ultimate Light Rail 2.0.0 — release draft
 
+## Revision 84
+
+Light Rail Cargo Station handles goods on every track. Light Rail Combined Station lets passenger and freight services share a station on separate tracks. Select the total track count first, then choose how many of the highest-numbered tracks carry freight. Four tracks with one cargo track give passengers tracks 1–3 and goods track 4.
+
+- Surface and Elevated support 1–6 tracks for Cargo and 2–6 for Combined. Underground uses one two-track level. Combined assigns one track to each service there.
+- Through Combined stations automatically include turnback switches for access from both directions.
+- Freight platforms use a dedicated loading surface. Passenger furniture is spaced along variable-length Surface and Elevated platforms, clear of the stair openings.
+
+Both stations are built into Core. Station APIs v1 and v2 and the Layout Explorer continue to support passenger stations only.
+
 ## Revision 83
 
 Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations, independent Ground and Elevated layouts to fixed v2 interchanges, and an interactive Creator Hub. Double placement now supports starting both rails at an open ULR Tram Track end. Light Rail Tools and dedicated filters remain available.

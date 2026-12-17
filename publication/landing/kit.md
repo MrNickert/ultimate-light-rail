@@ -2,6 +2,8 @@
 
 This ULR 2.0 kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
 
+The kit and Layout Explorer cover passenger stations. The built-in Cargo and Combined stations in Core revision 84 have no equivalent in either Station API.
+
 **Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin=83` for v1 configurable layouts and v2 layers with `layout`. Existing two-track profiles keep their earlier requirements. Core release numbers and Station API versions are independent.
 
 ## Pick a starting point
