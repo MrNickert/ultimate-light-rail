@@ -1,15 +1,36 @@
-# Ultimate Light Rail landing page
+# Ultimate Light Rail Creator Hub
 
-GitHub Pages serves this page at `https://mrnickert.github.io/ultimate-light-rail/landing/`. The [Pages workflow](../../.github/workflows/pages.yml) publishes the site and builds the two creator downloads. Choose **GitHub Actions** under **Settings → Pages → Build and deployment → Source** to enable it. After pushing to `main`, check **Actions → Publish landing to GitHub Pages**. The core installation button goes to mod.io.
+The [GitHub Pages site](https://mrnickert.github.io/ultimate-light-rail/landing/) introduces ULR for Transport Fever 3 and guides creators through Station API v1 and v2. ULR 2.0 adds configurable v1 stations and fixed v2 layouts.
 
-## Local preview
+## Build locally
 
-Open `index.html` in a browser after extracting the complete upload bundle. Keep `landing/`, `media/` and `downloads/` next to one another. The page uses system fonts and local assets, with no build dependencies.
+From the repository root, install the Markdown renderer and build the site. The generated API references can be read offline.
 
-For a local HTTP preview from the `publication/` directory, run `python -m http.server 8766 --bind 127.0.0.1`, then visit `/landing/`. The creator download links expect the current developer kit and example ZIPs in `publication/downloads/`. The upload bundle supplies them automatically. That source-side directory is ignored by Git.
+```powershell
+python -m pip install --target dist/creator-hub-tools -r scripts/creator-hub-requirements.txt
+python scripts/build_creator_hub.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist/creator-hub
+```
 
-`api-components.html` and `api-contract.html` are fixed 1920×1080 documentation boards. Their PNG exports are in `../media/` and included as reference material in the developer kit. Export them using a full-page browser screenshot; save or convert the captured image as a real PNG. The component-board source image is the original supplied gameplay capture, shown at its natural dimensions.
+Open [the local Creator Hub](http://127.0.0.1:8000/landing/). You can also open `dist/creator-hub/landing/index.html` directly. Keep the adjacent media and downloads directories with the site. Rebuild after changing source files.
 
-`../modio-preview.html` represents the mod.io content version, using the same image panels with local image URLs. `../modio-description.html` is the copy for the website editor and uses the intended public repository image URLs. It does not depend on this landing page's CSS or JavaScript. `../modhub-description.html` is the game's tag-free native description; its gallery carries the image panels.
+## Check the local build
 
-The current preview uses the selected cover and API overview. HTML nesting and local image references are checked locally. Earlier browser interaction checks do not constitute visual verification of the latest revision or publication inside mod.io.
+Run `python scripts/export_station_profiles.py --check` to compare the Layout Explorer catalogue with Core. This check requires a local Transport Fever 3 installation and Teal 0.24.8. Use `--game` for the game directory and `--teal` for the path to `tl.exe` if installed elsewhere.
+
+After building the site, run `node scripts/test_creator_hub.cjs`. This requires Node.js, the `playwright` package available locally or through `NODE_PATH`, and Playwright's Chromium browser. To use an installed copy of Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = "msedge"` in PowerShell first.
+
+## Maintain the site
+
+For v2, select Underground (−1), Ground (0) and Elevated (+1) together.
+Check the combined plan, 3D view and Lua layers after editing each level.
+Verify that both the fixed tracks archive and the developer kit include
+`fixed_tracks` and `mixed_tracks`, including the latter's `structure.mdl`.
+The explorer exports geometry. Creators supply models and connected access.
+
+- Edit English page copy in `content.js` and the developer kit introduction in `kit.md`. The latter becomes the README at the root of the kit.
+- The [Hub media directory](../media/hub/) contains gameplay screenshots supplied by the ULR author. The original technical illustration `underground-cutaway.svg` shows two levels 18 m and 36 m below ground. Match alternative text to each image when replacing it.
+- Keep the explorer and examples aligned with [Station API v1](../../docs/station-api-v1.md) and [Station API v2](../../docs/station-api-v2.md). Verify both paths and their downloads in the local build.
+- Update the source documents and examples in `docs/` and `examples/`. The builder assembles the downloadable archives. Treat `dist/creator-hub/` as generated output.
+
+The [Pages workflow](../../.github/workflows/pages.yml) handles site publication. The mod.io description and game distribution have separate publication steps in the [publication guide](../README.md).

@@ -1240,6 +1240,46 @@ local function getNode2Segments()
 	return node2segmentsCache
 end
 
+-- A ULR Tram Track end has one centre node C, but the native builder attaches
+-- the first Light Rail edge at a lane position P. Only its exact counterpart
+-- Q = 2C - P may use that same entity while retaining its own edge position.
+local function tramMate(d, entity, position, tangent, atStart, mate)
+	if entity < 0 or d.comp.roadType ~= trackRoadType() or not shared.isRailName(templateOf(d)) then
+		return nil
+	end
+	local centre = nodePosition(entity)
+	local tolerance = 0.05
+	if not centre or math.abs(position.z - centre.z) > tolerance
+		or math.abs(geometry.horizontalDistance(position, centre) - shared.SPACING / 2) > tolerance then
+		return nil
+	end
+	local reflected = { x = 2 * centre.x - position.x, y = 2 * centre.y - position.y, z = position.z }
+	if geometry.horizontalDistance(reflected, mate) > tolerance then
+		return nil
+	end
+	-- The overlay includes the primary edge, just as the world does after apply.
+	-- Any other edge in addition to the tram terminus makes this ambiguous.
+	local segments = getNode2Segments()[entity]
+	if #segments ~= 2 or (segments[1] ~= d.entity and segments[2] ~= d.entity) then
+		return nil
+	end
+	local other = segments[1] == d.entity and segments[2] or segments[1]
+	local street = getEdgeComp(other)
+	if not street or not isStreet(street.roadType) or street.roadTemplate ~= shared.TRAM
+		or not street.laneConfigs or #street.laneConfigs ~= 2 or street.node0 == street.node1 then
+		return nil
+	end
+	local start = street.node0 == entity
+	local endpoint = start and street.position0 or street.position1
+	local direction = start and street.tangent0 or street.tangent1
+	local target = start == atStart and 180 or 0
+	if geometry.horizontalDistance(endpoint, centre) > tolerance or math.abs(endpoint.z - centre.z) > tolerance
+		or not geometry.right(direction) or math.abs(geometry.angleBetween(direction, tangent) - target) > 2 then
+		return nil
+	end
+	return { entity = entity, position = reflected }
+end
+
 -- The loose end (a node with a single edge of the planned kind) nearest to the
 -- position within radius, e.g. where the parallel of the previous drag stops. A drag
 -- continuing that one at a slight angle puts the offset end next to it rather than on
@@ -1689,6 +1729,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 	local crossingAtNode = {}
 	-- our node -> the drawn node it mirrors, for node configs
 	local mirrorOf = {}
+	local tramEnds = {}
 	timing.firstTrack = clockMs()
 	-- junctions our parallels continue from, one parallel each (see junctionOfOurs)
 	local adoptedJunctions = {}
@@ -2168,7 +2209,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 			return best
 		end
 
-		local function getNode(entity, position, tangent, atStart)
+		local function getNode(entity, position, tangent, atStart, drawnEdge)
 			local node = nodes[entity]
 			if node == nil then
 				local nodeStart = clockMs()
@@ -2190,6 +2231,12 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 				-- another track half a meter off pulled the track onto it (seen in game: 7 m
 				-- bends in 5 m pieces at leftover nodes of an earlier crossing)
 				node = node or findExistingNode(newPosition, useCount[entity] == 2 and MID_NODE_SNAP_DISTANCE or nil)
+				if not node and useCount[entity] == 1 and not slidFrom and math.abs(offset) == shared.SPACING then
+					node = tramMate(drawnEdge, entity, position, tangent, atStart, newPosition)
+					if node then
+						tramEnds[entity] = true
+					end
+				end
 				if node and movedAway[node.entity] then
 					-- a very short drag: its other end lies on the loose end just moved away
 					stats.usesRemoved = node.entity
@@ -2270,7 +2317,7 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 						movable[node.entity] = true
 					end
 				end
-				if not anchorCuts[node.entity] then
+				if not anchorCuts[node.entity] and not tramEnds[node.entity] then
 					-- gets the node config the builder made for the drawn node
 					mirrorOf[node.entity] = entity
 				end
@@ -2299,8 +2346,8 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 		-- parallel by more than one edge, 2026-10-03: 86 m at 22.6 degrees)
 		local pastEnds = {}
 		for __, d in ipairs(drawn) do
-			local node0 = getNode(d.node0, d.edge.p0, d.edge.t0, true)
-			local node1 = getNode(d.node1, d.edge.p1, d.edge.t1, false)
+			local node0 = getNode(d.node0, d.edge.p0, d.edge.t0, true, d)
+			local node1 = getNode(d.node1, d.edge.p1, d.edge.t1, false, d)
 			local skipEdge = false
 			-- a piece refitted to continue one of our roads (see transitions below)
 			local transition = nil
@@ -4072,7 +4119,9 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 						ours = true
 					end
 				end
-				if ours and not done[node] then
+				-- The primary builder owns this shared endpoint's config. It is
+				-- a lane transition, not a road crossing.
+				if ours and not done[node] and not tramEnds[node] then
 					local edges = {}
 					local levelCrossing = false
 					for __, e in ipairs(entries) do

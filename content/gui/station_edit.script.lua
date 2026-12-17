@@ -7,7 +7,8 @@ local engineReact=ug_require '::/gui/main/engine_react_util.tl'
 local eow=ug_require '::/gui/entity_window/station_group/station_group_eow.script.tl'
 local window=ug_require '::/gui/entity_window/entity_window_util.tl'
 local entityUtil=ug_require '::/scripts/entity_util.tl'
-local supported={configurable_light_rail_station=true,light_rail_station=true,underground_interchange=true}
+local supported={configurable_light_rail_station=true,light_rail_station=true,underground_interchange=true,
+ cargo_light_rail_station=true,combi_light_rail_station=true}
 local function resourceOf(con)
  return con and type(con.fileName)=='string' and (
   con.fileName:match('^mrnickert_ultimate_metro::/([^/]+)%.con$')or

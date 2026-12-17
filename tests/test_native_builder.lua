@@ -61,6 +61,7 @@ assert(extra.distance==5 and extra.roadStyle==comp.roadStyle)
 local combined=P.joinWithBuilder(raw,proposal,S.RAIL)
 assert(#combined.streetProposal.edgesToAdd==2)
 equal(raw,saved,'live proposal immutable')
+assert(loadfile("tests/test_tram_endpoints.lua"))()(P,S,world,comp,deep,equal)
 -- Cache identity must distinguish proposals whose native build result differs,
 -- even when their horizontal curve and ULR toolbar choices are unchanged.
 local function signature(list)return P.signatureOf(list,2,S.SIDE_LEFT,nil,false,S.RAIL)end

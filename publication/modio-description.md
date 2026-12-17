@@ -3,7 +3,7 @@
 
 ## Your city. Your light rail.
 
-Take your tram network underground, keep it at street level, or carry it above the city. Build proper passenger stations and reversing termini, all from a dedicated **Light Rail** construction menu.
+Build your network at street level, above the city or underground. Ultimate Light Rail 2.0 lets you choose one to six tracks on configurable Ground and Elevated stations. Each underground level keeps two tracks.
 
 
 
@@ -35,16 +35,17 @@ Build an Underground Interchange with one to four layers. Choose a platform leng
 
 ![Station API v1 — modular station visuals and core-managed transport logic; illustrated overview](https://raw.githubusercontent.com/MrNickert/ultimate-light-rail/main/publication/media/api-overview.png)
 
-The bundled stations use the same public **Station API v1** available to other creators. Supply your platform and canopy models on the **20m component grid**, choose shelters and decoration, or omit optional elements. Your station pack appears in the same Light Rail menu.
+With Station API v1, supply platform and canopy modules on a 20 m grid. Players can choose one to six tracks on a single Ground or Elevated level. Core handles terminals, switches, access and pedestrian routes.
 
 
-The core manages the two-track layout, terminals, crossovers, entrances, stairs and pedestrian routing. API v1 keeps those positions fixed; it does not support arbitrary stair placement, additional tracks or custom underground-hall models.
+With Station API v2, design a fixed building and connect its passenger paths. Choose one to six tracks independently on Ground and Elevated, and combine them with two-track underground levels. New configurable v1 stations and v2 layers with layout require Core revision 83.
 
 
 **A stable dependency:** updates and extensions within the documented API v1 contract remain backward compatible. Breaking changes will introduce a new API version alongside v1. Existing conforming v1 station packs remain supported.
 
 
-[Download the developer kit](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip) · [Download the example station pack](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip) · [Read the API documentation](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-v1.md)
+[Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) for interactive layouts, both API guides and the developer kit. The separate 2–4–4 SDK example shows how to connect three station levels to one street entrance.
+[Classic v1 kit](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip) · [Classic v1 example](https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip) · [Read the v1 guide](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/station-api-v1.md)
 
 
 
@@ -68,6 +69,8 @@ The cover and API overview are illustrative promotional artwork. These two scree
 - Place a station, connect electric tram track and a tram depot.
 
 - Create a line and assign tram vehicles that fit the platform length.
+
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.
 
 Select terminals or add waypoints when you need a particular track assignment. Overlong vehicles can keep a terminus crossover occupied. No additional vehicle fleet is included.
 

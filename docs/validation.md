@@ -1,6 +1,13 @@
-# Validation status — release 1.3.0
+# Validation status — 2.0.0 · revision 84
 
-## Current UI work
+## Cargo, Combined and platform furniture
+
+- In the initial cargo prototype, the owner confirmed loading and unloading on Surface, Elevated and Underground. This test predates the final configurators.
+- In revision 84 testing, the owner accepted the Cargo platform appearance and the corrected Combined track count. Two tracks with one cargo track produced one passenger track and one cargo track.
+- The 359 simulated Cargo and Combined cases passed, including furniture checks on variable Surface and Elevated platforms. Visual confirmation remains open for passenger platforms in variable passenger and Combined stations. Check shelter and furniture placement along the platform at both heights and confirm cargo faces retain their freight finish.
+- In-game checks still needed on the final build include passenger and freight routing at the same Combined station, loading and unloading after reconfiguration, and [save and reload checks](station-reconfiguration.md#remaining-checks). Verify an existing passenger save separately.
+
+## Earlier UI checks
 
 The new Light Rail **Tools** tab clones the existing native ULR fence entry;
 native placement is unchanged. Nick confirmed ULR Tools working in game. The ULR

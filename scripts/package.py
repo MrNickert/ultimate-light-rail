@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.5.0"
+VERSION = "2.0.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -112,6 +112,18 @@ CONTENT.update({
     "content/station_variable_config.lua",
     "content/station_placement_snap.lua",
     "content/configurable_light_rail_station.con.lua",
+    "content/cargo_light_rail_station.con.lua",
+    "content/combi_light_rail_station.con.lua",
+    "content/cargo_station.lua",
+    "content/cargo_platform.lua",
+    "content/cargo_platform.mdl",
+    "content/ui/cargo_light_rail_station.tga",
+    "content/ui/cargo_light_rail_station_preview.tga",
+    "content/ui/combi_light_rail_station.tga",
+    "content/ui/combi_light_rail_station_preview.tga",
+    "content/cargo_station.script.lua",
+    "content/cargo_station_config.lua",
+    "content/cargo_station_menu.script.lua",
     "content/station_variable_menu.script.lua",
     "content/station_variable_geometry.lua",
     "content/station_variable_access.lua",
@@ -132,6 +144,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
+assert mod["revision"] == 84
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

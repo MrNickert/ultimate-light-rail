@@ -1,23 +1,23 @@
-# Installation — Ultimate Light Rail 1.3.0
+# Installation — Ultimate Light Rail 2.0.0 · revision 84
 
-1. Extract `ultimate-light-rail-1.3.0.zip` into your local mod directory or Steam `staging_area`. The ZIP contains the `mrnickert_ultimate_metro` folder.
+1. For a manual installation, close TF3 and extract the Core ZIP into your local mod directory or Steam `staging_area`. Check that `mrnickert_ultimate_metro` appears directly inside that directory.
 2. Enable **Ultimate Light Rail** and load your save.
-3. Open **Light Rail**, between Road and Rail. Place a station and connect native electric tram track or the light rail track.
+3. Open **Light Rail**, between Road and Rail. Place a station and connect native electric tram track or ULR Tram Track.
 4. Connect a tram depot, create a line and assign tram vehicles that fit the selected platforms.
 
-The UI is included. If your test installation has the separate **Ultimate Light Rail UI Preview**, disable it; do not enable it alongside 1.3.0. Overwrite the core files when updating. Reloading the save is sufficient; you do not need to close the game completely.
+Enable only one copy of Core. Disable the old **Ultimate Light Rail UI Preview** if present. The UI is included.
 
 Bundled stations and light rail track are available from 1925. Before that year, the native tram depot may still appear according to its own availability dates.
 
 ## Using stations
 
-Choose the location, station type, platform length and fences before placement. Fences are disabled underground. Terminus stations include crossovers automatically. The central elevated entrance connects at street level; keep stairs and support areas clear.
+Choose a [station and track split](../README.md#playing) before placement. Passenger-only games can keep using **Light Rail Station**. For freight, choose **Light Rail Cargo Station** or **Light Rail Combined Station**, connect a supplier to a destination that accepts its goods and assign a tram that carries the selected cargo. At Combined stations, check that each line uses a terminal for its service. See [Configure](station-reconfiguration.md) for later changes.
 
 A line chooses a valid path, which does not necessarily use both tracks. Select terminals or place waypoints when you need a specific path. Vehicles must fit the platform length.
 
 ## Optional example mod
 
-`ultimate-light-rail-contract-example-1.3.0.zip` is optional. Enable it with the core to view two API examples in the same menu. The core does not require the example. The developer-kit ZIP contains documentation and sources; it is not a directly installable mod.
+The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides optional examples. Enable an example mod alongside Core. The developer kit contains documentation and source files and is not directly installable.
 
 ## Compatibility
 

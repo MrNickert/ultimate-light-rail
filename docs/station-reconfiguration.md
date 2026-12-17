@@ -1,6 +1,8 @@
 # Reconfiguring built ULR stations
 
-Select a station you own and choose **Configure** in its information window. The built-in configurable station, the previous two-track light-rail station and the Underground Interchange expose their existing settings through TF3's `postConstructionModifiable` interface. Legacy two-track stations keep their original options. Loading a save does not automatically rebuild or migrate stations.
+Select a station you own and choose **Configure** in its information window. The configurable passenger, Cargo and Combined stations, the previous two-track passenger station and the Underground Interchange expose their settings through TF3's `postConstructionModifiable` interface. Legacy stations keep their original options. Loading a save does not convert an existing passenger station to cargo.
+
+At a Combined station, check **Cargo tracks** after changing **Tracks**. The highest-numbered tracks serve cargo, so changing the total can move the boundary between services. Underground fixes the split at one track each. Through always uses Turnback. Recheck the terminal assigned to each line after changes.
 
 TF3 normally shows its configuration button for constructions with slots. ULR's `StationGroupEowExtensionPoint` plugin also opens the native editor for eligible slotless stations. It deduplicates interchange subconstructions and leaves construction changes to TF3.
 
@@ -15,6 +17,8 @@ For parameter-only editing of eligible stations, a narrow wrapper of the native 
 The product owner confirmed native editing on the modular v1 example in local build `303afd0`. The game log reported general availability of Configure for editable ULR stations. An earlier check on `87402ee` confirmed placement only for Arcspan revision 8 and Skyfold revision 6.
 
 ### Remaining checks
+
+- Change a Combined station from two tracks with one cargo track to four with two cargo tracks. Verify both services, terminal assignments and the split after reloading.
 
 - Select both an existing saved station and a newly placed station; open configuration with mouse/keyboard and controller where available.
 - Change length, fences, track count, connection count and island platforms for Surface/Elevated; verify geometry, connected roads/tram tracks, lines, stops and alternative stops after each change.

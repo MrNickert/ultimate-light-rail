@@ -1,10 +1,10 @@
 # Ultimate Light Rail
 
-**Release 1.5.0 · mod revision 82 · Station API v1**
+**Release 2.0.0 · mod revision 84 · Station APIs v1 and v2**
 
-[Visit the Ultimate Light Rail website](https://mrnickert.github.io/ultimate-light-rail/landing/)
+[Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
-The additive UI integration (revision 52) has been tested in-game alongside Undo. Turnback is available on through stations at all three elevations. It adds a 30 m crossover at each end. See [UI integration](docs/ui-integration.md).
+Choose a passenger, cargo or combined station. [Installation and first line](docs/installation.md) · [UI integration](docs/ui-integration.md)
 
 Build tram and railway routes in Transport Fever 3 from the Light Rail construction menu. The Light Rail filter identifies lines serving built-in or API-registered ULR stations and their assigned vehicles. Tram or Train alone excludes these services. The shared tram depot appears under both Tram and Light Rail.
 
@@ -16,21 +16,26 @@ second placement. New Light Rail has **no automatic fences**. Place or remove it
 fence using the dedicated entry in **Light Rail > Tools**. **Tram Track** and
 existing stations retain their original network and fence options.
 
-**Light Rail > Tools** lists the fence and railway signals; signals also remain
-in Rail. Native placement limits apply. In-game checks confirmed the fence
-thumbnail and successful placement and operation of native signals and BOStrab
-Signals revision 3 from Tools.
+When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across the transition remains unverified.
 
-Nick accepted the integrated main mod's functionality and latest icons and previews
-in-game. Independent source/package QA and local installation checks passed. See
-[implementation and limits](docs/native-light-rail.md).
+**Light Rail > Tools** lists the fence and railway signals; signals also remain
+in Rail. Native placement limits apply.
+
+See [implementation and limits](docs/native-light-rail.md).
 
 ## Playing
 
 Open **Light Rail**, between Road and Rail. The tram depot, **Tram Track**, **Light Rail Track** and participating stations share one searchable catalogue.
 
-UI translations cover English, Dutch and Simplified Chinese (`zh_CN`). The new
-Chinese translation passed focused automated QA; in-game menu/font checks remain pending.
+| Station | Surface and Elevated | Underground |
+| --- | --- | --- |
+| Light Rail Station | 1–6 passenger tracks | 2 passenger tracks |
+| Light Rail Cargo Station | 1–6 cargo tracks | 2 cargo tracks |
+| Light Rail Combined Station | 2–6 tracks split between both services | 1 passenger and 1 cargo track |
+
+At a Combined station, **Tracks** counts all tracks. **Cargo tracks** reserves the highest-numbered tracks for freight and leaves at least one passenger track. With two tracks and one cargo track, track 1 serves passengers and track 2 serves cargo. With four tracks and two cargo tracks, tracks 3 and 4 serve cargo. Combined Through stations always use Turnback so both services can approach from either end. Other Through stations offer Turnback as an option.
+
+UI translations cover English, Dutch and Simplified Chinese (`zh_CN`).
 
 | Setting | Choices |
 | --- | --- |
@@ -40,25 +45,17 @@ Chinese translation passed focused automated QA; in-game menu/font checks remain
 | Depth | Underground only: −18 / −36 / −54 / −72 m; defaults to −18 m |
 | Fences | No / Yes; disabled underground |
 | Platform access | Surface through stations only. Underpass (default) / Crossing at both platform ends |
-| Street alignment | Underground: Perpendicular (default) / Parallel. The entrance stays aligned with the road. Elevated: Parallel (default) / Perpendicular. |
+| Street alignment | Underground offers 0°, 45°, 90° (default) and 135°. The entrance stays aligned with the road. Elevated offers Parallel (default) and Perpendicular. |
 
-Each track accommodates 35 waiting passengers per 20 m of platform length. An 80 m platform accommodates 140 passengers per track. The same rule applies independently to each Interchange layer.
+Each passenger terminal accommodates 35 waiting passengers per 20 m of platform length. Each cargo terminal has one unit of storage per metre. At 80 m that gives 140 passengers per passenger terminal and 80 cargo units per cargo terminal.
 
 Bundled stations and the public light rail track become available in **1925**, matching the native modern tram track. The tram depot retains its native availability dates.
 
-The configurable Surface and Elevated station supports one to six tracks. Underground and multi-level stations use two tracks per level. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles and native electric tram track. Vehicles must fit the selected platform length because overlong vehicles can keep a crossover occupied. Select terminals or add waypoints when you need a particular track assignment.
+Surface and Elevated offer one connection per open end for up to three tracks, up to two for four tracks and up to three for five or six tracks. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles that fit the platform length. Overlong vehicles can block crossovers. Select terminals or add waypoints for a specific assignment. See [reconfiguring stations](docs/station-reconfiguration.md).
 
-A door-side correction applies to bidirectional station lanes at fixed and
-variable terminus stations and through stations with Turnback, preserving the
-stop center. Focused independent automated QA passed; Nick tested and confirmed
-the door-side correction in game.
-Forward-only routes, including non-Turnback variable island layouts, are unchanged.
-Station catenary uses a 4.82 m contact wire and 5.17 m support-arm underside above
-the local track base, with a 0.35 m isolator. Automated assembly QA passed; Nick
-confirmed main Terminus and Arcspan wire joins to Tram Track and mast connections
-in game on 2026-12-14.
+Bidirectional Terminus and Turnback lanes use a door-side correction that preserves the stop centre. Station catenary uses a 4.82 m contact wire and a 5.17 m support-arm underside above the local track base, with a 0.35 m isolator.
 
-Surface stations have low platforms, furniture and a landscaped forecourt at the terminus end. Through stations have a pedestrian underpass. Elevated stations include a concrete structure, canopies and one central street-level entrance; tracks are at +12m. Underground tracks default to −18 m, with a fixed hall and a street-level entrance connected by stairs. ULR Tram preserves native tram traffic behaviour and its original fence options; native Light Rail is fence-free by default.
+Surface Through stations offer an underpass or crossings. Elevated tracks sit at +12 m above a central street entrance. Underground stations use a fixed hall with stairs to street level.
 
 Underground stations use a maintenance base of **30,000** (about **$180,000/year at the previously tested settings**), matching the rebalanced vanilla underground stop. No separate cost mod is required for ULR stations. A saved, one-time migration updates player-owned bundled underground stations still using the previous base of 180,000. The migration also adjusts bundled elevated stations on the old default rate. It retains station geometry, lines and accrued charges. Already adjusted or nonstandard costs are skipped. Migration changes remain in the save after removing a mod; no automatic refunds or reversions are performed.
 
@@ -70,15 +67,19 @@ Choose **Underground Interchange Station** in the Light Rail menu. Build an Unde
 
 ## Creating stations
 
-In API v1, creators supply modules and players can configure a station. In API v2, creators define a fixed building, its entrances and passenger paths. Both APIs offer optional Core layouts for one to six tracks on a single Surface or Elevated level. [In-game checks](docs/variable-station-core.md#validation) confirmed the modular example's roofs and native editing and the fixed example's ground finish.
+Station APIs v1 and v2 create passenger stations. Cargo and Combined are built-in Core choices. In v1, creators supply modules and players configure the station. The configurable v1 builder supports one to six tracks on one Surface or Elevated level. The separate [v1 multi-level profile](docs/multi-level-stations.md) uses two tracks per level. In v2, creators define a fixed building, entrances and passenger paths. Ground and Elevated each support one to six tracks independently, alongside two-track underground levels.
 
-- [Developer kit: getting started](docs/developer-kit-readme.md)
+Set `revisionMin=83` for new v1 configurable stations and v2 layers with `layout`. Existing profiles retain their earlier requirements. The 2–4–4 example provides a starting point for connecting platforms across three levels.
+
+- [Developer kit and Layout Explorer](https://mrnickert.github.io/ultimate-light-rail/landing/)
+- [Classic v1 developer kit](docs/developer-kit-readme.md)
 - [20m components and model dimensions](docs/asset-kit-v1.md)
 - [Station API v1 and the shared menu](docs/station-api-v1.md)
 - [Station API v2 for fixed station buildings](docs/station-api-v2.md)
 - [Standalone example mod](examples/contract_station/README.md)
 - [Player-configurable example files](examples/modular_tracks/README.md)
 - [Fixed four-track terminus example files](examples/fixed_tracks/README.md)
+- [Fixed three-level interchange example files](examples/mixed_tracks/README.md)
 
 Use `station_menu.lua` in your construction description to register stations in the Light Rail menu. Your own namespace requires no changes to the core mod.
 
@@ -93,6 +94,7 @@ You need Windows, Python 3, PowerShell, Teal 0.24.8 and an installed Steam copy 
 ```powershell
 python scripts/build_ui.py
 ./scripts/convert_ui_icon.ps1
+python scripts/test_cargo_config.py
 python scripts/test_station_contract.py
 python scripts/test_native_layout.py
 & 'C:\Program Files\Teal\0.24.8\tl.exe' run tests/test_ui.lua
@@ -103,7 +105,7 @@ python scripts/package_contract_example.py
 python scripts/package_sdk.py
 ```
 
-The three ZIPs in `dist/` contain the core mod, optional example mod and developer kit. The UI is part of the core. Native GUI adapters are generated from the installed game's sources; source hashes are included in the build manifest. [Architecture](docs/architecture.md) · [Credits](CREDITS.md).
+Check that the revision pinned in `scripts/package.py` matches the Core manifest before packaging. These commands build the core, classic example and legacy v1 kit. Follow the [Creator Hub build guide](publication/landing/README.md) for the current kit and multi-track examples. The UI is part of the core. Native GUI adapters are generated from the installed game's sources; source hashes are included in the build manifest. [Architecture](docs/architecture.md) · [Credits](CREDITS.md).
 
 ## Publishing
 

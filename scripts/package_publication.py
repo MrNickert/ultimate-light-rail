@@ -3,13 +3,12 @@ from pathlib import Path
 import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 pub=root/'publication'
-CORE_VERSION='1.5.0'
-# This release contains only the core. Existing SDK/example archives are separate
-# historical artifacts and are neither rebuilt nor bundled here.
+CORE_VERSION='2.0.0'
+# Creator Hub downloads are built and published separately.
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId'] and fields['revision']==mod['revision']==82
+assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==84
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
 assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
 assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'
@@ -40,7 +39,7 @@ for name in names:
  with zipfile.ZipFile(root/'dist'/name) as z:
   assert z.testzip() is None
   if name==names[0]:
-   for file in ['mod.json','_metadata/modinfo.json','_metadata/description.html',*[f'_metadata/{n}.png' for n in range(5)],'content/gui/native_construction.lua','content/gui/additive_line_filter.lua','content/gui/light_rail_line_filter.tga','content/passenger_crossing_util.lua']:
+   for file in ['mod.json','strings.json','credits.txt','_metadata/modinfo.json','_metadata/description.html',*[f'_metadata/{n}.png' for n in range(5)],'content/gui/native_construction.lua','content/gui/additive_line_filter.lua','content/gui/light_rail_line_filter.tga','content/passenger_crossing_util.lua','content/station_api_v1.lua','content/station_api_v2.lua','content/station_profile.lua']:
     assert z.read(mod['modId']+'/'+file)==(root/file).read_bytes(),'Rebuild the core package first: '+file
 checksums=''.join(hashlib.sha256((root/'dist'/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names)
 prefix=f'ultimate-light-rail-modio-upload-{CORE_VERSION}/'
@@ -52,16 +51,23 @@ capacity-update-changelog.txt interchange-update-changelog.txt
 maintenance-update-changelog.txt media-provenance.json modhub-description.html
 modio-description.html modio-description.md modio-fields.json modio-preview.html
 README.md release-notes.md screenshots-needed.md summary.txt'''.split())
+changelog=f'ulr-{CORE_VERSION}-changelog.txt'
+assert (pub/changelog).read_text(encoding='utf-8').strip(), 'Missing release changelog'
+publication_files.add(changelog)
 publication_files.update('media/'+n for n in '''api-components.png api-contract.png
 api-overview.png cover.png gameplay-component-kit.png gameplay-elevated-daylight.png
 gameplay-elevated.png gameplay-fenced-crossing.png gameplay-interchange-settings.png
 gameplay-station-settings.png gameplay-station-variants.png'''.split())
 publication_files.update('landing/'+n for n in
- ['api-components.html','api-contract.html','index.html','README.md','styles.css'])
+ ['api-components.html','api-contract.html','README.md','boards.css'])
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+ # Keep the web app and its separate creator downloads outside the upload bundle.
+ z.writestr(prefix+'landing/index.html',
+            '<!doctype html><html lang="en"><meta charset="utf-8"><title>ULR Creator Hub</title>'
+            '<a href="https://mrnickert.github.io/ultimate-light-rail/landing/">Open the ULR Creator Hub</a></html>')
  for name in sorted(publication_files):z.write(pub/name,prefix+name)
  for n in names:z.write(root/'dist'/n,prefix+'downloads/'+n)
  z.writestr(prefix+'downloads/SHA256SUMS.txt',checksums)
 with zipfile.ZipFile(out) as z:assert z.testzip() is None
 print(out)
-print('PASS: core-only 1.5.0/revision 82; approved tags, artwork, source provenance, native copy, API promise and download integrity. SDK/example archives are not included. In-game validation remains separate.')
+print(f"PASS: core-only {CORE_VERSION}/revision {mod['revision']}; approved tags, artwork, source provenance, native copy, API promise and download integrity. SDK/example archives are not included. In-game validation remains separate.")

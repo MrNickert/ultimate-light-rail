@@ -1,0 +1,15 @@
+-- The native era C cargo platform references this era B mesh. Keep its
+-- materials and LOD, but leave all collision to the existing ULR floor.
+function data()
+ local root="::/stations/street/modular_street_station/models/"
+ local identity={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},boundingInfo={bbMin={-5,-5,0},bbMax={5,5,0.365}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=identity},
+  lods={{visibleFrom=0,visibleTo=1730.33,node={name="RootNode",transf=identity,children={{
+   name="cargo_pltfrm_l_rep",transf=identity,
+   mesh=root.."era_b/msh/cargo_pltfrm_l_rep_lod0.msh",
+   materials={root.."shared/mat/streetstation_perron_base_cargo.mtl",
+    root.."shared/mat/streetstation_perron_border.mtl"},
+  }}}}},
+ }
+end

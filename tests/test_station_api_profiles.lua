@@ -132,14 +132,17 @@ local function ys(n,island)
  for i=1,n do y[i]=y[i]-half end
  return y
 end
-local function fixed(layer)
+local function fixed(layer,...)
+ local layers={layer,...}
  local access={nodes={door={88,88,0}},landings={},paths={},entrances={{node="door",streetYaw=45,snap=true}}}
- for i=1,layer.layout.tracks do
-  local name="p"..i
-  access.landings[name]={level=layer.level,track=i,along=10}
-  access.paths[i]={kind="stairs",via={"door",name}}
+ for _,entry in ipairs(layers) do
+  for i=1,entry.layout and entry.layout.tracks or 2 do
+   local name="p"..(#access.paths+1)
+   access.landings[name]={level=entry.level,track=i,along=10}
+   access.paths[#access.paths+1]={kind="stairs",via={"door",name}}
+  end
  end
- return {apiVersion=2,layers={layer},models={{id="fixture::/hall.mdl",position={0,0,0},yaw=0}},access=access}
+ return {apiVersion=2,layers=layers,models={{id="fixture::/hall.mdl",position={0,0,0},yaw=0}},access=access}
 end
 local function checkFixed(layer,expected)
  local spec=fixed(layer)
@@ -204,13 +207,24 @@ local function invalid()
   local bad=copy(layer);bad.layout=layout
   reject(v2.describeLayout,{bad})
  end
- local underground=copy(layer);underground.level=-1
- reject(v2.describeLayout,{underground})
- reject(v2.buildFixedStation,fixed(underground))
+ for level=-4,-1 do
+  local underground=copy(layer);underground.level=level
+  underground.layout={tracks=2};underground.platformWalkY={-6,6}
+  reject(v2.describeLayout,{underground})
+  reject(v2.describeLayout,{layer,underground})
+  reject(v2.buildFixedStation,fixed(underground))
+  reject(v2.buildFixedStation,fixed(layer,underground))
+ end
  local upper=copy(layer);upper.level=1
- reject(v2.describeLayout,{layer,upper})
+ reject(v2.describeLayout,{layer,upper,copy(upper)})
+ -- A valid second layer still needs its own landings.
  local mixed=fixed(layer);mixed.layers[2]=upper
  reject(v2.buildFixedStation,mixed)
+ local broken=fixed(layer,upper)
+ broken.access.paths[8]=nil
+ reject(v2.buildFixedStation,broken)
+ broken=fixed(layer,upper);broken.access.landings.p8.track=5
+ reject(v2.buildFixedStation,broken)
  for _,walk in ipairs({{-5,5},{0,0,0,0},{-100,-100,100,100}}) do
   local bad=copy(layer);bad.platformWalkY=walk
   reject(v2.describeLayout,{bad})
@@ -225,6 +239,97 @@ local function invalid()
  reject(v1.getConfigurableStationParams,{maxTracks=7})
  reject(v1.getConfigurableStationParams,{islandPlatforms=1})
  reject(v1.getConfigurableStationParams,{multipleConnections="false"})
+end
+
+-- Compare each assembled level to its standalone output, including every
+-- vehicle curve, waiting lane and terminal reference after index relocation.
+local function combined(layers)
+ local spec=fixed(table.unpack(layers))
+ local original=copy(spec)
+ local desc=v2.describeLayout(layers)
+ local result=v2.buildFixedStation(spec,{},{ulrTrackCount=1,ulrPlacement=2})
+ same(spec,original)
+ local sub=result.subconstructions[1]
+ local seen=reachable(sub)
+ local n,edges,offset,cost,upkeep=0,0,0,0,0
+ local order={[0]=1,[1]=2,[-1]=3,[-2]=4,[-3]=5,[-4]=6}
+ local sorted=copy(layers)
+ table.sort(sorted,function(a,b)return order[a.level]<order[b.level] end)
+ same(desc,v2.describeLayout(sorted))
+ local canonical=copy(spec);canonical.layers=sorted
+ same(result,v2.buildFixedStation(canonical,{},{}))
+ for j,l in ipairs(sorted) do
+  local d=desc[j]
+  same(d,v2.describeLayout({l})[1])
+  local single=v2.buildFixedStation(fixed(l),{},{})
+  local part=single.subconstructions[1]
+  local count=l.layout and l.layout.tracks or 2
+  local z=l.level*(l.level<0 and 18 or 12)
+  local c,s=math.cos(math.rad(l.yaw)),math.sin(math.rad(l.yaw))
+  local positions=ys(count,l.layout~=nil and l.layout.platforms=="island")
+  assert(#d.tracks==count and d.trackZ==z and d.platformZ==z+(l.level<0 and .35 or .25))
+  assert(#d.approaches==(l.layout and l.layout.connections or 1)*(l.operation=="terminus" and 1 or 2))
+  for i,p in ipairs(d.approaches) do
+   edges=edges+1
+   local edge=result.edgeLists[edges]
+   same(edge,single.edgeLists[i])
+   assert(edge.edgeType==(l.level==1 and "BRIDGE" or l.level<0 and "TUNNEL" or nil))
+   point(edge.edges[edge.snapNodes[1]+1][1],p.position)
+   point(edge.edges[2-edge.snapNodes[1]][1],p.join)
+  end
+  -- The fixture has one external path per track and one linkable entrance.
+  local lanes=#part.laneLists-count-1
+  for i=1,lanes do same(sub.laneLists[offset+i],part.laneLists[i]) end
+  for i=1,count do
+   n=n+1
+   local t=sub.station.terminals[n]
+   local expected=part.station.terminals[i]
+   expected.vehicleNode[1]=expected.vehicleNode[1]+offset
+   for _,refs in ipairs({expected.personEdges,expected.personNodes}) do
+    for _,ref in ipairs(refs) do ref[1]=ref[1]+offset end
+   end
+   same(t,expected)
+   assert(t.capacity==35*l.platformLength/20 and #t.personNodes>0 and #t.personEdges>0)
+   local stop=sub.laneLists[t.vehicleNode[1]+1].nodes[t.vehicleNode[2]+1][1]
+   point(stop,d.tracks[i].stop)
+   point(stop,{l.center[1]-s*positions[i],l.center[2]+c*positions[i],z})
+   for _,ref in ipairs(t.personNodes) do
+    local lane=sub.laneLists[ref[1]+1]
+    local walk=lane.nodes[ref[2]+1][1]
+    assert(lane.transportModes[1]=="PERSON" and seen[key(walk)] and walk[3]==d.platformZ)
+    near((walk[2]-l.center[2])*c-(walk[1]-l.center[1])*s,d.tracks[i].walkY or l.platformWalkY[i])
+   end
+  end
+  offset=offset+lanes
+  cost,upkeep=cost+single.cost,upkeep+single.maintenanceCost
+ end
+ assert(n==#sub.station.terminals and edges==#result.edgeLists and offset+n+1==#sub.laneLists)
+ near(cost,result.cost);near(upkeep,result.maintenanceCost)
+end
+local function stacked()
+ -- Counts are underground, ground, elevated. A two-track entry here is classic.
+ for _,counts in ipairs({{2,4,2},{2,4,4},{0,2,4},{0,4,4},{2,6,6}}) do
+  local layers={}
+  for _,level in ipairs({-1,1,0}) do
+   local n=counts[level+2]
+   if n>0 then
+    local l={level=level,center={7+level*5,-9+level*2},yaw=level*45,
+     operation=({"through","terminus","throughTurnback"})[level+2],platformLength=80+20*level}
+    if n==2 then l.platformWalkY={-6,6}
+    else l.layout={tracks=n,connections=n/2,platforms=level==1 and "island" or "standard"} end
+    layers[#layers+1]=l
+   end
+  end
+  combined(layers)
+ end
+ local all={copy(layer)}
+ all[1].platformWalkY={-12,-1,1,12}
+ for level=-4,-1 do
+  all[#all+1]={level=level,center={3,7},yaw=90,operation="through",platformLength=40,platformWalkY={-6,6}}
+ end
+ all[#all+1]={level=1,center={3,7},yaw=-35,operation="through",platformLength=120,layout={tracks=1}}
+ combined(all)
+ print("PASS: v2 mixed levels, canonical terminals, lane offsets, reachable platforms, geometry, capacity and costs")
 end
 
 local function controls()
@@ -323,7 +428,42 @@ local function customKit()
  local bad={apiVersion=1,design={apiVersion=1,id="fixture",components={islandPlatform=false}}}
  reject(v1.buildConfigurableStation,bad,{},{})
 end
+local function mixedExample(prefix,model,counts)
+ local desc=resource(prefix..".con.lua")
+ local script=resource(prefix..".script.lua")
+ local shell=resource(model)
+ assert(#desc.params==0 and desc.menuCategory.categories[1].category=="ulr_stations")
+ assert(#shell.lods[1].node.children>0)
+ local result=script.updateFn({},{})
+ same(result,script.updateFn({},{ulrTrackCount=1,ulrPlacement=2}))
+ assert(result.cost==desc.description.attributes.cost[1])
+ assert(result.maintenanceCost==desc.description.attributes.maintenanceCost[1])
+ local sub=result.subconstructions[1]
+ local seen=reachable(sub)
+ local index,ports=0,0
+ for _,level in ipairs({0,1,-1}) do
+  local n=counts[level+2]
+  local z=level<0 and -18 or level*12
+  ports=ports+n/2
+  for i,y in ipairs(n>0 and ys(n,n==4) or {}) do
+   index=index+1
+   local t=sub.station.terminals[index]
+   assert(t.capacity==140 and #t.personNodes>0 and #t.personEdges>0)
+   local lane=sub.laneLists[t.vehicleNode[1]+1]
+   point(lane.nodes[t.vehicleNode[2]+1][1],{0,y,z})
+   for _,ref in ipairs(t.personNodes) do
+    local walk=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
+    assert(seen[key(walk)],"example platform disconnected from entrance")
+    near(walk[3],z+(level<0 and .35 or .25))
+   end
+  end
+ end
+ assert(index==#sub.station.terminals and ports==#result.edgeLists)
+ assert(#sub.station.catchmentAreas==1)
+ print("PASS: fixed mixed example, "..index.." reachable terminals and "..ports.." approach ports")
+end
 local function examples()
+ mixedExample("../examples/mixed_tracks/station","../examples/mixed_tracks/structure.mdl",{2,4,4})
  for _,kind in ipairs({"modular_tracks","fixed_tracks"}) do
   local desc=resource("../examples/"..kind.."/station.con.lua")
   local script=resource("../examples/"..kind.."/station.script.lua")
@@ -371,6 +511,7 @@ local function examples()
 end
 controls()
 invalid()
+stacked()
 customKit()
 examples()
 checkFixed(layer,ys(4,false))

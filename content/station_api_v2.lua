@@ -88,7 +88,7 @@ local function normalizeLayers(layers)
   local c,s=angle(spec.yaw,label..".yaw")
   local data,walkY
   if spec.layout~=nil then
-   check(#layers==1 and (level==0 or level==1),label..".layout requires a single ground or elevated level")
+   check(level==0 or level==1,label..".layout requires a ground or elevated level")
    data,walkY=resolveProfile(spec,label)
   else
    walkY=coordinates(spec.platformWalkY,2,label..".platformWalkY")

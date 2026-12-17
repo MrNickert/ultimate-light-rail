@@ -25,13 +25,13 @@ This includes both supported design forms, `components` and `assets`. Existing v
 
 Station API v2 is a separate fixed-building contract. Existing `buildFixedStation()` and `describeLayout()` calls without `layout` retain the original two-track geometry and terminal order. Existing v1 `buildStation()`, `buildInterchange()` and `getContract()` calls retain their original meaning.
 
-Use a new construction resource ID to opt into either API's variable track profiles. Even a two-track profile can change the approach geometry. Both extensions are confined to one Surface or Elevated level. Underground stations and multi-level stations retain two tracks per level. Keep the existing IDs and scripts available for saved stations and their assigned lines.
+Use a new construction resource ID to opt into either API's variable track profiles. Even a two-track profile can change the approach geometry. The configurable v1 route uses one Surface or Elevated level. In v2, each Ground and Elevated level can independently select a Core layout with one to six tracks. Original two-track levels can share that station. Underground levels always retain two tracks. Keep terminal assignments stable in level order 0, +1, −1, −2, −3, −4 and then ascending track number. Keep the existing IDs and scripts available for saved stations and their assigned lines.
 
 ## Version numbers and dependencies
 
 The core's release number, numeric mod revision and station API version have different purposes. A newer core release does not by itself require a new API version or an add-on rewrite.
 
-Use `revisionMin` to require the first core revision containing the features your add-on uses. The 1.0.0 developer kit requires revision 49. `revisionMax=-1` leaves later compatible core revisions available. When opting into a new v1 feature, increase the minimum revision only if that feature requires it. State the required minimum in your add-on documentation. The numeric level and multi-level builder require core revision 78.
+Use `revisionMin` to require the first core revision containing the features your add-on uses. The 1.0.0 developer kit requires revision 49. `revisionMax=-1` leaves later compatible core revisions available. When opting into a new v1 feature, increase the minimum revision only if that feature requires it. State the required minimum in your add-on documentation. The numeric level and v1 multi-level builder require Core revision 78. Set `revisionMin=83` for `buildConfigurableStation()` in v1 or `layer.layout` in v2. Original profiles keep their existing requirements.
 
 ## Scope of the promise
 
