@@ -16,7 +16,7 @@ Use the [player-configurable builder](station-api-v1.md#player-configurable-stat
 
 - Use `platform`, `canopy` and `shelter` for side platforms. Use `islandPlatform`, `islandCanopy` and `islandShelter` for any physical platform shared by two tracks. Standard layouts with three or more tracks also have shared platforms. Each island role uses the same model profile as the corresponding side role.
 - An omitted island role uses Core's placement default. Setting a side shelter or canopy to `false` also disables its omitted island counterpart. Specify an island variant explicitly to override that choice. Supply the same symmetric module under both keys to reuse it. Keep both boarding faces clear.
-- Floor and canopy modules declare `moduleLength=20`. Core fills incomplete floor sections unless you allow `scaleLength`. Narrow floor strips need `scaleWidth`. Replacing the complete Surface underpass floor requires both flags. The stair opening remains under Core control.
+- Floor and canopy modules declare `moduleLength=20`. Core fills incomplete floor sections unless you allow `scaleLength`. Narrow floor strips need `scaleWidth`. On Surface Through stations with an underpass, Core revision 85 keeps the native stairs and the central 40 m of paving together. Both `buildStation()` and `buildConfigurableStation()` reserve this section even when `scaleLength` and `scaleWidth` are enabled. A 40 m platform uses native paving throughout. On longer platforms, custom paving can continue on either side.
 - `stairStripModel` fits an 18 m × 1.3 m Elevated stair strip. A side platform's `terminusHeadModel` fits a Surface head exactly 18 m wide. Other head widths use a length-fitted platform if enabled, or the standard head. Canopies repeat in whole 20 m sections.
 - Benches, bins and lights share the same component keys across platforms. The variable builder has no tree, planter or entrance-bench positions. Kits can contain `trees`, `planters` and `benches.entranceModel` without placing those models.
 
@@ -68,7 +68,7 @@ Ordinary straight platform and canopy models are exactly **20m long**. `moduleLe
 
 Set `scaleLength=true` independently on a custom `platform` or `canopy` to also fit that model to shorter sections and elevated approach/end sections. This permits local X scaling only. A surface Terminus head uses the platform model rotated 90° and shortened to 18m along local X. The core repeats whole modules where possible and may distribute a short remainder across the last two pieces.
 
-For platforms, add `scaleWidth=true` alongside `scaleLength=true` to allow local Y scaling as well. The core can then fit the same platform model around elevated stair openings, around the separate stair visual at a surface through underpass, and across the elevated Terminus head. The narrowest fitted strip is 1.3m wide. Platform height and the walking plane stay fixed. A plain, repeatable deck is best suited to automatic fitting. A model with baked-in tactile strips or thick edging may suit only the full-width pieces.
+For platforms, add `scaleWidth=true` alongside `scaleLength=true` to allow local Y scaling as well. The core can then fit the same platform model around elevated stair openings and across the elevated Terminus head. The narrowest fitted strip is 1.3m wide. Platform height and the walking plane stay fixed. A plain, repeatable deck is best suited to automatic fitting. A model with baked-in tactile strips or thick edging may suit only the full-width pieces.
 
 Two optional qualified model IDs on `platform` take precedence over automatic fitting. Both have their origin at track/deck height and a walking floor at local z=0.25m.
 
@@ -77,7 +77,7 @@ Two optional qualified model IDs on `platform` take precedence over automatic fi
 | `stairStripModel` | Elevated only. x=0..18m, y=−0.65..0.65m. The same strip is used on each side of each 2.4m-wide stair opening. |
 | `terminusHeadModel` | Surface x=0..5m, y=−9..9m. Elevated x=0..4m, y=−4..4m, between the side platforms. One model per Terminus, supplied by the design for that placement. |
 
-When a fit is disallowed and there is no override, ULR uses its standard infill. Surface through stations without both scale permissions use the original integrated underpass. The core owns stairs, supports, pedestrian routes and clearances in either case. Canopies can span above the elevated stairs at the normal roof height. Keep supports and other low-hanging decoration clear of stair openings. Match seams between pieces and keep boarding-edge markings beside the track.
+When a fit is disallowed and there is no override, ULR uses its standard infill. Surface Through stations with an underpass keep the complete native 40 m section regardless of scaling permissions. Core owns stairs, supports, pedestrian routes and clearances. Canopies can span above the elevated stairs at the normal roof height. Keep supports and other low-hanging decoration clear of stair openings. Match seams between pieces and keep boarding-edge markings beside the track.
 
 The supplied reference wrappers use native 40m visuals internally at half length. Independently authored 20m assets do not need this internal scaling.
 

@@ -62,7 +62,7 @@ window.HUB = {
   release: "Use revisionMin = 83 for ULR 2.0 configurable v1 stations and v2 layers with layout. Existing profiles keep their earlier requirements.",
   faq: [
     { title: "Do existing stations need an update?", body: "Existing v1 and v2 designs can keep their current contracts. Use a new construction ID for the new layout options, even when starting with two tracks." },
-    { title: "Can I build a cargo station with the Station APIs?", body: "Cargo and Combined stations are built into ULR Core revision 84. Both Station APIs and the Layout Explorer cover passenger stations only. In game, choose Light Rail Combined Station to assign separate tracks to passengers and goods." },
+    { title: "Can I build a cargo station with the Station APIs?", body: "ULR Core introduced Cargo and Combined stations in revision 84. Both Station APIs and the Layout Explorer cover passenger stations only. In game, choose Light Rail Combined Station to assign separate tracks to passengers and goods." },
     { title: "Where can I use one to six tracks?", body: "In v1, choose a single Ground or Elevated level. In v2, choose the track count independently on both levels in the same station. Underground levels keep two tracks each." },
     { title: "Can I plan an underground station?", body: "The v2 explorer shows level −1 with two tracks. Supply platformWalkY and omit layout. The full API supports levels −4 through +1. In v1, use buildStation() or buildInterchange() for underground designs." },
     { title: "Can I draw a custom track plan in v2?", body: "Choose one of the Core layouts. You control the building and passenger paths. Core determines rail spacing, switches and terminal positions." },

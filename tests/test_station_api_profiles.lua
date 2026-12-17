@@ -377,6 +377,7 @@ local function customKit()
    local r=modular(level,4,false,2,"through",length/20-1,kit)
    inspect(r,4,level,length,2,"through")
    local area,roofs,shelters={},{},{}
+   local underpasses={}
    for _,m in ipairs(r.subconstructions[1].models) do
     local id=m.id:match("^fixture::/(.-)%.mdl$")
     local t=m.transf
@@ -387,12 +388,19 @@ local function customKit()
      if level==1 then return b<=mid-9 or a>=mid+9 or low>=1.2-1e-6 or high<=-1.2+1e-6 end
      return b<=mid-6.25 or a>=mid+6.25 or (a>=mid-3 and b<=mid+3) or low>=1 or high<=-1
     end
-    if id=="side" or id=="shared" then
+    assert(m.id~="mrnickert_ultimate_metro::/surface_underpass_stairs.mdl" and
+     m.id~="mrnickert_ultimate_metro::/surface_underpass_infill.mdl","unexpected underpass insert")
+    if m.id=="mrnickert_ultimate_metro::/surface_underpass.mdl" then
+     assert(level==0 and y==center and not underpasses[y],"one complete underpass per platform")
+     same(t,{1,0,0,0,0,1,0,0,0,0,1,0,length/2-20,y,0.25-1.1,1})
+     underpasses[y]=true
+    elseif id=="side" or id=="shared" then
      assert((id=="shared")==(center==0))
      local a,b=x,x+20*t[1]
      local low,high=y-center-2.5*t[6],y-center+2.5*t[6]
      assert(a>=0 and b<=length and low>=-2.500001 and high<=2.500001)
      assert(clear(a,b,low,high),"creator deck covers a stair mouth")
+     assert(level==1 or b<=length/2-20+1e-6 or a>=length/2+20-1e-6,"creator floor overlays the native deck")
      area[center]=(area[center] or 0)+(b-a)*(high-low)
     elseif id=="outerroof" or id=="innerroof" then
      assert((id=="innerroof")==(center==0) and y==center)
@@ -405,7 +413,8 @@ local function customKit()
     end
    end
    for _,y in ipairs({-13,0,13}) do
-    near(area[y],length*5-(level==1 and 18*2.4 or 2*3.25*2))
+    assert((underpasses[y]==true)==(level==0),"check side and island underpasses")
+    near(area[y] or 0,length*5-(level==1 and 18*2.4 or 40*5))
     assert(roofs[y]==length/20 and shelters[y]==1)
    end
   end

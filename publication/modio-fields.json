@@ -1,8 +1,8 @@
 {
   "name": "Ultimate Light Rail",
   "summary": "Build surface, underground and elevated light rail stations, including reversing terminus stations.",
-  "version": "2.0.0",
-  "revision": 84,
+  "version": "2.0.1",
+  "revision": 85,
   "modId": "mrnickert_ultimate_metro",
   "suggestedSlug": "ultimate-light-rail",
   "homepage": "https://github.com/MrNickert/ultimate-light-rail",
@@ -16,11 +16,11 @@
     "Depot"
   ],
   "initialVisibility": "Hidden / Private while reviewing",
-  "primaryFile": "ultimate-light-rail-2.0.0.zip",
+  "primaryFile": "ultimate-light-rail-2.0.1.zip",
   "developerKit": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip",
   "exampleMod": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip",
   "creatorHub": "https://mrnickert.github.io/ultimate-light-rail/landing/",
-  "linkStatus": "Core-only 2.0.0 upload preparation. The Creator Hub provides the current kit and examples separately. The developerKit and exampleMod fields retain legacy URLs. Remote availability has not been newly checked.",
+  "linkStatus": "Core-only 2.0.1 upload preparation. The Creator Hub provides the current kit and examples separately. The developerKit and exampleMod fields retain legacy URLs. Remote availability has not been newly checked.",
   "mediaStatus": "Selected promotional cover and illustrated API overview, followed by two authentic gameplay captures. Artwork and screenshots are labelled separately.",
   "yearBoundaryTest": "Pending user confirmation: 1924 unavailable, 1925 available, with automatic menu refresh.",
   "logoImage": "_metadata/0.png",
@@ -31,7 +31,7 @@
     "_metadata/4.png"
   ],
   "richDescription": "_metadata/description.html",
-  "inGameValidation": "In-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. The earlier 2–4–4 SDK test used local validation revision 1 and Core revision 82. The R2 deck and stairs passed a visual check on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. The cargo prototype loaded and unloaded goods on Surface, Elevated and Underground. In revision 84, the Cargo platform visuals and corrected Combined track count passed in-game checks. Automated checks passed for 359 configurations. Visual confirmation of the latest furniture placement, a combined-service save and reload, final Mod Hub validation and upload remain pending.",
+  "inGameValidation": "Arcspan revision 8 showed visible stairs with Core 85-R1 in game. Simulations covered 20 Arcspan and 30 configurable v1 cases. Earlier checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. The earlier 2–4–4 SDK test used local validation revision 1 and Core revision 82. The R2 deck and stairs passed a visual check on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. The cargo prototype loaded and unloaded goods on Surface, Elevated and Underground. In revision 84, the Cargo platform visuals and corrected Combined track count passed in-game checks. Automated checks passed for 359 configurations. Visual confirmation of the latest furniture placement, a combined-service save and reload, final Mod Hub validation and upload remain pending.",
   "nativeDescriptionHtml": "modhub-description.html",
   "localLandingPage": "landing/index.html",
   "modioContentPreview": "modio-preview.html"

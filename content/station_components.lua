@@ -136,25 +136,9 @@ function M.variableHead(models,platform,x,minY,maxY)
  return true
 end
 
-local function fitUnderpass(models,model,platform)
- local t=model.transf
- local x,y,z=t[13],t[14],0 -- Surface modules use the local track plane.
- models[#models+1]={id=PREFIX.."surface_underpass_stairs.mdl",transf=t}
- -- The terrain cutout is wider than the two visible stair mouths.
- local firstStart,firstEnd,secondStart,secondEnd=13.75,17,23,26.25
- fitLength(models,platform,x,y,z,firstStart)
- fitLength(models,platform,x+firstEnd,y,z,secondStart-firstEnd)
- fitLength(models,platform,x+secondEnd,y,z,40-secondEnd)
- for _,side in ipairs({-1,1}) do
-  local stripY=y+side*1.75
-  fitLength(models,platform,x+firstStart,stripY,z,firstEnd-firstStart,1.5)
-  fitLength(models,platform,x+secondStart,stripY,z,secondEnd-secondStart,1.5)
- end
-end
+-- 85-R1: keep the complete native 40 m floor and stairs together on both v1 paths.
 function M.variableUnderpass(models,platform,t)
- if type(platform)~="table" or not platform.scaleLength or not platform.scaleWidth then return false end
- fitUnderpass(models,{transf=t},platform.model)
- return true
+ return false
 end
 
 local function fitPlatformRun(models,source,index,platform,L)
@@ -225,10 +209,6 @@ function M.apply(result,spec,components)
    end
    if keep and type(platform)=="table" and m.id==PREFIX.."surface_head_tile.mdl" then
     hasHeadTiles=true
-    keep=false
-   end
-   if fitWidth and m.id==PREFIX.."surface_underpass.mdl" then
-    fitUnderpass(models,m,platform.model)
     keep=false
    end
    if keep and type(platform)=="table" and m.id==PLATFORM then

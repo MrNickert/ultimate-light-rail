@@ -1,4 +1,8 @@
-# Validation status — 2.0.0 · revision 84
+# Validation status — 2.0.1 · revision 85
+
+## Surface underpass stairs
+
+The owner confirmed visible stairs in Arcspan revision 8 with Core 85-R1. Simulations covered 20 Arcspan configurations and 30 configurable v1 layouts. Surface Through underpasses used the complete native assembly with no extra platform floor over the openings. The simulations found no change to passenger routes. The in-game confirmation covers stair visibility in Arcspan only.
 
 ## Cargo, Combined and platform furniture
 

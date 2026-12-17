@@ -223,8 +223,8 @@ return function(resource)
   end
  end
  end
- -- Automatic fitting uses the same model for straight platforms, open
- -- surrounds and heads. Exercise the native fallback with width disabled.
+ -- Automatic fitting keeps the complete 40 m native underpass even when
+ -- a kit allows width scaling. Elevated surrounds and heads still use the kit.
  local autoPlatform="test_kit::/repeatable_platform.mdl"
  local stairsId="mrnickert_ultimate_metro::/surface_underpass_stairs.mdl"
  local nativeUnderpassId="mrnickert_ultimate_metro::/surface_underpass.mdl"
@@ -266,9 +266,16 @@ return function(resource)
     local strips={{},{}}
     for _,model in ipairs(auto.subconstructions[1].models) do
      local t=model.transf
-     if model.id==stairsId then
+     assert(model.id~=stairsId and model.id~="mrnickert_ultimate_metro::/surface_underpass_infill.mdl",
+      "do not split the native underpass or overlay its floor")
+     if model.id==nativeUnderpassId then
       count.stairs=count.stairs+1
-      equal(t,legacyStairs[t[14]],"stair visual uses the native origin")
+      equal(t,legacyStairs[t[14]],"native module retains its exact transform")
+      assert(t[13]==x0 and math.abs(t[14])==6.5)
+      legacyStairs[t[14]]=nil
+      if t[14]>0 then
+       for _,segments in ipairs(strips) do segments[#segments+1]={x0,x0+40} end
+      end
      elseif model.id==autoPlatform then
       assert(t[11]==1 and t[15]==(elevated and 12 or 0))
       if t[2]>0 then
@@ -279,6 +286,7 @@ return function(resource)
       elseif kind=="through" or elevated then
        local x,y,finish=t[13],math.abs(t[14]),t[13]+20*t[1]
        local half=2.5*t[6]
+       assert(elevated or finish<=x0+1e-8 or x>=x0+40-1e-8,"kit floor overlaps the complete underpass")
        for _,mouth in ipairs(mouths) do
         if x<mouth[2]-1e-8 and finish>mouth[1]+1e-8 then
          assert(y+half<=6.5-width+1e-8 or y-half>=6.5+width-1e-8,"floor intersects a stair mouth")
@@ -294,14 +302,14 @@ return function(resource)
         end
        end
       end
-     elseif model.id==nativeUnderpassId or model.id=="mrnickert_ultimate_metro::/surface_platform.mdl" then
+     elseif model.id=="mrnickert_ultimate_metro::/surface_platform.mdl" then
       count.native=count.native+1
      end
     end
     assert(count.native==0)
     assert(count.head==(kind=="terminus" and 1 or 0))
     assert(count.stairs==((not elevated and kind=="through") and 2 or 0))
-    assert(count.strip==(elevated and 4 or kind=="through" and 8 or 0))
+    assert(next(legacyStairs)==nil and count.strip==(elevated and 4 or 0))
     if elevated or kind=="through" then
      for _,segments in ipairs(strips) do
       covers(segments,elevated and (kind=="terminus" and -30 or -10) or 0,
@@ -370,5 +378,5 @@ return function(resource)
    design={apiVersion=1,id="invalid_fit",components=bad}},{},{seed=42})
   assert(not ok,"reject invalid fitting options")
  end
- print("PASS: component contract, Arcspan fit, automatic platform surrounds and heads, original underpass fallback, and identical functional output.")
+ print("PASS: component contract, Arcspan fit, elevated surrounds and heads, intact native underpasses and identical functional output.")
 end

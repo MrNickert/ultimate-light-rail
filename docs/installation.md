@@ -1,4 +1,4 @@
-# Installation — Ultimate Light Rail 2.0.0 · revision 84
+# Installation — Ultimate Light Rail 2.0.1 · revision 85
 
 1. For a manual installation, close TF3 and extract the Core ZIP into your local mod directory or Steam `staging_area`. Check that `mrnickert_ultimate_metro` appears directly inside that directory.
 2. Enable **Ultimate Light Rail** and load your save.
