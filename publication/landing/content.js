@@ -14,7 +14,7 @@ window.HUB = {
   network: [
     { title: "Ground", body: "Fan out from a double track into a busy terminus. Core fits the approach switches to the platform layout.", alt: "Three trams at a ground-level terminus with a fan of switches in the foreground." },
     { title: "Elevated", body: "Take the line above street traffic. Elevated platforms sit 12 m above ground, with space below for roads and pedestrian access.", alt: "A tram approaches a raised station between high-rise buildings above a road junction." },
-    { title: "Underground", body: "Stack up to four levels at 18 m intervals. Each level keeps two tracks and can turn independently.", alt: "Two underground lines cross at different depths beneath a shared station entrance." },
+    { title: "Underground", body: "Stack up to four two-track levels at 18 m intervals. The built-in Underground Interchange offers Compact, Plaza and Central Hall entrances.", alt: "Two underground lines cross at different depths beneath a shared station entrance." },
     { title: "Interchange", body: "Connect lines at different heights in one station. Passengers can change platforms without leaving the station.", alt: "An elevated line crosses a ground-level line at Skyfold on the edge of the city." },
     { title: "Light Rail Track", body: "In Single or Double, start at each open Tram Track end and join on Light Rail Track. Finishing on Tram Track may miss the snap.", alt: "A tram follows a fenced double track past a green signal on a curve outside the city." },
     { title: "Light Rail Tools", body: "Add or remove fences, place railway signals and find compatible signals from other mods in the same menu.", alt: "The Light Rail Tools menu shows a fence, a railway signal and additional signal designs." },

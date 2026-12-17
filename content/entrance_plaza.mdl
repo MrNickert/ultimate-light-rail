@@ -1,0 +1,18 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={lightSourceList={lights={
+   {mode="DISCARD",type="PARALLEL",meshId="entrance_plaza",lightId="",mask=1,invertMask=false,
+    angleMax=360,backFaceLit=true,color={1,0,0},strength=10,radius=2,
+    fromTime=0,toTime=24,visibleFrom=-1,visibleTo=-1,length=10.10,width=4.10,
+    transf={1,0,0,0,0,1,0,0,0,0,1,0,0.00,-7.00,0,1}},
+   {mode="DISCARD",type="PARALLEL",meshId="entrance_plaza",lightId="",mask=1,invertMask=false,
+    angleMax=360,backFaceLit=true,color={1,0,0},strength=10,radius=2,
+    fromTime=0,toTime=24,visibleFrom=-1,visibleTo=-1,length=10.10,width=4.10,
+    transf={1,0,0,0,0,1,0,0,0,0,1,0,0.00,6.00,0,1}}
+  }}},boundingInfo={bbMin={-16.000000,-16.000000,-4.050000},bbMax={16.000000,16.000000,4.610000}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="entrance_plaza",
+   mesh="mrnickert_ultimate_metro::/entrance_plaza.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+  }}}}}}
+end

@@ -2,6 +2,7 @@ local stationApi=require "mrnickert_ultimate_metro::/station_api_v1.lua"
 local concourse=require "mrnickert_ultimate_metro::/underground_concourse_util.lua"
 local geometry=require "mrnickert_ultimate_metro::/underground_geometry.lua"
 local interchange=require "mrnickert_ultimate_metro::/interchange_util.lua"
+local entrance=require "mrnickert_ultimate_metro::/interchange_entrance.lua"
 local levels=require "mrnickert_ultimate_metro::/underground_levels.lua"
 local LENGTHS={40,60,80,100,120}
 local DEFAULT_ANGLES={1,3,2,4}
@@ -69,7 +70,10 @@ function data()
      levels.trackZ(-i)+6,levels.trackZ(-i-1)+6,side)
    end
   end
-  if not fourLevels then interchange.addStreetEntrance(result,params) end
+  if not fourLevels and not entrance.add(result,tonumber(params.entranceType)) then
+   -- Older constructions do not carry the new choice. Preserve their original entrance.
+   interchange.addStreetEntrance(result,params)
+  end
   return result
  end}
 end

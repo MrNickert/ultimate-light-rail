@@ -1,10 +1,10 @@
-# Design constraints — Ultimate Light Rail 2.0.1
+# Design constraints — Ultimate Light Rail 2.1.0
 
 Station approaches use the tram traffic system. Light Rail Track uses the native railway builder. ULR supplies crossovers and reversing layouts while TF3 handles route planning.
 
 API v1 keeps track and pedestrian geometry under Core control. Classic profiles have two tracks per level. The configurable profile offers one to six tracks on one Surface or Elevated level. Both public APIs serve passengers. The built-in Cargo and Combined stations reuse Core layouts internally.
 
-The underground station uses a fixed native hall; surface and elevated stations support custom 20m components. Elevated stations have a structural deck and central street access. Space for a separately placed bus stop is decoration; the core does not create an integrated functional bus stop.
+The built-in Underground Interchange offers three entrance types for the same underground layers. Entrance size changes pedestrian access and leaves platform capacity and both Station APIs unchanged. The ordinary underground station uses a fixed native hall. Surface and elevated stations support custom 20 m components. Elevated stations have a structural deck and central street access. Space for a separately placed bus stop is decoration; the core does not create an integrated functional bus stop.
 
 A dedicated Light Rail menu keeps bundled stations and third-party designs together. The UI uses native replacement mechanisms and internal recipe/tool integration. Compatibility with every other UI mod is not guaranteed.
 

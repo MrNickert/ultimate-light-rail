@@ -14,6 +14,10 @@ function data()
    values={"40 m","60 m","80 m","100 m","120 m"},defaultIndex=3,uiType="Button",
    displayMode="Horizontal",checkEnabledScript=enabled}
  end
+ -- Append to keep the nine existing configuration rows in their original order.
+ params[#params+1]={postConstructionModifiable=true,key="entranceType",name=_("LR_INTERCHANGE_ENTRANCE_TYPE"),
+  values={_("LR_INTERCHANGE_COMPACT"),_("LR_INTERCHANGE_PLAZA"),_("LR_INTERCHANGE_HALL")},
+  defaultIndex=1,uiType="Button",displayMode="Horizontal"}
  return {
   undergroundView=true,
   availability={yearFrom=1925,yearTo=0},

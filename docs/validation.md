@@ -1,4 +1,8 @@
-# Validation status — 2.0.1 · revision 85
+# Validation status — 2.1.0 · revision 86
+
+## Underground Interchange entrances
+
+QA simulated 240 Underground Interchange configurations. In game on 86c, the owner confirmed that grass no longer showed through the entrance and that pedestrian connections worked. A slightly jagged sidewalk edge was accepted. This check did not cover every entrance change or save and reload combination.
 
 ## Surface underpass stairs
 
