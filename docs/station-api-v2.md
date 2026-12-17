@@ -1,6 +1,6 @@
 # Station API v2
 
-Station API v2 supports passenger stations only. The Cargo and Combined stations in Core revision 84 are built-in constructions. The API exposes no freight terminal or cargo track settings.
+Station API v2 supports passenger stations only. Core introduced the built-in Cargo and Combined stations in revision 84. The API exposes no freight terminal or cargo track settings.
 
 Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, level frames, entrances and passenger paths. The original profiles require platform walking lines. A Ground or Elevated layer with `layout` can derive them automatically. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
 

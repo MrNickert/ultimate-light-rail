@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.0.1 restores missing stairs at surface underpasses in stations with custom platforms, including Arcspan. The central 40 m uses native paving so the stairs stay visible. No Arcspan update is required.

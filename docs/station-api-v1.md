@@ -1,6 +1,6 @@
 # Station API v1 — Ultimate Light Rail
 
-Station API v1 supports passenger stations only. The Cargo and Combined stations in Core revision 84 are built-in constructions. The API exposes no freight terminal or cargo track settings.
+Station API v1 supports passenger stations only. Core introduced the built-in Cargo and Combined stations in revision 84. The API exposes no freight terminal or cargo track settings.
 
 The public API builds tram-based passenger stations. `buildStation()` builds one station at one level. [`buildInterchange()`](multi-level-stations.md) builds one station with multiple connected levels. The core owns geometry, the transport network, terminals, entrances and pedestrian routes; a design supplies visual components.
 
@@ -142,6 +142,8 @@ The core applies the same road snapping to built-in and add-on stations. Surface
 ## Designs and helpers
 
 A design contains `apiVersion=1`, a lowercase `id` and exactly one of `components` or `assets`. Prefer `components` for new designs. The [component guide](asset-kit-v1.md) covers longitudinal fitting, opt-in width fitting for platforms, and overrides for elevated stair strips and Terminus heads.
+
+On Surface Through stations with an underpass, Core revision 85 keeps the native stairs and the central 40 m of paving together. Both `buildStation()` and `buildConfigurableStation()` reserve this section even when `scaleLength` and `scaleWidth` are enabled. A 40 m platform uses native paving throughout. On longer platforms, custom paving can continue on either side.
 
 - `getContract()`: module length, platform dimensions, supported components, logical levels and fixed layout responsibilities.
 - `getDefaultKit()`: fresh context-dependent default selections.

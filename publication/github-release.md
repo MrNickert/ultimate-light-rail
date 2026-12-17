@@ -1,78 +1,12 @@
-# Ultimate Light Rail 2.0.0 — release draft
+# Ultimate Light Rail 2.0.1 · revision 85
 
-## Revision 84
+Ultimate Light Rail 2.0.1 restores missing stairs at surface underpasses in stations with custom platforms, including Arcspan. The central 40 m uses native paving so the stairs stay visible. No Arcspan update is required.
 
-Light Rail Cargo Station handles goods on every track. Light Rail Combined Station lets passenger and freight services share a station on separate tracks. Select the total track count first, then choose how many of the highest-numbered tracks carry freight. Four tracks with one cargo track give passengers tracks 1–3 and goods track 4.
-
-- Surface and Elevated support 1–6 tracks for Cargo and 2–6 for Combined. Underground uses one two-track level. Combined assigns one track to each service there.
-- Through Combined stations automatically include turnback switches for access from both directions.
-- Freight platforms use a dedicated loading surface. Passenger furniture is spaced along variable-length Surface and Elevated platforms, clear of the stair openings.
-
-Both stations are built into Core. Station APIs v1 and v2 and the Layout Explorer continue to support passenger stations only.
-
-## Revision 83
-
-Ultimate Light Rail 2.0.0 brings one to six tracks to modular v1 stations, independent Ground and Elevated layouts to fixed v2 interchanges, and an interactive Creator Hub. Double placement now supports starting both rails at an open ULR Tram Track end. Light Rail Tools and dedicated filters remain available.
-
-When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across these joins remains unverified.
-
-## Revision 82
-
-Ultimate Light Rail 1.5.0 adds a dedicated Tools menu for fences, native railway signals and compatible signal mods. Light Rail filters separate ULR services from ordinary trams and trains in line management, vehicle management and statistics.
-
-## Revision 81
-
-Ultimate Light Rail 1.4.1 adds Simplified Chinese UI and corrects door orientation at terminus stations and through stations with Turnback while preserving stop positions. Native-style contact wires and hangers align station connections with Tram Track, including Arcspan. Forward-only routes remain unchanged; existing compatibility and Station API contracts are preserved.
-
-## Revision 80
-
-- Separate **Tram Track** and **Light Rail Track** entries with new icons and previews.
-- Native TRACK Light Rail supports continuous Single/Double building, 5 m Double centers and native railway signals.
-- Light Rail starts without automatic fences. Revision 80 offered manual fences in Rail Tools. Revision 82 moves the fence to **Light Rail > Tools**. Original Tram and station fence options remain available.
-
-Nick accepted the integrated functionality and latest icons and previews in game.
-
-Manual fences do not guarantee clean contours at splits or junctions. Mixed STREET/TRACK endpoint connections are not promised. Double placement uses separate native commands and does not guarantee atomic Undo. Existing compatibility promises and Station API v1/v2 contracts remain unchanged.
-
-## Revision 78
-
-Ultimate Light Rail 1.3.0 adds a public multi-level station builder to Station API v1. Add-on creators can combine levels with separate designs and platform lengths into one station with shared passenger routes. Existing station add-ons remain compatible.
-
-## Revision 73
-
-Ultimate Light Rail 1.2.2 adds a dedicated Light Rail filter to the line manager. It shows lines serving Ultimate Light Rail stations or compatible add-on stations. Light Rail lines also remain available under the standard Tram filter.
-
-## Revision 70
-
-Ultimate Light Rail 1.2.1 improves road snapping for stations. Surface through stations align along the platform side, and surface termini snap at the end plaza. Elevated stations can align parallel or perpendicular to the road. The Underground Interchange entrance stays aligned with the street when the first level rotates.
-
-## Revision 68
-
-Surface through stations can now use paved pedestrian crossings at both platform ends. Choose Crossing under Platform access to replace the stairs with level access between platforms. Underpass remains the default.
-
-## Revision 66
-
-Platform capacity now scales with platform length at 35 waiting passengers per 20 m per track. Each Interchange layer uses its own platform length.
-
-## Revision 65
-
-- Added the configurable Underground Interchange with up to four layers and internal transfers.
-- Added optional Turnback crossovers to both ends of through stations.
-- Station API v1 and the existing example mod retain their public contract.
-
-- Dedicated Light Rail construction menu with the native tram depot, fenced track and registered stations in one searchable catalogue.
-- Surface, underground and elevated stations; through and reversing terminus layouts.
-- Two platform tracks and 40/60/80/100/120m platform lengths.
-- Integrated terminus crossovers and pedestrian access using native game assets.
-- Bundled stations and public light rail track available from 1925.
-- Public Station API v1, shared menu helper and modular 20m component interface.
-- English documentation, standalone API examples and a developer kit.
-
-API v1 updates and extensions remain backward compatible with the documented contract. Breaking changes will use a new API version alongside v1.
+This fix applies to both Station API v1 builders. Custom paving can continue outside the underpass section. Elevated stations, termini and at-grade crossings keep their existing layouts. The update requires no changes to station parameters or mod dependencies.
 
 ## Downloads
 
-- **Players:** `ultimate-light-rail-2.0.0.zip` — the complete main mod, including its construction UI.
+- **Players:** `ultimate-light-rail-2.0.1.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
 The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example provides a starting point for connecting platforms across three levels. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
