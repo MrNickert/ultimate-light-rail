@@ -1,5 +1,13 @@
 # Validation status — 2.1.2 · revision 88
 
+## Revision 89 test build
+
+The published revision 88 remains unchanged. These checks are pending in TF3.
+
+- The test build removes the deprecated `line_util.filterLine` hook and retains the native `filterLineCarriers` filter. In the managers and Statistics, switch between Light Rail and Tram. Confirm that each shows the expected lines and vehicles, then clear the filter to restore the full list.
+- Zoom in and out across 180 m for Plaza and 230 m for Central Hall. Each distant model extends to 1,500 m. Check for sudden gaps or flicker at the transition and inspect the stairs and glass up close. The near meshes are unchanged.
+- Run Mod Hub validation. Expect zero errors and only the five base-game texture warnings. Record the actual result.
+
 ## Underground Interchange glass textures
 
 The Compact, Plaza and Central Hall entrances now use two shared 64 × 64 glass textures. This resolves six Mod Hub validation errors while keeping the glass material settings unchanged. Station layouts, pedestrian routes and both Station APIs are unchanged.

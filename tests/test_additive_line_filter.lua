@@ -8,7 +8,7 @@ local function nativeCopy(value)
  return result
 end
 
-local function harness(readOnly, tableMode)
+local function harness(readOnly, tableMode, noLegacy)
  local currentRecipe = 'LineManagerActionButtons'
  local stats = {
   createCarrierCategoryFilter = function(categories, kind, get, transform, extra)
@@ -40,20 +40,28 @@ local function harness(readOnly, tableMode)
   end,
   areCarriersContainedInTransportModes = function() return true end,
  }
- local lines = {filterLine = function(carriers, entity)
+ local function nativeMatches(carriers, entity)
   for _,carrier in ipairs(carriers)do
    local actual=(entity==5 or entity==7)and 'rail'or entity==8 and 'road'or 'tram'
    if carrier==actual then return true end
   end
   return false
- end}
- local carrierApi = {filterLineCarriers=engineBinding(function(carriers,entity)return lines.filterLine(carriers,entity)end),
+ end
+ local carrierApi = {filterLineCarriers=engineBinding(nativeMatches),
  isLineCompatibleWithAnyCarrier = engineBinding(function(entity, carriers, flag)
   assert(flag == false)
-  return lines.filterLine(carriers, entity)
+  return nativeMatches(carriers, entity)
  end)}
  if readOnly then
   carrierApi = setmetatable({}, {__index = carrierApi, __newindex = function() error('read-only') end})
+ end
+ -- TF3 line_util.filterLine forwards to the current engine binding. Native
+ -- bulk checks are independent and never re-enter this deprecated helper.
+ local lines = {}
+ if not noLegacy then
+  function lines.filterLine(carriers, entity)
+   return carrierApi.filterLineCarriers(carriers, entity)
+  end
  end
  local byComponent = {
   LINE = {
@@ -100,7 +108,10 @@ local function harness(readOnly, tableMode)
    end
    if path=='::/gui/main/builtin.lua'then return builtin end
    if path:find('statistics_react_util', 1, true) then return stats end
-   if path:find('line_util', 1, true) then return lines end
+   if path:find('line_util', 1, true) then
+    assert(not noLegacy, 'deprecated line utility is unavailable')
+    return lines
+   end
    return react
   end,
   api = {
@@ -124,7 +135,9 @@ local function harness(readOnly, tableMode)
 end
 
 local adapter, stats, lines, carrierApi, setRecipe = harness()
+local originalForwarder=lines.filterLine
 assert(adapter.install() and adapter.install())
+assert(lines.filterLine==originalForwarder,'must not patch the deprecated native forwarder')
 local categories = {{carrier = 'road'}, {carrier = 'foreign'}, {carrier = 'tram'}, {carrier = 'rail'}}
 local state = {category = {[4] = true}, search = 'City', onlyVisible = true}
 local function get() return state end
@@ -166,6 +179,26 @@ setRecipe('LineManagerActionButtons')
 assert(draw('Vehicles').categories == categories)
 assert(stats.createCarrierCategoryFilter({{carrier = 'road'}}, 'Lines', get, transform).categories[2] == nil)
 
+do
+ local modern,s,legacy,native=harness(false,nil,true)
+ assert(modern.install() and modern.install() and legacy.filterLine==nil)
+ for _,case in ipairs({
+  {active={ulrOnly=true},yes={1,3,5},no={2,7,8}},
+  {active={[3]=true,ulrOnly=false},yes={2},no={1,3,5,7,8}},
+  {active={[4]=true,ulrOnly=false},yes={7},no={1,2,3,5,8}},
+  {active={[1]=true,ulrOnly=true},yes={1,3,5,8},no={2,7}},
+ })do
+  local selected=s.getCarrierFilterFromCategories(categories,case.active)
+  for _,id in ipairs(case.yes)do
+   assert(native.filterLineCarriers(selected,id) and native.isLineCompatibleWithAnyCarrier(id,selected,false))
+  end
+  for _,id in ipairs(case.no)do
+   assert(not native.filterLineCarriers(selected,id) and not native.isLineCompatibleWithAnyCarrier(id,selected,false))
+  end
+ end
+ assert(native.filterLineCarriers({'tram'},1) and native.filterLineCarriers({'rail'},5))
+ assert(not native.filterLineCarriers({'rail'},1) and native.isLineCompatibleWithAnyCarrier(1,{'tram'},false))
+end
 local disabled, untouchedStats = harness(true)
 local original = untouchedStats.createCarrierCategoryFilter
 local installed, reason = disabled.install()

@@ -23,20 +23,30 @@ with zipfile.ZipFile(args.game / "base/content/stations/shared.zip") as native:
     assert "asphalt_01.tmat" in paving and "sand_02.tmat" not in paving
 
 
-def mesh(name, half):
+def mesh(name, half, far=False):
     source = (content / (name + ".msh")).read_text()
     buf = (content / (name + ".msh.blob")).read_bytes()
+    if far:
+        assert len(buf) <= 256 * 1024, (name, len(buf))
     cursor = 0
+    streams = []
+    sizes = []
     counts = {}
     triangles = []
     for key, offset, count, dim in re.findall(r"(position|normal|uv0)=\{offset=(\d+),count=(\d+)(?:,numComp=(\d+))?\}", source):
         offset, count = int(offset), int(count)
-        assert cursor == offset
+        assert cursor == offset and count > 0
+        streams.append(key)
+        sizes.append(count)
         cursor += count
         if dim:
             array = list(struct.iter_unpack("<"+dim+"f", buf[offset:cursor]))
             assert all(math.isfinite(x) for vertex in array for x in vertex)
             counts[key] = len(array)
+            if key == "normal":
+                assert all(abs(math.dist(n, (0, 0, 0))-1) < .001 for n in array)
+            if key == "uv0":
+                assert all(0 <= v <= 1 for uv in array for v in uv)
             if key == "position":
                 points = array
                 for axis in (0,1):
@@ -50,6 +60,9 @@ def mesh(name, half):
             assert all(max(i) < counts[key] for i in indices)
             if key == "position":
                 triangles.extend(tuple(points[i] for i in ids) for ids in indices)
+    assert streams == ["position", "normal", "uv0"] * 3, name
+    for start in (3, 6):
+        assert len(set(sizes[start:start+3])) == 1, (name, sizes)
     assert cursor == len(buf) and triangles
     return triangles
 
@@ -77,6 +90,29 @@ def flight(triangles, x, y, z, dx, dy, run, rise):
     return steps+1
 
 
+def verify_lods(stem, half, mask_count):
+    model = (content / (stem + ".mdl")).read_text()
+    metadata, lods = model.split("lods=")
+    assert re.findall(r'mode="DISCARD",type="PARALLEL",meshId="([^"]+)"', metadata) == [stem]*mask_count
+    ranges = re.findall(r"visibleFrom=([\d.]+),visibleTo=([\d.]+)", lods)
+    assert len(ranges) == 2
+    (start, switch), (resume, end) = [[float(v) for v in interval] for interval in ranges]
+    assert start == 0 < switch == resume < end == 1500
+    prefix = "mrnickert_ultimate_metro::/"
+    materials = [prefix+"entrance_solid.mtl", prefix+"entrance_glass.mtl"]
+    for part, suffix in zip(lods.split("visibleFrom=")[1:], ("", "_lod1")):
+        assert re.findall(r'name="([^"]+)"', part) == ["RootNode", stem], stem
+        assert re.findall(r'mesh="([^"]+)"', part) == [prefix+stem+suffix+".msh"]
+        assert re.findall(r'"([^"]+\.mtl)"', part) == materials
+    far = mesh(stem + "_lod1", half, far=True)
+    near_bytes = (content / (stem+".msh.blob")).stat().st_size
+    far_bytes = (content / (stem+"_lod1.msh.blob")).stat().st_size
+    assert far_bytes < near_bytes
+    print(f"PASS: {stem} continuous LODs, switch at {switch:g} m, {len(far)} far triangles, {far_bytes} bytes")
+
+
+verify_lods("entrance_plaza",16,2)
+verify_lods("entrance_hall",24,4)
 compact=mesh("entrance_compact",8)
 plaza=mesh("entrance_plaza",16)
 hall=mesh("entrance_hall",24)

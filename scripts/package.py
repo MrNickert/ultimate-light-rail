@@ -143,6 +143,9 @@ CONTENT.update({'content/gui/ulr_builder/shared.lua','content/gui/ulr_builder/ch
 CONTENT.update({"content/"+name for name in ("ulr_rail_visual_height.lua","ulr_rail_fence.mdl","ulr_rail_tram_underlay.mtl","ulr_rail_invisible_sleeper.mtl","ulr_rail_transparent.tga")})
 CONTENT.update(f"content/entrance_{kind}.{ext}" for kind in ("compact", "plaza", "hall")
                for ext in ("mdl", "msh", "msh.blob"))
+DISTANT_MESHES = {f"content/entrance_{kind}_lod1.msh" for kind in ("plaza", "hall")}
+CONTENT.update(DISTANT_MESHES)
+CONTENT.update(name + ".blob" for name in DISTANT_MESHES)
 CONTENT.update(f"content/entrance_{name}" for name in (
     "solid.mtl", "glass.mtl", "solid_alb.dds", "solid_mga.dds", "glass_albo.dds", "glass_mga.dds"))
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
@@ -151,12 +154,17 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 88
+assert mod["revision"] == 89
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100
 actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "content").rglob("*") if p.is_file()}
 assert actual == CONTENT, f"Unexpected or missing runtime files: {actual ^ CONTENT}"
+for mesh in DISTANT_MESHES:
+    size = (ROOT / (mesh + ".blob")).stat().st_size
+    assert 0 < size <= 256 * 1024, f"Invalid distant mesh size for {mesh}: {size} bytes"
+    model = (ROOT / mesh.replace("_lod1.msh", ".mdl")).read_text(encoding="utf-8")
+    assert mod["modId"] + "::/" + mesh.removeprefix("content/") in model, f"Missing distant mesh in model: {mesh}"
 
 def check_entrance_glass(name, data, codec, block_bytes):
     assert len(data) >= 128 and data[:4] == b"DDS ", f"Invalid glass DDS: {name}"
