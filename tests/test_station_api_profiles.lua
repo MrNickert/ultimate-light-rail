@@ -1,3 +1,4 @@
+local streetAccess=assert(loadfile('tests/station_street_access.lua'))()
 local function main()
 -- Same engine boundary as test_variable_station_layouts.lua. Station operations
 -- come from the public APIs and the installed game supplies construction helpers.
@@ -150,6 +151,11 @@ local function checkFixed(layer,expected)
  local description=v2.describeLayout(spec.layers)[1]
  local r=v2.buildFixedStation(spec,{},{ulrTrackCount=2,ulrPlacement=1})
  same(spec,before)
+ local doors=0
+ for _,lane in ipairs(r.subconstructions[1].laneLists) do
+  if lane.linkable and lane.transportModes[1]=="PERSON" then doors=doors+1 end
+ end
+ assert(doors==1,"v2 must expose only the authored entrance")
  local layout=layer.layout
  local n=layout.tracks
  local stops=inspect(r,n,layer.level,layer.platformLength,layout.connections or 1,layer.operation)
@@ -542,6 +548,7 @@ for level=0,1 do
       layout={tracks=n,connections=connections,platforms=island and "island" or "standard"}}
      checkFixed(spec,expected)
      local r=modular(level,n,island,connections,operation,index)
+     streetAccess(r.subconstructions[1],n,island,length,level==1,operation=="terminus",false,false)
      local stops=inspect(r,n,level,length,connections,operation)
      for i,y in ipairs(expected) do point(stops[i],{length/2,y,level*12}) end
      cases=cases+1

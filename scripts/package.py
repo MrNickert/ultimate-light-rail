@@ -150,7 +150,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 86
+assert mod["revision"] == 87
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

@@ -18,7 +18,7 @@ No automatic station rebuild, migration, command or save editing is introduced.
 The [v1 configurable builder](station-api-v1.md#player-configurable-stations)
 and [v2 fixed layouts](station-api-v2.md#fixed-layouts-with-one-to-six-tracks)
 also use the shared planner. Both opt-in routes use it even for two tracks.
-The original API entry points and profiles retain their two-track behaviour.
+The original API entry points and profiles retain their two-track layouts.
 In v2, Ground and Elevated can each opt into their own layout in one fixed
 station. Original two-track profiles can share the station with those layouts.
 Every underground level keeps its original two-track profile.
@@ -63,7 +63,29 @@ adjust the frontage setback to their footprint. Tram ports retain free/snap
 end nodes for post-placement network connections and maxNodeSnapAngle=0 during
 construction, including elevated bridge approaches.
 
+### Pedestrian connections in the revision 87 test build
+
+**Connections** controls track groups at each open end. Core places pedestrian
+entrances automatically, including for configurable Station API v1 stations.
+
+- Surface Through (with or without Turnback) and Terminus stations have three
+  street links per outside platform, one near each end and one in the middle.
+  The classic two-track Through layout already provides these links.
+- When a Through layout has no outside platform on the placement side, it
+  keeps its separate access via the crossing or stair plaza. Termini keep
+  their head entrance. An island alone adds no street link across the tracks.
+- Standalone Elevated stations also connect the opposite side of the
+  ground-level plaza to the shared stair passage.
+
+The primary placement snap stays in place. Mixed interchanges and Underground
+stations keep their existing entrances. Station API v2 creators continue to
+define their own street connections in `access.entrances`.
+
 ## Validation
+
+Revision 87 still needs an in-game check with two parallel streets. Verify
+that pedestrians can reach every passenger platform from each connected
+sidewalk, then save and reload to check the routes and line assignments.
 
 See [revision 84 validation](validation.md) for Cargo, Combined and platform furniture. The results below cover earlier profiles.
 

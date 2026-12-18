@@ -153,7 +153,7 @@ for n=1,6 do for island=1,2 do
    local t=m.transf;assert(t[13]==82.5 and t[5]==-1 and t[1]==0 and math.abs(t[11]-0.25/1.1)<1e-8,'same native physical head model')
    head=true
   end end
-  for _,lane in ipairs(sub.laneLists)do if lane.transportModes[1]=='PERSON'and lane.linkable then
+  for _,lane in ipairs(sub.laneLists)do if lane.transportModes[1]=='PERSON'and lane.linkable and lane.nodes[#lane.nodes][1][1]==85 then
    assert(lane.nodes[1][1][1]==81.5 and lane.nodes[#lane.nodes][1][1]==85,'same native inside-to-public-end head lane')
    public=true
   end end
