@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.1.2"
+VERSION = "2.1.3"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",

@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.1.3 adds simpler distant models for Plaza and Central Hall while preserving their close-up appearance. It also removes a deprecated line filter. Together these changes resolve three Mod Hub warnings.
