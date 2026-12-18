@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.1.2 fixes six Mod Hub validation errors by resizing the shared glass textures for Compact, Plaza and Central Hall to 64 × 64 pixels. Glass material settings and station functionality remain unchanged.

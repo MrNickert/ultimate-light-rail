@@ -1,4 +1,10 @@
-# Validation status — 2.1.1 · revision 87
+# Validation status — 2.1.2 · revision 88
+
+## Underground Interchange glass textures
+
+The Compact, Plaza and Central Hall entrances now use two shared 64 × 64 glass textures. This resolves six Mod Hub validation errors while keeping the glass material settings unchanged. Station layouts, pedestrian routes and both Station APIs are unchanged.
+
+Mod Hub reported zero errors and eight warnings. Five refer to texture formats in the base game, two concern the mesh size at the lowest level of detail for Plaza and Central Hall, and one flags the deprecated `line_util.filterLine` function.
 
 ## Pedestrian access
 

@@ -3,10 +3,11 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -150,17 +151,31 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 87
+assert mod["revision"] == 88
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100
 actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "content").rglob("*") if p.is_file()}
 assert actual == CONTENT, f"Unexpected or missing runtime files: {actual ^ CONTENT}"
 
+def check_entrance_glass(name, data, codec, block_bytes):
+    assert len(data) >= 128 and data[:4] == b"DDS ", f"Invalid glass DDS: {name}"
+    size, flags, height, width, pitch, _, levels = struct.unpack_from("<7I", data, 4)
+    assert size == 124 and flags & 0x20000, f"Missing glass DDS mip header: {name}"
+    assert struct.unpack_from("<II4s", data, 76) == (32, 4, codec), f"Invalid glass format: {name}"
+    assert width == height and width >= 64 and width & (width - 1) == 0, f"Invalid glass size: {name}"
+    assert levels == width.bit_length(), f"Incomplete glass mip count: {name}"
+    sizes = [max(1, (width >> i) // 4) ** 2 * block_bytes for i in range(levels)]
+    assert pitch == sizes[0] and len(data) == 128 + sum(sizes), f"Invalid glass mip data: {name}"
+
 payload = {}
 keys = set()
 for name in FILES:
     data = (ROOT / name).read_bytes()
+    if name == "content/entrance_glass_albo.dds":
+        check_entrance_glass(name, data, b"DXT5", 16)
+    elif name == "content/entrance_glass_mga.dds":
+        check_entrance_glass(name, data, b"DXT1", 8)
     assert not data.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM: {name}"
     text = "" if name.endswith((".tga", ".blob", ".png", ".dds")) else data.decode("utf-8")
     assert name == name.lower() and " " not in name
