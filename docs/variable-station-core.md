@@ -63,7 +63,7 @@ adjust the frontage setback to their footprint. Tram ports retain free/snap
 end nodes for post-placement network connections and maxNodeSnapAngle=0 during
 construction, including elevated bridge approaches.
 
-### Pedestrian connections in the revision 87 test build
+### Pedestrian connections in revision 87
 
 **Connections** controls track groups at each open end. Core places pedestrian
 entrances automatically, including for configurable Station API v1 stations.
@@ -83,9 +83,7 @@ define their own street connections in `access.entrances`.
 
 ## Validation
 
-Revision 87 still needs an in-game check with two parallel streets. Verify
-that pedestrians can reach every passenger platform from each connected
-sidewalk, then save and reload to check the routes and line assignments.
+In revision 87, the owner confirmed pedestrian access from both parallel streets on four- and six-track Surface stations with underpasses and level crossings. The in-game checks also passed for Terminus, standalone Elevated stations, Arcspan and saving and reloading.
 
 See [revision 84 validation](validation.md) for Cargo, Combined and platform furniture. The results below cover earlier profiles.
 

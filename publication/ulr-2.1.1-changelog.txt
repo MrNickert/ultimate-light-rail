@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.1.1 fixes pedestrian access on both sides of Surface stations with outside platforms. Termini keep their head entrance, and standalone Elevated stations now connect to both sides of the plaza. Configurable Station API v1 stations also benefit from the fix.

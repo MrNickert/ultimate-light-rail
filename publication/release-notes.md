@@ -1,4 +1,14 @@
-# Ultimate Light Rail 2.1.0
+# Ultimate Light Rail 2.1.1
+
+## Revision 87
+
+Passengers can now enter a Surface station from either adjacent street when both sides have an outside platform. Each outside platform has three pedestrian connections. Passengers can reach the other platforms through the station’s underpass or level crossings.
+
+Termini keep their head entrance and gain side access wherever there is an outside platform. Standalone Elevated stations also open onto the opposite side of the plaza below the tracks.
+
+Configurable Station API v1 stations inherit the fix. Station API v2 creators retain control of their entrances. Existing station settings and API requirements are unchanged.
+
+## Ultimate Light Rail 2.1.0
 
 ## Revision 86
 
