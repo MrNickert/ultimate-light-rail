@@ -191,7 +191,8 @@ local function furniture(ctx,p,index)
     shelterX=(c-12)/2
     seatX,binX=c+13+(c-14)*.3,c+13+(c-14)*.7
    end
-  elseif not ctx.options.terminus then
+  elseif not ctx.options.terminus or #p.tracks==1 then
+   -- The centre of an outside Terminus platform is now a public gate.
    shelterX,seatX,binX=c/2,c*1.4,c*1.7
   end
   if shelterX then
@@ -212,7 +213,7 @@ local function furniture(ctx,p,index)
  place(kit.lights,nil,ctx.L-6,p.y)
  local shelter=p.modules and p.modules.shelter
  if type(shelter)=="table" or (ctx.H==0 and (ctx.L>=60 or not ctx.holes[index])) then
-  local x=(type(shelter)=="table" or ctx.hasRoof) and 7 or 3
+  local x=(type(shelter)=="table" or ctx.hasRoof or (ctx.H==0 and #p.tracks==1)) and 7 or 3
   place(shelter,stop,x,p.y)
  end
 end
@@ -291,19 +292,13 @@ function M.build(ctx)
    end
   end
   if ctx.spec.fence then
-   for _,y in ipairs({ctx.plan.minY,ctx.plan.maxY})do
-    if ctx.options.terminus or ctx.metroAccess then G.fence(ctx,0,ctx.L,y,ctx.F)
-    else
+   for _,side in ipairs({-1,1})do
+    local y=side<0 and ctx.plan.minY or ctx.plan.maxY
+    if ctx.outer[side] or (ctx.crossing and side<0) then
      local c=ctx.L/2
-     -- Keep the central street access open as well as the existing end or
-     -- stair-landing gaps. Split runs instead of hiding individual panels.
-     if tonumber(ctx.params.ulrPlatformAccess)==2 then
-      G.fence(ctx,3,c-1.5,y,ctx.F);G.fence(ctx,c+1.5,ctx.L-3,y,ctx.F)
-     else
-      G.fence(ctx,0,c-1.5,y,ctx.F);G.fence(ctx,c+1.5,c+10.5,y,ctx.F)
-      G.fence(ctx,c+13.5,ctx.L,y,ctx.F)
-     end
-    end
+     G.fence(ctx,3,c-1.5,y,ctx.F)
+     G.fence(ctx,c+1.5,ctx.L-3,y,ctx.F)
+    else G.fence(ctx,0,ctx.L,y,ctx.F)end
    end
   end
  end

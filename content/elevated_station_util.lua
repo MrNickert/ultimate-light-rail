@@ -47,7 +47,7 @@ return function(capture,params,isThrough,L,fence,turnback)
  local sideStreet=tonumber(params.ulrStreetAlignment)==2
  local entryX,entryY=centre,-14
  if sideStreet then entryX,entryY=centre-PLAZA_HALF,-12.5 end
- -- A single public entrance branches below the tracks to both stairs.
+ -- The existing public entrance branches below the tracks to both stairs.
  local paths={}
  for i=1,vehicles do paths[#paths+1]=sub.laneLists[i] end
  for _,side in ipairs({-1,1}) do
@@ -69,6 +69,12 @@ return function(capture,params,isThrough,L,fence,turnback)
  entrance[#entrance+1]={centre,-6.5,GROUND}
  entrance[#entrance+1]={groundCross,-6.5,GROUND}
  paths[#paths+1]=lane(entrance,true)
+ -- Standalone stations also expose the far end of the ground passage.
+ -- Mixed interchanges own their shared entrance and circulation separately.
+ local plazaY0,plazaY1=-14,9
+ if not plazaJoin then
+  paths[#paths+1]=lane({{groundCross,6.5,GROUND},{groundCross,plazaY1,GROUND}},true)
+ end
  sub.laneLists=paths
  for i,terminal in ipairs(sub.station.terminals) do
   local index=vehicles+i-1
@@ -230,7 +236,6 @@ return function(capture,params,isThrough,L,fence,turnback)
  end
  -- Piers/crossbeams avoid the stairs and lower pedestrian cross-passage.
  local plazaX0,plazaX1=centre-PLAZA_HALF,centre+PLAZA_HALF
- local plazaY0,plazaY1=-14,9
  -- Keep the terrain transition outside the paving and inside the street setback.
  -- The level terrain meets the underside of the plaza slab at z=0.
  local terrainMargin=0.5
@@ -313,6 +318,7 @@ return function(capture,params,isThrough,L,fence,turnback)
  end
  sub.terrainAlignmentLists={{type="EQUAL",faces=pads,slopeLow=0.3,slopeHigh=0.6}}
  sub.station.catchmentAreas={{position={entryX,entryY,0},radius=200}}
+ if not plazaJoin then sub.station.catchmentAreas[2]={position={groundCross,plazaY1,0},radius=200} end
  -- Both approaches target the side of the street, one metre from the walking
  -- node. The side entrance uses the gap between consecutive pier rows.
  local frame={1,0,0,0,0,1,0,0,0,0,1,0,entryX,entryY-1,0,1}

@@ -27,7 +27,9 @@ return function(capture,params,spec)
   layout.platformCrossing=tonumber(config.ulrPlatformAccess)==2
   result=through(capture,config,layout)
  else
+  layout.sideGates=true
   result=decorate(terminus(capture,config,layout),layout)
+  require("mrnickert_ultimate_metro::/station_variable_access.lua").classicHead(result.subconstructions[1],length)
   result.edgeLists[1].params.type="mrnickert_ultimate_metro::/lightrail_station_approach.street_template"
  end
  if not fence then

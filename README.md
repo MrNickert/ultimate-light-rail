@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**Release 2.1.0 · mod revision 86 · Station APIs v1 and v2**
+**Release 2.1.1 · mod revision 87 · Station APIs v1 and v2**
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -35,6 +35,8 @@ Open **Light Rail**, between Road and Rail. The tram depot, **Tram Track**, **Li
 
 At a Combined station, **Tracks** counts all tracks. **Cargo tracks** reserves the highest-numbered tracks for freight and leaves at least one passenger track. With two tracks and one cargo track, track 1 serves passengers and track 2 serves cargo. With four tracks and two cargo tracks, tracks 3 and 4 serve cargo. Combined Through stations always use Turnback so both services can approach from either end. Other Through stations offer Turnback as an option.
 
+On Surface stations, each outside platform has three pedestrian connections to the adjacent street. A station with outside platforms on both sides can serve two parallel streets. Standalone Elevated stations have access from both sides of the plaza below the tracks. **Connections** controls track groups at each open end.
+
 UI translations cover English, Dutch and Simplified Chinese (`zh_CN`).
 
 | Setting | Choices |
@@ -55,7 +57,7 @@ Surface and Elevated offer one connection per open end for up to three tracks, u
 
 Bidirectional Terminus and Turnback lanes use a door-side correction that preserves the stop centre. Station catenary uses a 4.82 m contact wire and a 5.17 m support-arm underside above the local track base, with a 0.35 m isolator.
 
-Surface Through stations offer an underpass or crossings. Elevated tracks sit at +12 m above a central street entrance. Underground stations use a fixed hall with stairs to street level.
+Surface Through stations offer an underpass or crossings. Elevated tracks sit at +12 m above a shared entrance plaza. Underground stations use a fixed hall with stairs to street level.
 
 Underground stations use a maintenance base of **30,000** (about **$180,000/year at the previously tested settings**), matching the rebalanced vanilla underground stop. No separate cost mod is required for ULR stations. A saved, one-time migration updates player-owned bundled underground stations still using the previous base of 180,000. The migration also adjusts bundled elevated stations on the old default rate. It retains station geometry, lines and accrued charges. Already adjusted or nonstandard costs are skipped. Migration changes remain in the save after removing a mod; no automatic refunds or reversions are performed.
 

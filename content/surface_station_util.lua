@@ -79,11 +79,13 @@ return function(result,options)
    end
   else vehicles=vehicles+1 end
  end
- -- Existing shelters stay in their original positions, standing on the slabs.
+ -- Keep the legacy terminus unchanged. Only the configurable terminus
+ -- needs its shelter moved off the middle street entrance.
  for _,model in ipairs(models) do
   if model.id=="::/stations/street/small_stops/small_new.mdl" then
    model.transf[15]=floorHeight
-   if options.through then model.transf[13]=math.max(4,math.min(10,(L/2-20)/2)) end
+   if options.through then model.transf[13]=math.max(4,math.min(10,(L/2-20)/2))
+   elseif options.sideGates then model.transf[13]=L/2+5 end
   end
  end
  -- Keep the native gravel ground face below the two tram material layers. A flattened platform
@@ -109,7 +111,9 @@ return function(result,options)
    add("::/assets/buildings/res/grd_frn/bench_c_metal.mdl",x,side*7.7,floorHeight,facing)
    add("::/assets/buildings/com/misc/trashcan_c_01.mdl",math.min(x+3,L-2),side*8.2,floorHeight)
   end
-  for _,x in ipairs({6*L/80,28*L/80,52*L/80,74*L/80}) do
+  local thirdLamp=52*L/80
+  if options.sideGates then thirdLamp=math.max(thirdLamp,L/2+11.5) end
+  for _,x in ipairs({6*L/80,28*L/80,thirdLamp,74*L/80}) do
    add("::/assets/buildings/res/garden_lamp/garden_lamp_c_stand.mdl",x,side*8.7,floorHeight,
     side==1 and 0 or math.pi)
   end
@@ -152,7 +156,7 @@ return function(result,options)
    for _,point in ipairs(face) do if point[1]>L then point[1]=point[1]-5 end end
   end
  end
- sub.station.catchmentAreas[1].position[1]=L+1.5
+ sub.station.catchmentAreas[1].position[1]=options.sideGates and L+5 or L+1.5
  end
  for i=1,vehicles do
   track.addSurfaceVisuals(models,sub.laneLists[i],i)

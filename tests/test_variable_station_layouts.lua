@@ -1,3 +1,4 @@
+local streetAccess=assert(loadfile('tests/station_street_access.lua'))()
 local function main()
 local nativeMatrix={}
 local function identity() return setmetatable({1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1},nativeMatrix) end
@@ -102,6 +103,7 @@ local function check(params)
   assert(r.snapPoint.transf[1]==0 and r.snapPoint.transf[2]==-1 and r.snapPoint.transf[13]==L/2-11.5)
  else assert(r.snapPoint.transf[1]==1 and r.snapPoint.transf[13]==L/2)end
  assert(not r.snapPoint.transportModes and r.snapPoint.snapToBaseEdgeTypes[1]=="STREET")
+ streetAccess(sub,n,params.ulrIsland==2,L,H>0,params.stationType==2,(H>0 and params.ulrStreetAlignment or params.ulrPlatformAccess)==2,not options)
  local walking=graph(sub.laneLists,true)
  local entries={}
  for _,lane in ipairs(sub.laneLists)do if lane.transportModes[1]=="PERSON"and lane.linkable then entries[#entries+1]=visited(walking,lane.nodes[1][1])end end
@@ -124,8 +126,7 @@ local function check(params)
   for _,ref in ipairs(terminal.personNodes)do
    local p=sub.laneLists[ref[1]+1].nodes[ref[2]+1][1]
    assert(math.abs(p[3]-H-0.25)<1e-6)
-   local connected=false;for _,seen in ipairs(entries)do if seen[key(p)]then connected=true end end
-   assert(connected,"street entry cannot reach boarding node")
+   for _,seen in ipairs(entries)do assert(seen[key(p)],"street entry cannot reach boarding node")end
   end
   if plan then
    assert(rail.speedLimit==80)

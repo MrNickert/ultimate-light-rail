@@ -1,3 +1,4 @@
+local streetAccess=assert(loadfile('tests/station_street_access.lua'))()
 return function(resource)
  local poleClearance=assert(loadfile(arg[1].."/tram_pole_clearance.lua"))()
  local concrete=resource("elevated_concrete.mdl")
@@ -43,7 +44,7 @@ return function(resource)
    local surface=script.updateFn({}, {placement=2,stationType=kind,fence=fence,platformLength=index,seed=42})
    local sub=r.subconstructions[1]
    local vehicles=kind==1 and 2 or 4
-   assert(#sub.laneLists==vehicles+6 and #sub.station.terminals==2)
+   assert(#sub.laneLists==vehicles+7 and #sub.station.terminals==2)
    for i=1,vehicles do
     local a,b=sub.laneLists[i],surface.subconstructions[1].laneLists[i]
     assert(a.speedLimit==b.speedLimit and a.forwardOnly==b.forwardOnly and a.needsReservation==b.needsReservation)
@@ -72,7 +73,8 @@ return function(resource)
      graph[ak]=graph[ak] or {};graph[bk]=graph[bk] or {};graph[ak][bk]=true;graph[bk][ak]=true
     end
    end
-   assert(#public==1,"exactly one public entrance, no elevated street links")
+   assert(#public==2,"two ground entrances, no elevated street links")
+   streetAccess(sub,2,false,L,true,kind==2,alignment==2,true)
    local entry=public[1].nodes[1][1]
    local sideStreet=alignment==2
    assert(entry[1]==(sideStreet and L/2-10.5 or L/2) and entry[2]==(sideStreet and -12.5 or -14) and entry[3]==0.15)
@@ -252,5 +254,5 @@ return function(resource)
    end
   end end end
  end
- print("PASS: 40 elevated combinations; both road orientations, graded plaza and pier pads; unchanged vehicle geometry at +12m, exactly one central ground entrance reaches both platforms, 122 visible treads and two supporting waists, clear stair shafts, piers, bridge approaches and safety railings.")
+ print("PASS: 40 elevated combinations; both road orientations, graded plaza and pier pads; unchanged vehicle geometry at +12m, both ground entrances reach both platforms, 122 visible treads and two supporting waists, clear stair shafts, piers, bridge approaches and safety railings.")
 end

@@ -46,32 +46,7 @@ end
 local script=resource("light_rail_station.script.lua")
 local variable=require "mrnickert_ultimate_metro::/station_variable_config.lua"
 local network=require "mrnickert_ultimate_metro::/station_variable_network.lua"
-local menu=resource("station_variable_menu.script.lua")
-local function equal(a,b)
- if type(a)~=type(b)then return false end
- if type(a)~="table"then return a==b end
- for k,v in pairs(a)do if not equal(v,b[k])then return false end end
- for k in pairs(b)do if a[k]==nil then return false end end
- return true
-end
-local function key(p)return string.format("%.6f:%.6f:%.6f",p[1]+0,p[2]+0,p[3]+0)end
-local function graph(lanes,person)
- local g={}
- local function add(a,b)local k=key(a);g[k]=g[k]or {};g[k][key(b)]=true end
- for _,lane in ipairs(lanes)do if (lane.transportModes[1]=="PERSON")==person then
-  for i=1,#lane.nodes,2 do
-   local a,b=lane.nodes[i][1],lane.nodes[i+1][1]
-   add(a,b);if not lane.forwardOnly then add(b,a)end
-  end
- end end
- return g
-end
-local function visited(g,start)
- local seen,queue={},{key(start)}
- while #queue>0 do local p=table.remove(queue);if not seen[p]then seen[p]=true;for q in pairs(g[p]or {})do queue[#queue+1]=q end end end
- return seen
-end
-
+local streetAccess=assert(loadfile('tests/station_street_access.lua'))()
 local infill=resource('surface_underpass_infill.mdl');local area=0
 for _,child in ipairs(infill.lods[1].node.children)do local t=child.transf
  local x0,x1,y0,y1=t[13],t[13]+40*t[1],t[14]-2.5*t[6],t[14]+2.5*t[6]
@@ -81,7 +56,7 @@ for _,child in ipairs(infill.lods[1].node.children)do local t=child.transf
 end
 assert(math.abs(area-51)<1e-8,'complete centre floor and mouth surrounds')
 local cases=0
-for tracks=1,6 do for island=1,2 do for access=1,2 do for _,length in ipairs({1,3,5})do
+for tracks=1,6 do for island=1,2 do for access=1,2 do for _,length in ipairs({1,2,3,4,5})do
  local max=tracks<=3 and 1 or(tracks==4 and 2 or 3)
  for connections=1,max do
   local p={placement=2,stationType=1,platformLength=length,ulrTrackCount=tracks,ulrIsland=island,ulrPlatformAccess=access,ulrConnectionsFour=connections,ulrConnectionsSix=connections}
@@ -93,33 +68,33 @@ for tracks=1,6 do for island=1,2 do for access=1,2 do for _,length in ipairs({1,
    for _,m in ipairs(sub.models)do local t=m.transf
     if m.id=='mrnickert_ultimate_metro::/surface_underpass.mdl'then stairs=stairs+1;assert(t[13]==L/2-20 and math.abs(t[15]+0.85)<1e-8,'same native placement as standard two-track underpass')
     elseif m.id=='mrnickert_ultimate_metro::/surface_underpass_infill.mdl'then inserts=inserts+1;assert(t[13]==L/2-20 and t[15]==0)
-    elseif m.id=='mrnickert_ultimate_metro::/lightrail_fence.mdl'and t[13]>=0 and t[13]<=L then
-     local x0,x1=t[13]-.8*t[1],t[13]+.8*t[1]
-     assert(x1<=L/2-1.5+1e-6 or x0>=L/2+1.5-1e-6,'fence blocks the centre street access')
     end
    end
    if access==1 then
-    assert(#holes>0 and stairs==#holes and inserts==0,'every cutout uses one complete native underpass, without floor insert overlays')
+    assert(#holes>0 and stairs==#network.plan(opts).platforms and inserts==0,'every cutout uses one complete native underpass, without floor insert overlays')
+    for _,platform in ipairs(network.plan(opts).platforms) do
+     local matching=0
+     for _,hole in ipairs(holes) do
+      if hole[1][1]==L/2-10 and hole[3][1]==L/2+10 and
+       hole[1][2]==platform.y-1.6 and hole[3][2]==platform.y+1.6 then matching=matching+1 end
+     end
+     assert(matching==1,'one physical stair opening per platform')
+    end
     for _,h in ipairs(holes)do for _,f in ipairs(sub.groundFaces)do
      if f.modes[1].key~='::/infrastructure/shared/hole.gtex'then local a=f.face
       assert(math.min(h[2][1],a[2][1])-math.max(h[1][1],a[1][1])<1e-7 or math.min(h[3][2],a[3][2])-math.max(h[1][2],a[1][2])<1e-7,'ordinary terrain paint covers an underpass cutout')
      end
     end end
    else assert(#holes==0 and stairs==0 and inserts==0)end
-   local public=0
-   for _,lane in ipairs(sub.laneLists)do if lane.transportModes[1]=='PERSON'and lane.linkable then
-    public=public+1;assert(#lane.nodes==2,'street join should be one short perpendicular segment')
-    for _,node in ipairs(lane.nodes)do assert(node[1][1]==L/2 and node[1][3]==0.25,'public join must align with centre snap frame at native walking height')end
-    assert(lane.nodes[1][1][2]>lane.nodes[2][1][2],'public end faces the street')
-   end end
-   assert(public==1)
-   local g=graph(sub.laneLists,true)
-   local entry={L/2,(r.snapPoint.transf[14]+1)-2,0.25};local seen=visited(g,entry)
-   for _,terminal in ipairs(sub.station.terminals)do for _,ref in ipairs(terminal.personNodes)do assert(seen[key(sub.laneLists[ref[1]+1].nodes[ref[2]+1][1])],'street access lost a platform')end end
+   streetAccess(sub,tracks,island==2,L,false,false,access==2,false)
+   if not opts.island then
+    local plan=network.plan(opts)
+    assert(r.snapPoint.transf[14]==plan.minY-1,'retained street snap')
+   end
    cases=cases+1
   end
  end
 end end end end
-print('PASS: '..cases..' Ground Through layouts: complete native underpasses with original stair mouths and native floors, no terrain fill over holes, open centre fence gates, short perpendicular street joins and all boarding nodes reachable for Underpass/Crossing.')
+print('PASS: '..cases..' Ground Through layouts: complete native underpasses with original stair mouths and native floors, no terrain fill over holes, open street gates, short perpendicular street joins and all boarding nodes reachable for Underpass/Crossing.')
 end
 local ok,message=xpcall(main,debug.traceback);if not ok then print(message);os.exit(1)end

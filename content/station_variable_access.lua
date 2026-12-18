@@ -4,6 +4,43 @@ local underpass=require "mrnickert_ultimate_metro::/passenger_underpass_util.lua
 local snap=require "mrnickert_ultimate_metro::/station_placement_snap.lua"
 local metro=require "mrnickert_ultimate_metro::/station_variable_metro_access.lua"
 local M={}
+local function catchment(ctx,entry)
+ local areas=ctx.sub.station.catchmentAreas
+ areas[#areas+1]={position={entry[1],entry[2],0},radius=ctx.H>0 and 200 or 160}
+end
+-- Leave internal paths private. Only the short outward segment at a gate
+-- can link to the street. Append all new lanes after the waiting lanes.
+local function gate(ctx,x,edge,side)
+ local outside={x,edge+side*2,ctx.F}
+ local start=edge
+ if ctx.crossing and x~=ctx.L/2 and side<0 then
+  -- The native crossing already continues half a metre past the near edge.
+  start=edge-0.5
+ end
+ G.walk(ctx,{{x,start,ctx.F},outside},true)
+ catchment(ctx,outside)
+end
+local function sideAccess(ctx,side,edge,waitY)
+ local c=ctx.L/2
+ for _,x in ipairs({1.5,c,ctx.L-1.5})do
+  if x==c then
+   -- The native underpass already has an outer landing node here. A
+   -- straight walk to the waiting line would cut across its stair opening.
+   if not ctx.nativeUnderpassFloors then
+    G.walk(ctx,{{x,waitY,ctx.F},{x,edge,ctx.F}})
+   end
+  elseif not ctx.crossing then
+   -- Keep gates inside the approach fences. Reuse the original waiting
+   -- endpoints so saved terminal references and edge indices stay stable.
+   G.walk(ctx,{{x<c and 0 or ctx.L,waitY,ctx.F},{x,edge,ctx.F}})
+  end
+  gate(ctx,x,edge,side)
+ end
+end
+function M.classicHead(sub,length)
+ local ctx={sub=sub,L=length,H=0,F=0.25}
+ for _,side in ipairs({-1,1})do sideAccess(ctx,side,side*9,side*5.5)end
+end
 local function sorted(values)
  table.sort(values);local r={}
  for _,v in ipairs(values)do if #r==0 or math.abs(v-r[#r])>1e-8 then r[#r+1]=v end end
@@ -37,6 +74,7 @@ local function surfaceHead(ctx)
  ctx.head=true
 end
 local function crossings(ctx)
+ ctx.crossing=true
  local a,b=1.5,ctx.L-1.5
  wait(ctx,{0,a,ctx.L/2,b,ctx.L})
  local knots={ctx.plan.minY-0.5,ctx.plan.minY,ctx.plan.maxY}
@@ -74,14 +112,8 @@ local function crossings(ctx)
   end
  end
  local c,y=ctx.L/2,ctx.plan.minY-2
- ctx.entry={c,y,ctx.F}
- local first=ctx.plan.platforms[1]
- for _,p in ipairs(ctx.plan.platforms)do if p.y<first.y then first=p end end
- if first.y<ctx.plan.tracks[1].y then
-  -- Native-style short public join, perpendicular to the snapped street.
-  -- Enter the outside platform directly; transfers use its end crossings.
-  G.walk(ctx,{{c,ctx.plan.tracks[1].waitY,ctx.F},ctx.entry},true)
- else
+ if not ctx.outer[-1] then
+  ctx.entry={c,y,ctx.F}
   -- Island-only layouts need the end crossing to reach the first platform.
   -- Keep the long roadside corridor INTERNAL, with a separate short public join.
   local corridorY=ctx.plan.minY-0.5
@@ -100,11 +132,7 @@ local function surfaceUnderpass(ctx)
  local native=underpass(ctx.L)
  local cells={}
  for i,p in ipairs(ctx.plan.platforms)do cells[#cells+1]={y=p.y,index=i}end
- local first=ctx.plan.platforms[1]
- for _,p in ipairs(ctx.plan.platforms)do if p.y<first.y then first=p end end
- local firstTrack=ctx.plan.tracks[1].y
- local entryCell=first
- local needsMetro=first.y>firstTrack
+ local needsMetro=not ctx.outer[-1]
  local ys={}
  for _,cell in ipairs(cells)do
   local dy=cell.y+6.5
@@ -132,10 +160,6 @@ local function surfaceUnderpass(ctx)
  for _,t in ipairs(ctx.plan.tracks)do
   local p=ctx.plan.platforms[t.platform]
   G.walk(ctx,{{ctx.L/2+12,p.y+2.5,ctx.F},{ctx.L/2+12,t.waitY,ctx.F}})
- end
- if not needsMetro then
-  ctx.entry={ctx.L/2,ctx.plan.minY-2,ctx.F}
-  G.walk(ctx,{{ctx.L/2,entryCell.y+1,ctx.F},ctx.entry},true)
  end
  ctx.terrainOpenings={}
  for _,cell in ipairs(cells)do
@@ -168,13 +192,27 @@ local function elevated(ctx)
  local first=ctx.plan.platforms[1]
  for _,p in ipairs(ctx.plan.platforms)do if p.y<first.y then first=p end end
  G.walk(ctx,{ctx.entry,{crossX,y,0.15},{crossX,first.y,0.15}},true)
+ catchment(ctx,ctx.entry)
+ local opposite={crossX,ctx.plan.maxY+1,0.15}
+ G.walk(ctx,{ground[#ground],opposite},true)
+ catchment(ctx,opposite)
 end
 function M.build(ctx)
  ctx.holes={}
- if ctx.H>0 then elevated(ctx)
- elseif ctx.options.terminus then surfaceHead(ctx)
+ ctx.sub.station.catchmentAreas={}
+ if ctx.H>0 then return elevated(ctx)end
+ local tracks=ctx.plan.tracks
+ local first,last=tracks[1],tracks[#tracks]
+ ctx.outer={}
+ if ctx.plan.platforms[first.platform].y<first.y then ctx.outer[-1]=first end
+ if ctx.plan.platforms[last.platform].y>last.y then ctx.outer[1]=last end
+ if ctx.options.terminus then surfaceHead(ctx)
  elseif tonumber(ctx.params.ulrPlatformAccess)==2 then crossings(ctx)
  else surfaceUnderpass(ctx)end
- ctx.sub.station.catchmentAreas={{position={ctx.entry[1],ctx.entry[2],0},radius=ctx.H>0 and 200 or 160}}
+ if ctx.entry then catchment(ctx,ctx.entry)end
+ for _,side in ipairs({-1,1})do
+  local t=ctx.outer[side]
+  if t then sideAccess(ctx,side,side<0 and ctx.plan.minY or ctx.plan.maxY,t.waitY)end
+ end
 end
 return M

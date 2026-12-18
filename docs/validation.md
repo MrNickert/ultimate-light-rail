@@ -1,4 +1,8 @@
-# Validation status — 2.1.0 · revision 86
+# Validation status — 2.1.1 · revision 87
+
+## Pedestrian access
+
+In revision 87, the owner confirmed pedestrian access from both parallel streets on four- and six-track Surface stations with underpasses and level crossings. The in-game checks also passed for Terminus, standalone Elevated stations, Arcspan and saving and reloading.
 
 ## Underground Interchange entrances
 

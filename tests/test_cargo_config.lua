@@ -1,3 +1,4 @@
+local streetAccess=assert(loadfile('tests/station_street_access.lua'))()
 -- Run via scripts/test_cargo_config.py. Use real descriptors, checkEnabled
 -- callbacks and builders with the same game boundary as the passenger tests.
 local function main()
@@ -216,6 +217,12 @@ local function check(mixed)
   visuals(sub,expected,20*(p.platformLength or 3)+20,p)
   assert(#r.subconstructions==1 and #sub.station.terminals==n)
   same(r.edgeLists,other.edgeLists)
+  if p.placement~=1 then
+   local elevated=p.placement==3
+   local island=n>1 and p.ulrIsland==2
+   streetAccess(sub,n,island,20*(p.platformLength or 3)+20,elevated,p.stationType~=1,
+    (elevated and p.ulrStreetAlignment or p.ulrPlatformAccess)==2,n==2 and not island)
+  end
   same(sub.station.catchmentAreas,expected.station.catchmentAreas)
   assert(sub.station.catchmentAreas[1].radius>0)
   for j,lane in ipairs(expected.laneLists)do same(sub.laneLists[j],lane)end

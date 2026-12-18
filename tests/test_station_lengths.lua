@@ -75,7 +75,7 @@ return function(resource)
      graph[ak]=graph[ak] or {};graph[bk]=graph[bk] or {};graph[ak][bk]=true;graph[bk][ak]=true
     end
    end
-   assert(#public==(placement==1 and stationType==1 and 6 or 1))
+   assert(#public==(placement==1 and (stationType==1 and 6 or 7) or 1))
    for _,start in ipairs(public) do
     local seen,queue={},{start}
     while #queue>0 do
