@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**Release 2.1.1 · mod revision 87 · Station APIs v1 and v2**
+**Release 2.1.2 · mod revision 88 · Station APIs v1 and v2**
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
