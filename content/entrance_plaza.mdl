@@ -11,8 +11,12 @@ function data()
     transf={1,0,0,0,0,1,0,0,0,0,1,0,0.00,6.00,0,1}}
   }}},boundingInfo={bbMin={-16.000000,-16.000000,-4.050000},bbMax={16.000000,16.000000,4.610000}},
   collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
-  lods={{visibleFrom=0,visibleTo=1500,node={name="RootNode",transf=id,children={{
+  lods={{visibleFrom=0,visibleTo=180,node={name="RootNode",transf=id,children={{
    name="entrance_plaza",
    mesh="mrnickert_ultimate_metro::/entrance_plaza.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+  }}}},
+  {visibleFrom=180,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="entrance_plaza",
+   mesh="mrnickert_ultimate_metro::/entrance_plaza_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
   }}}}}}
 end

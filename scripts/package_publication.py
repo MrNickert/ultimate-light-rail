@@ -3,12 +3,12 @@ from pathlib import Path
 import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 pub=root/'publication'
-CORE_VERSION='2.1.2'
+CORE_VERSION='2.1.3'
 # Creator Hub downloads are built and published separately.
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==88
+assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==89
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
 assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
 assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'

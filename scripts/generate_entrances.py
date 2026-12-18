@@ -39,6 +39,7 @@ tact=material('Guidance','e1a845')
 wood=material('Oak','b48049')
 scene_objs={}
 surface_openings=[]
+distant=False
 def start(name,x):
  global group,offset,parts,angle,origin
  group=bpy.data.collections.new(name);sc.collection.children.link(group)
@@ -64,12 +65,15 @@ def pole(mat,p,q,r,n=8):
  geo(mat,[pt+x*cos(i*2*pi/n)+y*sin(i*2*pi/n) for pt in (a,b) for i in range(n)],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(reversed(range(n))),tuple(range(n,2*n))])
 def paving(w,d,holes,street=True):
  # Rectangles clip the actual floor slab. No transparent stair masking.
- if street:surface_openings.append(holes)
+ if street and not distant:surface_openings.append(holes)
  xs=sorted(set([-w/2,w/2]+[a[i]for a in holes for i in [0,1]]))
  ys=sorted(set([-d/2,d/2]+[a[i]for a in holes for i in [2,3]]))
  for u,v in zip(xs,xs[1:]):
   for a,b in zip(ys,ys[1:]):
    if any(x0<=u and v<=x1 and y0<=a and b<=y1 for x0,x1,y0,y1 in holes):continue
+   if distant:
+    box(tile[2],(u+v)/2,(a+b)/2,-.1725,v-u,b-a,.345)
+    continue
    box(grout,(u+v)/2,(a+b)/2,-.185,v-u,b-a,.32)
    for i in range(math.floor(u),ceil(v)):
     for j in range(math.floor(a),ceil(b)):
@@ -85,9 +89,14 @@ def paving(w,d,holes,street=True):
   geo(curb,pts,[(0,3,2,1),(4,5,6,7)]+[(i,(i+1)%4,(i+1)%4+4,i+4)for i in range(4)])
 def route(x,y,w,d):
  box(tact,x,y,.012,w,d,.024)
+ if distant:return
  for j in range(-2,3):
   box(tact,x+(.09*j if d>w else 0),y+(.09*j if w>d else 0),.032,.036 if d>w else w,d if d>w else .036,.018)
 def glassguard(x,y,nx,ny):
+ if distant:
+  geo(glass,[(x,y,.11),(nx,ny,.11),(nx,ny,1.08),(x,y,1.08)],[(0,1,2,3)])
+  box(rail,(x+nx)/2,(y+ny)/2,1.09,abs(nx-x)+.08,abs(ny-y)+.08,.08)
+  return
  L=math.hypot(nx-x,ny-y);N=ceil(L/1.6)
  for i in range(N):
   a=i/N;b=(i+1)/N
@@ -100,6 +109,11 @@ def stair(w,d,cover):
  y=-d/2;N=round((d-1)/.36);run=(d-1)/N;rise=min(.15,4.5/N)
  for i in range(N):
   z=-(i+1)*rise
+  if distant:
+   # Retain each tread and riser, omitting hidden faces and nosings.
+   pts=[(x,yy,zz) for yy,zz in ((y+i*run,z+rise),(y+i*run,z),(y+(i+1)*run,z)) for x in (-w/2,w/2)]
+   geo(step,pts,[(0,2,3,1),(2,3,5,4)])
+   continue
   box(step,0,y+(i+.5)*run,z-.105,w,run,.21)
   box(nos,0,y+(i+1)*run-.036,z+.004,w,.068,.01)
  box(tile[2],0,d/2-.5,-N*rise-.15,w,1,.3)
@@ -108,6 +122,7 @@ def stair(w,d,cover):
   box(wall,x-s*.043,0,-N*rise/2,.085,d,N*rise)
   box(bed,x+s*.125,0,.065,.25,d,.13)
   glassguard(x+s*.11,y,x+s*.11,d/2)
+  if distant:continue
   pole(rail,(x-s*.21,y,.9),(x-s*.21,d/2-1,.9-N*rise),.036)
   for i in range(0,N,4):
    z=.9-i*rise
@@ -125,12 +140,29 @@ def stair(w,d,cover):
   for s in (-1,1):
    for j in range(ceil(depth/4)+1):
     x=s*(width/2-.107);py=-depth/2+.13+(depth-.26)*j/ceil(depth/4)
+    if distant:
+     box(metal,x,py,1.65,.154,.154,3.26)
+     continue
     pole(metal,(x,py,.025),(x,py,3.28),.077,12)
     pole(rail,(x,py,.01),(x,py,.19),.122,12)
     pole(rail,(x,py,3.04),(x,py,3.23),.103,12)
 def vault(w,d,eave,rise,bays):
  m=24 if w>10 else 12;R=(w*w/4+rise*rise)/(2*rise)
+ if distant:m//=2
  profile=[(-w/2+w*i/m,eave+rise-R+sqrt(R**2-(-w/2+w*i/m)**2))for i in range(m+1)]
+ if distant:
+  # One curved glazing sheet. Keep every rib at the same spacing.
+  pts=[(x,y,z)for y in (-d/2,d/2) for x,z in profile]
+  geo(glass,pts,[(j,j+1,j+2+m,j+1+m)for j in range(m)])
+  for i in range(bays+1):
+   y=-d/2+i*d/bays
+   thick=(.135 if w>10 else .08)*(1.55 if i in (0,bays) else 1)
+   pts=[(x,y+dy*thick/2,z+dz*thick) for x,z in profile for dy,dz in [(-1,-1),(-1,.42),(1,.42),(1,-1)]]
+   geo(metal,pts,[(4*j+k,4*j+4+k,4*j+5+k,4*j+k+1)for j in range(m)for k in range(3)])
+  for s in (-1,1):box(metal,s*w/2,0,eave-.04,.155,d+.14,.21)
+  for i in range(3,m,3):
+   x,z=profile[i];box(edge,x,0,z,.045,d,.024)
+  return
  for i in range(bays+1):
   y=-d/2+i*d/bays
   if i<bays:
@@ -149,12 +181,14 @@ def vault(w,d,eave,rise,bays):
   x,z=profile[i]
   box(edge if w>10 else metal,x,0,z,.045 if w>10 else .019,d,.024)
 def txt(x,y,z,size,string):
+ if distant:return
  curve=bpy.data.curves.new('ULR','FONT');curve.body=string;curve.align_x='CENTER';curve.align_y='CENTER';curve.size=size;curve.resolution_u=2;curve.extrude=0;curve.materials.append(white)
  ob=bpy.data.objects.new('Wayfinding',curve);group.objects.link(ob)
  ob.location=(offset+origin[0]+x*cos(angle)-y*sin(angle),origin[1]+x*sin(angle)+y*cos(angle),z)
  ob.rotation_euler=(pi/2,0,angle)
 def sign(x,y):
  box(teal,x,y,1.49,.91,.27,2.95)
+ if distant:return
  box(rail,x,y,.16,.935,.285,.32);box(rail,x,y,2.98,.93,.295,.06)
  txt(x,y-.145,1.79,.325,'ULR')
  box(white,x,y-.144,2.29,.43,.018,.48);box(teal,x,y-.16,2.36,.355,.02,.22)
@@ -163,12 +197,19 @@ def sign(x,y):
   pole(white,(x,y-.16,2.52),(x+s*.119,y-.16,2.71),.012)
  pole(white,(x-.18,y-.16,2.71),(x+.18,y-.16,2.71),.012)
 def lamp(x,y):
+ if distant:
+  box(metal,x,y,1.9,.17,.17,3.8)
+  box(glow,x,y,4.205,.17,.17,.81)
+  return
  reserve_planting(x,y)
  pole(metal,(x,y,0),(x,y,3.8),.085,12)
  pole(glow,(x,y,3.8),(x,y,4.52),.084,12)
  pole(metal,(x,y,4.52),(x,y,4.61),.106,12)
  for s in (-1,1):pole(metal,(x+s*.082,y,3.8),(x+s*.082,y,4.56),.017,6)
 def bench(x,y,w,d):
+ if distant:
+  box(wood,x,y,.32,w,d,.39)
+  return
  for i in range(-2,3):
   box(wood,x+i*.118*(w<d),y+i*.118*(w>d),.47,w if w>d else .104,d if d>w else .104,.095)
  for s in (-1,1):
@@ -187,10 +228,12 @@ def plant(model,x,y,z,scale):
  u,v=origin
  green[key].append((model,u+x*cos(angle)-y*sin(angle),v+x*sin(angle)+y*cos(angle),z,scale))
 def tree(x,y,h):
+ if distant:return
  reserve_planting(x,y)
  plant("apple_01",x,y,.49,h/6.845)
 def planter(x,y,w,d):
  box(bed,x,y,.24,w,d,.48);box(soil,x,y,.48,w-.25,d-.25,.033)
+ if distant:return
  n=max(1,round(max(w,d)/1.44))
  for i in range(n):
   t=((i+.5)/n-.5)
@@ -294,6 +337,15 @@ def garden(x,y):
   frame(x+2.8*sin(a),y-2.8*cos(a),a)
   seat(0,0,2.38)
 def plaza():
+ if distant:
+  pole(bed,(0,0,.01),(0,0,.56),2.28,16)
+  pole(soil,(0,0,.56),(0,0,.57),2.11,16)
+  for i in range(5):
+   a=2*pi*i/5+pi/12
+   frame(2.8*sin(a),-2.8*cos(a),a)
+   bench(0,0,2.38,.58)
+  frame()
+  return
  garden(0,0)
  # Ring of outward-facing amenities and seating, inward-facing gates.
  for j in range(4):
@@ -337,8 +389,9 @@ def hall_roof():
  R=(HALF**2+RISE**2)/(2*RISE)
  def height(x):return EAVE+RISE-R+sqrt(R**2-x*x)
  for s in (-1,1):
-  for j in range(24):
-   a=-HALF+SIDE*j/24;b=-HALF+SIDE*(j+1)/24
+  segments=12 if distant else 24
+  for j in range(segments):
+   a=-HALF+SIDE*j/segments;b=-HALF+SIDE*(j+1)/segments
    geo(glass,[(a,s*HALF,EAVE),(b,s*HALF,EAVE),(b,s*HALF,height(b)),(a,s*HALF,height(a))],[(0,1,2,3)])
    if j and j%3==0:
     box(metal,a,s*HALF,(EAVE+height(a))/2,.09,.11,height(a)-EAVE)
@@ -351,57 +404,60 @@ for s in (-1,1):
  planter(s*6.28,.75,1.92,9.21)
 bench(-4.99,-1,.58,3.45);tree(-6.19,3.1,5.42);lamp(6.23,1.54)
 finish()
-start('02   Plaza   32 × 32 m',-15)
-# Preserve tree heights and the Hall paving pattern across footprint edits.
-state=rng.getstate()
-paving(32,32,[(-5,5,-9,-5),(-5,5,4,8)])
-rng.setstate(state)
-for _ in range(32*32-2*18*4):rng.choice(tile)
-frame(0,-7,-pi/2);stair(4,10,True);frame(0,6,pi/2);stair(4,10,True);frame()
-route(-10.5,-11.23,.5,8.94);route(10.5,10.81,.5,10.10)
-route(-7.8925,-7,4.715,.48);route(7.8925,6,4.715,.48)
-for s in (-1,1):
- planter(s*14,1.2,2.35,24)
- for y in [-7,1,9]:
-  bench(s*12.53,y,.58,3.16)
-  tree(s*14,y+1.8,rand(4.5,6.3))
- for y in (-12,5):lamp(s*13.92,y)
- sign(s*11.83,-12.56)
-planter(-3,13.95,19,2.35);bench(-2,12.41,4,.58);tree(-4,14,5.1);lamp(4,13.95)
-finish()
-start('03   Central Hall   48 × 48 m',30)
-a=VOID_W/2;b=VOID_L/2;c=RADIUS-a;d=RADIUS+a
-holes=[(-b,b,-d,-c),(-b,b,c,d),(-d,-c,-b,b),(c,d,-b,b)]
-assert all(sorted((r-l,u-d))==[VOID_W,VOID_L] for l,r,d,u in holes)
-paving(PLOT,PLOT,holes)
-for j in range(4):
- frame(0,0,j*pi/2)
- stop=23.70 if j==0 else 23.86
- route(13.5,-(stop+11.755)/2,.49,stop-11.755)
- route(8.895,-12,8.72,.49)
- stop=23.70 if j==3 else 23.86
- route((stop+13.745)/2,-13.5,stop-13.745,.49)
- sign(10.9,-18.48)
- # Leave the passenger connection and approach from the street clear.
- inset=1.6 if j==0 else 0
+def build_surface(suffix):
+ global holes
+ start('02   Plaza   32 × 32 m'+suffix,-15)
+ # Preserve tree heights and the Hall paving pattern across footprint edits.
+ state=rng.getstate()
+ paving(32,32,[(-5,5,-9,-5),(-5,5,4,8)])
+ rng.setstate(state)
+ for _ in range(32*32-2*18*4):rng.choice(tile)
+ frame(0,-7,-pi/2);stair(4,10,True);frame(0,6,pi/2);stair(4,10,True);frame()
+ route(-10.5,-11.23,.5,8.94);route(10.5,10.81,.5,10.10)
+ route(-7.8925,-7,4.715,.48);route(7.8925,6,4.715,.48)
  for s in (-1,1):
-  planter(s*5.35,-21.68+inset,9.24,2.54)
-  tree(s*7.7,-21.68+inset,5.1)
-  bench(s*4.35,-20.08+inset,3.5,.58)
-  lamp(s*1.6,-21.61+inset)
- planter(20.64,-20.64,4.62,4.62)
- tree(20.64,-20.64,6.45)
-frame();plaza();hall()
-finish()
-start('04   Central Hall   roof and gables',30)
-hall_roof()
-finish()
-start('05   Street flights • descending clockwise',30)
-for j in range(4):
- a=j*pi/2
- frame(RADIUS*sin(a),-RADIUS*cos(a),a+pi/2)
- stair(VOID_W,VOID_L,False)
-finish()
+  planter(s*14,1.2,2.35,24)
+  for y in [-7,1,9]:
+   bench(s*12.53,y,.58,3.16)
+   tree(s*14,y+1.8,rand(4.5,6.3))
+  for y in (-12,5):lamp(s*13.92,y)
+  sign(s*11.83,-12.56)
+ planter(-3,13.95,19,2.35);bench(-2,12.41,4,.58);tree(-4,14,5.1);lamp(4,13.95)
+ finish()
+ start('03   Central Hall   48 × 48 m'+suffix,30)
+ a=VOID_W/2;b=VOID_L/2;c=RADIUS-a;d=RADIUS+a
+ holes=[(-b,b,-d,-c),(-b,b,c,d),(-d,-c,-b,b),(c,d,-b,b)]
+ assert all(sorted((r-l,u-d))==[VOID_W,VOID_L] for l,r,d,u in holes)
+ paving(PLOT,PLOT,holes)
+ for j in range(4):
+  frame(0,0,j*pi/2)
+  stop=23.70 if j==0 else 23.86
+  route(13.5,-(stop+11.755)/2,.49,stop-11.755)
+  route(8.895,-12,8.72,.49)
+  stop=23.70 if j==3 else 23.86
+  route((stop+13.745)/2,-13.5,stop-13.745,.49)
+  sign(10.9,-18.48)
+  # Leave the passenger connection and approach from the street clear.
+  inset=1.6 if j==0 else 0
+  for s in (-1,1):
+   planter(s*5.35,-21.68+inset,9.24,2.54)
+   tree(s*7.7,-21.68+inset,5.1)
+   bench(s*4.35,-20.08+inset,3.5,.58)
+   lamp(s*1.6,-21.61+inset)
+  planter(20.64,-20.64,4.62,4.62)
+  tree(20.64,-20.64,6.45)
+ frame();plaza();hall()
+ finish()
+ start('04   Central Hall   roof and gables'+suffix,30)
+ hall_roof()
+ finish()
+ start('05   Street flights • descending clockwise'+suffix,30)
+ for j in range(4):
+  a=j*pi/2
+  frame(RADIUS*sin(a),-RADIUS*cos(a),a+pi/2)
+  stair(VOID_W,VOID_L,False)
+ finish()
+build_surface('')
 start('06   Open intermediate concourse • -2.85 m',30)
 paving(32,32,holes+[(-5,-1,-4,4),(1,5,-4,4)],street=False)
 for j in range(4):
@@ -475,12 +531,15 @@ def mtl(name,transparent):
 mtl('solid',False)
 mtl('glass',True)
 
+groups=list(scene_objs.values())
+distant=True
+build_surface(' LOD1')
+far_groups=list(scene_objs.values())[len(groups):]
 bpy.context.view_layer.update()
 deps=bpy.context.evaluated_depsgraph_get()
 identity='{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}'
 def vec(vals):return '{'+','.join('%.6f'%v for v in vals)+'}'
-def export(name,collections,openings):
- stem='entrance_'+name
+def mesh_data(stem,collections):
  attrs={k:{} for k in ('position','normal','uv0')}
  indices=[{k:[] for k in attrs}for _ in range(2)]
  for collection in collections:
@@ -521,6 +580,22 @@ def export(name,collections,openings):
  write(stem+'.msh','function data()\n return {vertexAttr={'+','.join(descriptors)+'},\n subMeshes={\n  '+',\n  '.join(subs)+'\n }}\nend\n')
  axes=list(zip(*attrs['position']))
  lo=vec([min(a)for a in axes]);hi=vec([max(a)for a in axes])
+ print(stem,len(attrs['position']),'points',len(blob),'bytes',lo,hi,[len(g['position'])//3 for g in indices],'triangles')
+ return lo,hi,len(blob)
+
+def export(name,collections,openings,far=None,switch=1500):
+ stem='entrance_'+name
+ lo,hi,_=mesh_data(stem,collections)
+ def lod(mesh,near,limit):
+  return '''{visibleFrom=%d,visibleTo=%d,node={name="RootNode",transf=id,children={{
+   name="%s",
+   mesh="%s%s.msh",materials={"%sentrance_solid.mtl","%sentrance_glass.mtl"},transf=id
+  }}}}'''%(near,limit,stem,prefix,mesh,prefix,prefix)
+ lods=[lod(stem,0,switch)]
+ if far:
+  _,_,size=mesh_data(stem+'_lod1',far)
+  assert size<=220*1024,(name,size)
+  lods.append(lod(stem+'_lod1',switch,1500))
  # Street station DISCARD masks use the child node name, X length, Y width.
  # Extend 5 cm under each edge of the tiled surface. No mask on lower floors.
  lights=[]
@@ -535,18 +610,15 @@ def export(name,collections,openings):
    %s
   }}},boundingInfo={bbMin=%s,bbMax=%s},
   collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
-  lods={{visibleFrom=0,visibleTo=1500,node={name="RootNode",transf=id,children={{
-   name="%s",
-   mesh="%s%s.msh",materials={"%sentrance_solid.mtl","%sentrance_glass.mtl"},transf=id
-  }}}}}}
+  lods={%s}}
 end
-'''%(identity,',\n   '.join(lights),lo,hi,stem,prefix,stem,prefix,prefix))
- print(stem,len(attrs['position']),'points',len(blob),'bytes',lo,hi,[len(g['position'])//3 for g in indices],'triangles')
+'''%(identity,',\n   '.join(lights),lo,hi,',\n  '.join(lods)))
 
-groups=list(scene_objs.values())
 rows=['-- Native models, local metres relative to the centre of each entrance.','return {']
 for i,name in enumerate(('compact','plaza','hall')):
- export(name,groups[i:i+1] if i<2 else groups[i:],surface_openings[i])
+ if name=='compact':export(name,groups[:1],surface_openings[i])
+ elif name=='plaza':export(name,groups[1:2],surface_openings[i],far_groups[:1],180)
+ else:export(name,groups[2:],surface_openings[i],far_groups[1:],230)
  rows.append(' '+name+'={')
  for model,x,y,z,scale in green['0'+str(i+1)]:
   rows.append('  {id="::/assets/vegetation/trees/%s/%s.mdl",x=%.4f,y=%.4f,z=%.4f,scale=%.4f},'%(model,model,x,y,z,scale))

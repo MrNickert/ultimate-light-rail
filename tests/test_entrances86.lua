@@ -18,9 +18,16 @@ return function(resource)
   local model=resource(id..".mdl")
   local lights=model.metadata.lightSourceList.lights
   assert(#lights==#cuts[kind])
-  for _,lod in ipairs(model.lods)do
+  local ranges=({{0,1500},{0,180,1500},{0,230,1500}})[kind]
+  assert(#model.lods==#ranges-1)
+  for index,lod in ipairs(model.lods)do
+   assert(lod.visibleFrom==ranges[index] and lod.visibleTo==ranges[index+1])
+   assert(#lod.node.children==1)
    local child=lod.node.children[1]
-   assert(child.name==id and child.mesh=="mrnickert_ultimate_metro::/"..id..".msh")
+   local prefix="mrnickert_ultimate_metro::/"
+   local suffix=index==1 and ".msh" or "_lod1.msh"
+   assert(child.name==id and child.mesh==prefix..id..suffix)
+   same(child.materials,{prefix.."entrance_solid.mtl",prefix.."entrance_glass.mtl"})
    for _,node in ipairs({lod.node,child})do
     same(node.transf,{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1})
    end

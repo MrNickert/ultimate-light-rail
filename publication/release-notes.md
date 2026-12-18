@@ -1,4 +1,12 @@
-# Ultimate Light Rail 2.1.2
+# Ultimate Light Rail 2.1.3
+
+## Revision 89
+
+Plaza and Central Hall now use simpler models when viewed from a distance. The close-up models are unchanged. Light Rail filtering uses the native `filterLineCarriers` function and no longer calls the deprecated `line_util.filterLine` function.
+
+The owner confirmed the Light Rail and Tram filters and the entrance model transitions in TF3 on revision 89. Mod Hub reported zero errors and five warnings, all related to base-game texture references.
+
+## Ultimate Light Rail 2.1.2
 
 ## Revision 88
 

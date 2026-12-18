@@ -60,14 +60,12 @@ function M.install()
  local react = ug_require '::/gui/main/react.lua'
  local builtin = ug_require '::/gui/main/builtin.lua'
  local stats = ug_require '::/gui/statistics/statistics_react_util.tl'
- local lines = ug_require '::/gui/line_vehicle_mgmt/line_util.tl'
  local native = api.engine.util.line
  local tram = api.type['enum'].Carrier.TRAM
  local rail = api.type['enum'].Carrier.RAIL
  local createFilter = stats.createCarrierCategoryFilter
  local getCarriers = stats.getCarrierFilterFromCategories
  local depotMatches = stats.areCarriersContainedInTransportModes
- local lineMatches = lines.filterLine
  local compatible = native.isLineCompatibleWithAnyCarrier
  local carrierMatches = native.filterLineCarriers
  -- Chain the existing constructor leaf, retaining the exported recipe function
@@ -85,7 +83,6 @@ function M.install()
   { 'statistics.createCarrierCategoryFilter', createFilter },
   { 'statistics.getCarrierFilterFromCategories', getCarriers },
   { 'statistics.areCarriersContainedInTransportModes', depotMatches },
-  { 'line_util.filterLine', lineMatches },
   { 'engine.util.line.isLineCompatibleWithAnyCarrier', compatible, true },
   { 'engine.util.line.filterLineCarriers', carrierMatches, true },
   { 'DataTable constructor leaf', dataTable },
@@ -126,9 +123,6 @@ function M.install()
   return filterLine(function(selection, id, ...)
    return compatible(id, selection, ...)
   end, carriers, entity, ...)
- end
- local function filterLineRow(carriers, entity, ...)
-  return filterLine(lineMatches, carriers, entity, ...)
  end
  local function filterNativeLine(carriers,entity,...)
   return filterLine(carrierMatches,carriers,entity,...)
@@ -219,7 +213,6 @@ function M.install()
  local hooks = {
   {native, 'isLineCompatibleWithAnyCarrier', compatible, compatibleWithFilter},
   {native, 'filterLineCarriers', carrierMatches, filterNativeLine},
-  {lines, 'filterLine', lineMatches, filterLineRow},
   {stats, 'areCarriersContainedInTransportModes', depotMatches, filterDepot},
   {stats, 'getCarrierFilterFromCategories', getCarriers, resolveCarriers},
   {stats, 'createCarrierCategoryFilter', createFilter, createControls},
