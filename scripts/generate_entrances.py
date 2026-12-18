@@ -431,8 +431,8 @@ def write(filename,text):
 def dds(filename,colors,opacity=None):
  # Solid 4x4 BC1/3 blocks. Standard complete DDS mip chain.
  alpha=opacity is not None
- w=256 if len(colors)>1 else 16
- h=16
+ # Leave the solid atlas intact. Glass also needs a usable half-size mip.
+ w,h=(256,16) if len(colors)>1 else (64,64)
  levels=w.bit_length()
  pitch=w*h*(1 if alpha else .5)
  header=struct.pack('<4s7I11I2I4s5I5I',b'DDS ',124,0xa1007,h,w,int(pitch),0,levels,*([0]*11),32,4,b'DXT5' if alpha else b'DXT1',*([0]*5),0x401008,0,0,0,0)
