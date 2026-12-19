@@ -1,6 +1,10 @@
-# Validation status — 2.1.3 · revision 89
+# Validation status — 2.2.0 · revision 90
 
-## Filters and distant entrance models
+## Revision 90 — Surface stations and editing
+
+The owner accepted the Surface passenger station designs, night lighting and revised Configure panel in TF3 during revision 90 testing. The owner also confirmed the construction button fix in build R6. Final Mod Hub validation for revision 90 is pending.
+
+## Revision 89 — Filters and distant entrance models
 
 Plaza and Central Hall now use simpler models when viewed from a distance. The close-up models are unchanged. Light Rail filtering uses the native `filterLineCarriers` function and no longer calls the deprecated `line_util.filterLine` function.
 

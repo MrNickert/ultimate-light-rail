@@ -213,6 +213,19 @@ local function check(mixed)
   orig.ulrTrackCount=n
   if mixed and p.stationType==1 then orig.turnback=2 end
   local other=base(orig)
+  if orig.placement==2 and orig.stationType==1 and orig.ulrIsland==2 and n>1 and orig.ulrPlatformAccess~=2 then
+   -- Freight retains the original entrance and walk graph. Passenger now uses Compact.
+   local native=require("mrnickert_ultimate_metro::/station_config_util.lua")({},orig)
+   same(other.edgeLists,native.edgeLists)
+   same(other.snapPoint,native.snapPoint)
+   local entry=0
+   for _,m in ipairs(r.subconstructions[1].models)do
+    assert(m.id~="mrnickert_ultimate_metro::/entrance_compact.mdl")
+    if m.id=="::/stations/street/underground_station/models/underground_station_surface.mdl" then entry=entry+1 end
+   end
+   assert(entry==1,"cargo must keep native entrance")
+   other=native
+  end
   local sub,expected=r.subconstructions[1],other.subconstructions[1]
   visuals(sub,expected,20*(p.platformLength or 3)+20,p)
   assert(#r.subconstructions==1 and #sub.station.terminals==n)

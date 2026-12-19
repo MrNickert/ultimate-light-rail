@@ -86,7 +86,7 @@ for tracks=1,6 do for island=1,2 do for access=1,2 do for _,length in ipairs({1,
      end
     end end
    else assert(#holes==0 and stairs==0 and inserts==0)end
-   streetAccess(sub,tracks,island==2,L,false,false,access==2,false)
+   streetAccess(sub,tracks,island==2,L,false,false,access==2,false,true)
    if not opts.island then
     local plan=network.plan(opts)
     assert(r.snapPoint.transf[14]==plan.minY-1,'retained street snap')

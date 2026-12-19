@@ -15,8 +15,10 @@ rand=rng.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 palette={}
+emission={}
 def material(name,col,rough=.52,metal=0,emit=0):
  m=bpy.data.materials.new(name)
+ if emit:emission[m]=emit
  palette[m]=(tuple(bytes.fromhex(col)),(round(255*metal),round(255*(1-rough)),255))
  return m
 glass=material('Glazing','86bcda',.12,.04)
@@ -171,6 +173,8 @@ def vault(w,d,eave,rise,bays):
   thick=(.135 if w>10 else .08)*(1.55 if i in (0,bays) else 1)
   pts=[(x,y+dy*thick/2,z+dz*thick) for x,z in profile for dy,dz in [(-1,-1),(1,-1),(1,.42),(-1,.42)]]
   geo(metal,pts,[(4*j+k,4*j+(k+1)%4,4*j+4+(k+1)%4,4*j+4+k) for j in range(m)for k in range(4)])
+  if i%2==1:
+   arch_strip(profile,y,thick)
   for s in (-1,1):
    box(rail,s*(w/2-.13),y,eave-.12,.2,.17,.13)
  for s in (-1,1):
@@ -180,6 +184,13 @@ def vault(w,d,eave,rise,bays):
  for i in (range(3,m,3) if w>10 else [3,6,9]):
   x,z=profile[i]
   box(edge if w>10 else metal,x,0,z,.045 if w>10 else .019,d,.024)
+def arch_strip(profile,y,depth):
+ # Recessed ribbon beneath the powder-coated rib, lit from either side.
+ for side in (-1,1):
+  pts=[(x,y+dy,z-depth-.008)for x,z in profile for dy in (-.032,.032)]
+  faces=[(2*j,2*j+2,2*j+3,2*j+1)for j in range(len(profile)-1)]
+  geo(glow,pts,faces if side==1 else [f[::-1]for f in faces])
+
 def txt(x,y,z,size,string):
  if distant:return
  curve=bpy.data.curves.new('ULR','FONT');curve.body=string;curve.align_x='CENTER';curve.align_y='CENTER';curve.size=size;curve.resolution_u=2;curve.extrude=0;curve.materials.append(white)
@@ -234,6 +245,9 @@ def tree(x,y,h):
 def planter(x,y,w,d):
  box(bed,x,y,.24,w,d,.48);box(soil,x,y,.48,w-.25,d-.25,.033)
  if distant:return
+ for s in (-1,1):
+  if w>d:box(glow,x,y+s*d/2,.345,w-.16,.015,.029)
+  else:box(glow,x+s*w/2,y,.345,.015,d-.16,.029)
  n=max(1,round(max(w,d)/1.44))
  for i in range(n):
   t=((i+.5)/n-.5)
@@ -396,14 +410,16 @@ def hall_roof():
    if j and j%3==0:
     box(metal,a,s*HALF,(EAVE+height(a))/2,.09,.11,height(a)-EAVE)
  frame()
-start('01   Compact   16 × 16 m',-44)
-paving(16,16,[(-2,2,-5,5)])
-stair(4,10,True)
-route(0,-6.6175,.49,2.165);sign(-3.52,-6.24)
-for s in (-1,1):
- planter(s*6.28,.75,1.92,9.21)
-bench(-4.99,-1,.58,3.45);tree(-6.19,3.1,5.42);lamp(6.23,1.54)
-finish()
+def build_compact(suffix):
+ start('01   Compact   16 × 16 m'+suffix,-44)
+ paving(16,16,[(-2,2,-5,5)])
+ stair(4,10,True)
+ route(0,-6.6175,.49,2.165);sign(-3.52,-6.24)
+ for s in (-1,1):
+  planter(s*6.28,.75,1.92,9.21)
+ bench(-4.99,-1,.58,3.45);tree(-6.19,3.1,5.42);lamp(6.23,1.54)
+ finish()
+if __name__ == '__main__':build_compact('')
 def build_surface(suffix):
  global holes
  start('02   Plaza   32 × 32 m'+suffix,-15)
@@ -457,38 +473,39 @@ def build_surface(suffix):
   frame(RADIUS*sin(a),-RADIUS*cos(a),a+pi/2)
   stair(VOID_W,VOID_L,False)
  finish()
-build_surface('')
-start('06   Open intermediate concourse • -2.85 m',30)
-paving(32,32,holes+[(-5,-1,-4,4),(1,5,-4,4)],street=False)
-for j in range(4):
- frame(0,0,j*pi/2)
- # Full-height perimeter to the underside of the upper slab.
- box(wall,0,-15.93,1.2525,31.86,.14,2.505)
- box(teal,0,-15.849,1.8,31.72,.02,.15)
- route(-5.8925,-12,3.785,.43)
- route(-8,-9.5,.43,5.43)
- if j%2==0:
-  route(-5.5,-7,4.57,.43)
- else:
-  route(-.5,-7,14.57,.43)
-for s in [-1,1]:
- frame(s*3,0,0 if s<0 else pi)
- stair(4,8,False)
- route(0,-5.875,.43,2.68)
-frame()
-finish()
-for o in group.objects:o.location.z=MEZZ
+if __name__ == '__main__':
+ build_surface('')
+ start('06   Open intermediate concourse • -2.85 m',30)
+ paving(32,32,holes+[(-5,-1,-4,4),(1,5,-4,4)],street=False)
+ for j in range(4):
+  frame(0,0,j*pi/2)
+  # Full-height perimeter to the underside of the upper slab.
+  box(wall,0,-15.93,1.2525,31.86,.14,2.505)
+  box(teal,0,-15.849,1.8,31.72,.02,.15)
+  route(-5.8925,-12,3.785,.43)
+  route(-8,-9.5,.43,5.43)
+  if j%2==0:
+   route(-5.5,-7,4.57,.43)
+  else:
+   route(-.5,-7,14.57,.43)
+ for s in [-1,1]:
+  frame(s*3,0,0 if s<0 else pi)
+  stair(4,8,False)
+  route(0,-5.875,.43,2.68)
+ frame()
+ finish()
+ for o in group.objects:o.location.z=MEZZ
 # TF3 static mesh. Counts and offsets in the mesh descriptor are bytes.
 # Constant UVs sample the centre of one 8 px palette stripe. This avoids
 # sampling an unrelated atlas island and works with either V orientation.
 def write(filename,text):
  (root/filename).write_text(text,encoding='utf8',newline='\n')
 
-def dds(filename,colors,opacity=None):
+def dds(filename,colors,opacity=None,size=None):
  # Solid 4x4 BC1/3 blocks. Standard complete DDS mip chain.
  alpha=opacity is not None
  # Leave the solid atlas intact. Glass also needs a usable half-size mip.
- w,h=(256,16) if len(colors)>1 else (64,64)
+ w,h=size or ((256,16) if len(colors)>1 else (64,64))
  levels=w.bit_length()
  pitch=w*h*(1 if alpha else .5)
  header=struct.pack('<4s7I11I2I4s5I5I',b'DDS ',124,0xa1007,h,w,int(pitch),0,levels,*([0]*11),32,4,b'DXT5' if alpha else b'DXT1',*([0]*5),0x401008,0,0,0,0)
@@ -508,10 +525,11 @@ def dds(filename,colors,opacity=None):
 
 solid=[m for m in palette if m!=glass]
 assert len(solid)<=32
-for k,suffix in enumerate(('alb','mga')):
- colors=[palette[m][k]for m in solid]
- dds('entrance_solid_'+suffix+'.dds',colors+[colors[-1]]*(32-len(colors)))
- dds('entrance_glass_'+('albo' if k==0 else 'mga')+'.dds',[palette[glass][k]],66 if k==0 else None)
+if __name__ == '__main__':
+ for k,suffix in enumerate(('alb','mga')):
+  colors=[palette[m][k]for m in solid]
+  dds('entrance_solid_'+suffix+'.dds',colors+[colors[-1]]*(32-len(colors)))
+  dds('entrance_glass_'+('albo' if k==0 else 'mga')+'.dds',[palette[glass][k]],66 if k==0 else None)
 
 prefix='mrnickert_ultimate_metro::/'
 def mtl(name,transparent):
@@ -528,27 +546,51 @@ def mtl(name,transparent):
  props.append('light_receiver={fragmentProperties={{lightMask=2,isLegacyMaterial=false}}}')
  kind='PHYS_TRANSPARENT' if transparent else 'PHYSICAL'
  write('entrance_'+name+'.mtl','function data()\n return {order=0,type="'+kind+'",params={\n  '+',\n  '.join(props)+'\n }}\nend\n')
-mtl('solid',False)
-mtl('glass',True)
+if __name__ == '__main__':
+ mtl('solid',False)
+ mtl('glass',True)
+ # Native PHYSICAL_NRML_MAP_LIGHT uses a grayscale DXT5 light mask with
+ # opaque alpha. Reuse the same atlas UVs and neutral BC5 normal as TF3.
+ mask=[(round(255*sqrt(emission.get(m,0)/3.5)),)*3 for m in solid]
+ dds('entrance_light_e.dds',mask+[(0,0,0)]*(32-len(mask)),255,(512,64))
+ write('entrance_light.mtl','''function data()
+ return {order=0,type="PHYSICAL_NRML_MAP_LIGHT",params={
+  map_albedo={fragmentSamplers={albedoTex={fileName="@entrance_solid_alb.dds",type="TWOD"}}},
+  map_metal_gloss_ao={fragmentSamplers={metalGlossAoTex={fileName="@entrance_solid_mga.dds",type="TWOD"}}},
+  map_normal={fragmentSamplers={normalTex={fileName="::/placeholders/mat/tex/default_normal_map.dds",redGreen=true,type="TWOD"}}},
+  map_id={fragmentSamplers={idTex={fileName="::/placeholders/mat/tex/default_map_id.dds",type="TWOD"}}},
+  map_lgt={fragmentSamplers={lightMaskTex={fileName="@entrance_light_e.dds",type="TWOD"}}},
+  texcoord_scale={fragmentProperties={{texCoordScale=1}}},
+  window_light_color={fragmentProperties={{color1={2.2,1.58,.92},color2={3.5,2.52,1.52}}}},
+  light_receiver={fragmentProperties={{lightMask=2,isLegacyMaterial=false}}}
+ }}
+end
+'''.replace('@',prefix))
 
-groups=list(scene_objs.values())
-distant=True
-build_surface(' LOD1')
-far_groups=list(scene_objs.values())[len(groups):]
+ groups=list(scene_objs.values())
+ distant=True
+ build_compact(' LOD1')
+ build_surface(' LOD1')
+ far_groups=list(scene_objs.values())[len(groups):]
 bpy.context.view_layer.update()
 deps=bpy.context.evaluated_depsgraph_get()
 identity='{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}'
 def vec(vals):return '{'+','.join('%.6f'%v for v in vals)+'}'
 def mesh_data(stem,collections):
+ emitters=set(emission)
+ if stem=='ulr90_trough':emitters.discard(white) # White flower petals, not lettering
+ lit=not stem.endswith('_lod1') and any(
+  obj.data.materials[0] in emitters for collection in collections for obj in collection.objects)
  attrs={k:{} for k in ('position','normal','uv0')}
- indices=[{k:[] for k in attrs}for _ in range(2)]
+ if lit:attrs['tangent']={}
+ indices=[{k:[] for k in attrs}for _ in range(3)]
  for collection in collections:
   for obj in collection.objects:
    ob=obj.evaluated_get(deps)
    mesh=ob.to_mesh()
    mat=mesh.materials[0].original
    uv=(.5,.5) if mat==glass else ((solid.index(mat)+.5)/32,.5)
-   target=indices[int(mat==glass)]
+   target=indices[2 if lit and mat in emitters else int(mat==glass)]
    coords=[tuple(round(c,6)for c in ob.matrix_world@v.co)for v in mesh.vertices]
    mesh.calc_loop_triangles()
    for tri in mesh.loop_triangles:
@@ -556,9 +598,12 @@ def mesh_data(stem,collections):
     normal=(Vector(q)-Vector(p)).cross(Vector(r)-Vector(p))
     if normal.length_squared<1e-16:continue
     normal.normalize()
+    # Constant palette UVs have no derivative. Choose an orthogonal local
+    # tangent for TF3's flat normal map, with positive bitangent handedness.
+    tangent=tuple(round(c,6)for c in normal.orthogonal().normalized())+(1.,) if lit else None
     normal=tuple(round(c,6)for c in normal)
     for vertex in (p,q,r):
-     for key,val in zip(attrs,(vertex,normal,uv)):
+     for key,val in zip(attrs,(vertex,normal,uv,tangent)):
       stream=attrs[key]
       target[key].append(stream.setdefault(val,len(stream)))
    ob.to_mesh_clear()
@@ -571,8 +616,10 @@ def mesh_data(stem,collections):
  for k,stream in attrs.items():
   n=len(next(iter(stream)))
   descriptors.append(block(k,b''.join(struct.pack('<%df'%n,*v)for v in stream),',numComp='+str(n)))
- subs=[]
- for sub in indices:
+ subs=[];materials=[]
+ for sub,material in zip(indices,('solid','glass','light')):
+  if not sub['position']:continue
+  materials.append('"'+prefix+'entrance_'+material+'.mtl"')
   assert len({len(a)for a in sub.values()})==1 and len(sub['position'])%3==0
   fields=[block(k,struct.pack('<%dI'%len(v),*v))for k,v in sub.items()]
   subs.append('{indices={'+','.join(fields)+'}}')
@@ -581,24 +628,56 @@ def mesh_data(stem,collections):
  axes=list(zip(*attrs['position']))
  lo=vec([min(a)for a in axes]);hi=vec([max(a)for a in axes])
  print(stem,len(attrs['position']),'points',len(blob),'bytes',lo,hi,[len(g['position'])//3 for g in indices],'triangles')
- return lo,hi,len(blob)
+ return lo,hi,len(blob),','.join(materials)
+
+def night(x,y,z,radius,strength,width=None):
+ # Match TF3 airfield point lights and the native platform roof's cheap
+ # downward area source. These illuminate neighbouring surfaces at night.
+ kind='POINT'
+ axes=[1,0,0,0,0,1,0,0,0,0,1,0]
+ area=''
+ if width:
+  kind='CHEAP_CYLINDRICAL'
+  axes=[1,0,0,0,0,0,-1,0,0,1,0,0]
+  area='angleMax=50,width=%g,length=5,height=2,'%width
+ return '''{mode="LIGHT",type="%s",meshId="",lightId="",mask=0,invertMask=true,
+    %scolor={1,.762692,.46},strength=%g,radius=%g,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf=%s}'''%(kind,area,strength,radius,vec(axes+[x,y,z,1]))
+
+def entrance_lights(name):
+ if name=='compact':
+  return [night(0,0,2.85,8,.95),night(0,-2.8,.65,5,.65),night(6.23,1.54,4.14,8,.7)]
+ if name=='plaza':
+  return [night(0,y,2.85,8,.95) for y in (-7,6)]+[
+   night(-3,-7,.65,5,.65),night(3,6,.65,5,.65)]+[
+   night(x,y,4.14,9,.65) for x,y in [(-13.92,-12),(13.92,-12),(-13.92,5),(13.92,5),(4,13.95)]]
+ lights=[night(0,0,5.75,13,1.05)]
+ for i in range(4):
+  def rotated(x,y,z,r,power):
+   for _ in range(i):x,y=-y,x
+   return night(x,y,z,r,power)
+  lights.extend([rotated(12,-2,2.4,8,.95),rotated(7,7,5.5,12,.85),
+                 rotated(1.6,-21.61+(1.6 if i==0 else 0),4.14,10,.72),
+                 rotated(14,14,3.55,9,.75)])
+ for x in (-3,3):lights.append(night(x,0,-1.7,6,.62))
+ return lights
 
 def export(name,collections,openings,far=None,switch=1500):
  stem='entrance_'+name
- lo,hi,_=mesh_data(stem,collections)
- def lod(mesh,near,limit):
+ lo,hi,_,mtls=mesh_data(stem,collections)
+ def lod(mesh,near,limit,materials):
   return '''{visibleFrom=%d,visibleTo=%d,node={name="RootNode",transf=id,children={{
    name="%s",
-   mesh="%s%s.msh",materials={"%sentrance_solid.mtl","%sentrance_glass.mtl"},transf=id
-  }}}}'''%(near,limit,stem,prefix,mesh,prefix,prefix)
- lods=[lod(stem,0,switch)]
+   mesh="%s%s.msh",materials={%s},transf=id
+  }}}}'''%(near,limit,stem,prefix,mesh,materials)
+ lods=[lod(stem,0,switch,mtls)]
  if far:
-  _,_,size=mesh_data(stem+'_lod1',far)
+  _,_,size,far_mtls=mesh_data(stem+'_lod1',far)
   assert size<=220*1024,(name,size)
-  lods.append(lod(stem+'_lod1',switch,1500))
+  lods.append(lod(stem+'_lod1',switch,1500,far_mtls))
  # Street station DISCARD masks use the child node name, X length, Y width.
  # Extend 5 cm under each edge of the tiled surface. No mask on lower floors.
- lights=[]
+ lights=entrance_lights(name)
  for x0,x1,y0,y1 in openings:
   lights.append('''{mode="DISCARD",type="PARALLEL",meshId="%s",lightId="",mask=1,invertMask=false,
     angleMax=360,backFaceLit=true,color={1,0,0},strength=10,radius=2,
@@ -614,14 +693,15 @@ def export(name,collections,openings,far=None,switch=1500):
 end
 '''%(identity,',\n   '.join(lights),lo,hi,',\n  '.join(lods)))
 
-rows=['-- Native models, local metres relative to the centre of each entrance.','return {']
-for i,name in enumerate(('compact','plaza','hall')):
- if name=='compact':export(name,groups[:1],surface_openings[i])
- elif name=='plaza':export(name,groups[1:2],surface_openings[i],far_groups[:1],180)
- else:export(name,groups[2:],surface_openings[i],far_groups[1:],230)
- rows.append(' '+name+'={')
- for model,x,y,z,scale in green['0'+str(i+1)]:
-  rows.append('  {id="::/assets/vegetation/trees/%s/%s.mdl",x=%.4f,y=%.4f,z=%.4f,scale=%.4f},'%(model,model,x,y,z,scale))
- rows.append(' },')
-rows.append('}')
-write('entrance_green.lua','\n'.join(rows)+'\n')
+if __name__ == '__main__':
+ rows=['-- Native models, local metres relative to the centre of each entrance.','return {']
+ for i,name in enumerate(('compact','plaza','hall')):
+  if name=='compact':export(name,groups[:1],surface_openings[i],far_groups[:1],150)
+  elif name=='plaza':export(name,groups[1:2],surface_openings[i],far_groups[1:2],180)
+  else:export(name,groups[2:],surface_openings[i],far_groups[2:],230)
+  rows.append(' '+name+'={')
+  for model,x,y,z,scale in green['0'+str(i+1)]:
+   rows.append('  {id="::/assets/vegetation/trees/%s/%s.mdl",x=%.4f,y=%.4f,z=%.4f,scale=%.4f},'%(model,model,x,y,z,scale))
+  rows.append(' },')
+ rows.append('}')
+ write('entrance_green.lua','\n'.join(rows)+'\n')

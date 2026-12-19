@@ -1,12 +1,16 @@
-# Ultimate Light Rail 2.1.3 · revision 89
+# Ultimate Light Rail 2.2.0 · revision 90
 
-Plaza and Central Hall now use simpler models when viewed from a distance. The close-up models are unchanged. Light Rail filtering uses the native `filterLineCarriers` function and no longer calls the deprecated `line_util.filterLine` function.
+Choose glass **Platform canopies** on Surface passenger stations and a **Station hall** at Surface passenger termini. Both options start on for new eligible builds. You can switch them independently in **Configure**. Yellow guidance strips and planters complement the glasswork. Surface underpasses that need a separate street entrance now use Compact.
 
-The owner confirmed the Light Rail and Tram filters and the entrance model transitions in TF3 on revision 89. Mod Hub reported zero errors and five warnings, all related to base-game texture references.
+Night lighting covers the new halls, covered and open passenger platforms on the surface, and the Compact, Plaza and Central Hall entrances.
+
+**Configure** now sits below the station's maintenance costs. The more compact settings panel includes a close button and shows all five platform lengths. The Light Rail construction button hides alongside the native buttons while you edit stations or remove modules.
+
+Station API v1 and v2 remain unchanged.
 
 ## Downloads
 
-- **Players:** `ultimate-light-rail-2.1.3.zip` — the complete main mod, including its construction UI.
+- **Players:** `ultimate-light-rail-2.2.0.zip` — the complete main mod, including its construction UI.
 - **Integrity:** `SHA256SUMS.txt` accompanies the core archive.
 
 The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example provides a starting point for connecting platforms across three levels. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.

@@ -128,15 +128,25 @@ for tracks=1,6 do for island=1,2 do for length=1,5 do for access=1,2 do
     local countPlatforms=#plan.platforms
     assert(modules==countPlatforms,'missing complete native module')
     local metros=0
-    for _,m in ipairs(sub.models)do if m.id=='::/stations/street/underground_station/models/underground_station_surface.mdl'then
-     metros=metros+1;assert(m.transf[1]==1 and m.transf[6]==1 and m.transf[11]==1,'Metro entrance must retain authored scale')
-    end end
+    for _,m in ipairs(sub.models)do
+     assert(m.id~='::/stations/street/underground_station/models/underground_station_surface.mdl','Old entrance overlaps Compact')
+     if m.id=='mrnickert_ultimate_metro::/entrance_compact.mdl'then
+      metros=metros+1;assert(m.transf[1]==1 and m.transf[6]==1 and m.transf[11]==1,'Compact must retain authored scale')
+      local y=plan.minY-24.5
+      assert(m.transf[13]==L/2 and m.transf[14]==y+16 and m.transf[15]==0,'Compact misplaced')
+      assert(r.snapPoint.transf[13]==L/2 and r.snapPoint.transf[14]==y+8,'Snap frontage moved')
+      local seen=visited(graph(sub.laneLists,true),{L/2,y+9,0})
+      for _,point in ipairs({{L/2,y+11,0},{L/2,y+20,-3.75},{L/2-8.5,y,-12},{L/2+8.5,y,-12}})do
+       assert(seen[key(point)],'Compact opening/connection missing')
+      end
+     end
+    end
     assert(metros==(plan.platforms[1].y>plan.tracks[1].y and 1 or 0),'missing or unwanted metro entrance')
    end
    count=count+1
   end
  end
 end end end end
-print('PASS: '..count..' Ground layouts: unchanged native platform underpasses, unscaled metro entrance and clear crossings; conservative pedestrian connection checks retained.')
+print('PASS: '..count..' Ground layouts: unchanged native platform underpasses, Compact frontage and underground exits, clear crossings; conservative pedestrian connection checks retained.')
 end
 local ok,message=xpcall(main,debug.traceback);if not ok then print(message);os.exit(1)end

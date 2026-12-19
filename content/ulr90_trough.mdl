@@ -1,0 +1,11 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},boundingInfo={bbMin={-0.900000,-0.400000,0.000000},bbMax={0.900000,0.400000,0.658643}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=80,node={name="RootNode",transf=id,children={{
+   name="ulr90_trough",mesh="mrnickert_ultimate_metro::/ulr90_trough.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
+  }}}},
+  {visibleFrom=80,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="ulr90_trough",mesh="mrnickert_ultimate_metro::/ulr90_trough_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},transf=id
+  }}}}}}
+end

@@ -16,9 +16,18 @@ return function(resource)
   {{0,-12,8,4},{0,12,8,4},{-12,0,4,8},{12,0,4,8}}}
  for kind,id in ipairs(ids) do
   local model=resource(id..".mdl")
-  local lights=model.metadata.lightSourceList.lights
+  local lights,night={},0
+  for _,lamp in ipairs(model.metadata.lightSourceList.lights)do
+   if lamp.mode=="DISCARD" then lights[#lights+1]=lamp
+   else
+    assert(lamp.mode=="LIGHT" and lamp.fromTime==20 and lamp.toTime==6)
+    assert(lamp.strength>0 and lamp.radius>0 and lamp.type=="POINT")
+    night=night+1
+   end
+  end
+  assert(night>=#cuts[kind],"missing entrance night lighting")
   assert(#lights==#cuts[kind])
-  local ranges=({{0,1500},{0,180,1500},{0,230,1500}})[kind]
+  local ranges=({{0,150,1500},{0,180,1500},{0,230,1500}})[kind]
   assert(#model.lods==#ranges-1)
   for index,lod in ipairs(model.lods)do
    assert(lod.visibleFrom==ranges[index] and lod.visibleTo==ranges[index+1])
@@ -27,7 +36,7 @@ return function(resource)
    local prefix="mrnickert_ultimate_metro::/"
    local suffix=index==1 and ".msh" or "_lod1.msh"
    assert(child.name==id and child.mesh==prefix..id..suffix)
-   same(child.materials,{prefix.."entrance_solid.mtl",prefix.."entrance_glass.mtl"})
+   same(child.materials,{prefix.."entrance_solid.mtl",prefix.."entrance_glass.mtl",index==1 and prefix.."entrance_light.mtl" or nil})
    for _,node in ipairs({lod.node,child})do
     same(node.transf,{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1})
    end

@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.1.3"
+VERSION = "2.2.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -115,6 +115,7 @@ CONTENT.update({
     "content/station_variable_config.lua",
     "content/station_placement_snap.lua",
     "content/configurable_light_rail_station.con.lua",
+    "content/station_surface_architecture.lua",
     "content/cargo_light_rail_station.con.lua",
     "content/combi_light_rail_station.con.lua",
     "content/cargo_station.lua",
@@ -143,18 +144,25 @@ CONTENT.update({'content/gui/ulr_builder/shared.lua','content/gui/ulr_builder/ch
 CONTENT.update({"content/"+name for name in ("ulr_rail_visual_height.lua","ulr_rail_fence.mdl","ulr_rail_tram_underlay.mtl","ulr_rail_invisible_sleeper.mtl","ulr_rail_transparent.tga")})
 CONTENT.update(f"content/entrance_{kind}.{ext}" for kind in ("compact", "plaza", "hall")
                for ext in ("mdl", "msh", "msh.blob"))
-DISTANT_MESHES = {f"content/entrance_{kind}_lod1.msh" for kind in ("plaza", "hall")}
+CONTENT.update(f"content/ulr90_{kind}.{ext}" for kind in (
+    "hall", "canopy", "post", "sign", "tickets", "vending", "bench", "planter", "screen", "lintel",
+    "tactile", "trough")
+    for ext in ("mdl", "msh", "msh.blob"))
+DISTANT_MESHES = {f"content/entrance_{kind}_lod1.msh" for kind in ("compact", "plaza", "hall")}
+DISTANT_MESHES.update(f"content/ulr90_{kind}_lod1.msh" for kind in (
+    "hall", "canopy", "tickets", "vending", "planter", "trough"))
 CONTENT.update(DISTANT_MESHES)
 CONTENT.update(name + ".blob" for name in DISTANT_MESHES)
 CONTENT.update(f"content/entrance_{name}" for name in (
-    "solid.mtl", "glass.mtl", "solid_alb.dds", "solid_mga.dds", "glass_albo.dds", "glass_mga.dds"))
+    "solid.mtl", "glass.mtl", "solid_alb.dds", "solid_mga.dds", "glass_albo.dds", "glass_mga.dds",
+    "light.mtl", "light_e.dds"))
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 89
+assert mod["revision"] == 90
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

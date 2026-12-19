@@ -45,6 +45,92 @@ end
 -- prevents the module category's unconditional white-screen fallback. The
 -- native caller still merges any player-selected data layer afterwards.
 local constructionUtil=ug_require '::/gui/construction/construction_react_util.tl'
+-- Native Configure builds a new ParamForUi table per row, retaining values
+-- by reference. Mark private copies of those arrays for this render only.
+-- Do not change the descriptor, the normal build menu, or any native recipes.
+if not constructionUtil.ulrPassengerEditInstalled and constructionUtil.convertScriptParamsToMenuParams then
+ local scriptParamUtil=ug_require '::/gui/main/script_param_util.tl'
+ local guiReactUtil=ug_require '::/gui/main/gui_react_util.tl'
+ local convert=constructionUtil.convertScriptParamsToMenuParams
+ local render=scriptParamUtil.buildScriptParamCompSimple
+ local marked=setmetatable({},{__mode='k'})
+ -- Check the original ScriptRefs before conversion hides their filenames.
+ -- A matching label, category or a common placement key alone is not enough.
+ local function station(desc,rows)
+  local found={}
+  for _,row in ipairs(rows)do
+   if row.key==nil or row.values==nil then return false end
+   found[row.key]=true
+  end
+  local script={}
+  for _,p in ipairs(desc)do
+   if p.key and p.checkEnabledScript then script[p.key]=p.checkEnabledScript.fileName end
+  end
+  if found.levelCount and found.levelLength1 and found.entranceType then
+   return script.levelAngle1=='mrnickert_ultimate_metro::/station_menu.script@checkInterchangeLevelFn'
+  end
+  if not (found.stationType and found.platformLength and found.ulrPlatformAccess and found.ulrStreetAlignment)then return false end
+  if found.ulrPlacement and found.ulrTrackCount then
+   return script.ulrStreetAlignment=='mrnickert_ultimate_metro::/station_variable_menu.script@checkAlignmentFn'
+    and script.ulrPlatformAccess=='mrnickert_ultimate_metro::/station_variable_menu.script@checkAccessFn'
+  end
+  return found.placement and found.fence and found.depth and found.ulrUndergroundAngle
+   and script.ulrStreetAlignment=='mrnickert_ultimate_metro::/station_menu.script@checkStreetAlignmentFn'
+   and script.ulrPlatformAccess=='mrnickert_ultimate_metro::/station_menu.script@checkPlatformAccessFn'
+ end
+ constructionUtil.convertScriptParamsToMenuParams=function(desc,editable,...)
+  local rows=convert(desc,editable,...)
+  if editable==true and type(rows)=='table' and station(desc,rows)then
+   local copies={}
+   for i,row in ipairs(rows)do
+    local copy={}
+    for key,value in pairs(row)do copy[key]=value end
+    local values={}
+    for j,value in ipairs(row.values)do values[j]=value end
+    copy.values=values
+    marked[values]={key=row.key,first=i==1}
+    if row.key=='fence'then copy.group='ulr_station'end
+    copies[i]=copy
+   end
+   return copies
+  end
+  return rows
+ end
+ scriptParamUtil.buildScriptParamCompSimple=function(param,...)
+  local scriptParam=type(param)=='table' and param.scriptParam
+  local marker=type(scriptParam)=='table' and marked[scriptParam.values]
+  if not marker then return render(param,...)end
+  local key=marker.key
+  local compact={}
+  for field,value in pairs(param)do compact[field]=value end
+  -- The first label shares its line with Close. Native nil means render
+  -- only the control, false means horizontal label, true means stacked.
+  if marker.first then compact.vertical=nil
+  else compact.vertical=key=='platformLength' or key=='entranceType' or key:match('^levelLength%d$')~=nil end
+  local control=render(compact,...)
+  if not marker.first then return control end
+  local closeLabel='Close'
+  return builtin.BoxLayout{
+   orientation=builtin.type.Orientation.Vertical,
+   children={
+    builtin.BoxLayout{
+     orientation=builtin.type.Orientation.Horizontal,
+     children={
+      builtin.TextView{meta={class='left-parameters, font-scale-body'},text=scriptParam.name,useUnicodeCompatibilityFont=true},
+      guiReactUtil.makeHorizontalSpacer(),
+      builtin.Button{
+       meta={class='fake-builtin-window-close-button',tooltip=_(closeLabel)},
+       content=builtin.ImageView{path='::/gui/builtin/window/icons/symbol_close_18.tga'},
+       onClick=function()react.fireEvent(nil,'constructionMenuQuit')end,
+      },
+     },
+    },
+    control,
+   },
+  }
+ end
+ constructionUtil.ulrPassengerEditInstalled=true
+end
 if not constructionUtil.ulrStationEditLayersInstalled then
  local previous=constructionUtil.getActionParams
  constructionUtil.getActionParams=function(definition,params,repository,isGamepad,refParams,entity,...)
@@ -89,7 +175,7 @@ local function targets(groupId)
  table.sort(result)
  return result
 end
-local ULRStationEditPlugin=react.RegisterPluginRecipe(eow.StationGroupEowExtensionPoint,'ULRStationEditPlugin',function(params)
+local function actions(params)
  local state=engineReact.useStepState(function()return targets(params.entityId)end)
  local focus=react.useNodeRef()
  local ids=state:old()
@@ -108,6 +194,29 @@ local ULRStationEditPlugin=react.RegisterPluginRecipe(eow.StationGroupEowExtensi
   }}})
  end
  return builtin.BoxLayout{orientation=builtin.type.Orientation.Vertical,children=children}
+end
+-- Mirror the native station action position. Keep state/ref hooks inside a
+-- child recipe, never conditional in the parent station-window component.
+if not window.ulrStationMaintenanceInstalled and type(window.MaintenanceBar)=='function'
+ and react.RegisterRecipe and react.getCurrentRecipeName then
+ local previous=window.MaintenanceBar
+ local stationActions=react.RegisterRecipe('ULRStationMaintenanceActions',actions)
+ window.MaintenanceBar=function(params,...)
+  local original=previous(params,...)
+  if not original or type(params)~='table' or not params.entity then return original end
+  local name=react.getCurrentRecipeName()
+  local station=name=='StationGroupWindowContent' or (type(name)=='string' and name:match('::StationGroupWindowContent$'))
+  local unnamed=(name==nil or name=='') and params.initialCalloutText=='' and params.maintenancePeriodText==_('Year')
+  if not station and not unnamed then return original end
+  -- Subscribe even if initially empty. All entity reads run in the child's
+  -- step state and the child renders nothing for groups without ULR actions.
+  return builtin.BoxLayout{orientation=builtin.type.Orientation.Vertical,
+   children={original,stationActions{entityId=params.entity}}}
+ end
+ window.ulrStationMaintenanceInstalled=true
+end
+local ULRStationEditPlugin=react.RegisterPluginRecipe(eow.StationGroupEowExtensionPoint,'ULRStationEditPlugin',function(params)
+ if not window.ulrStationMaintenanceInstalled then return actions(params)end
 end)
 return {ULRStationEditPlugin=ULRStationEditPlugin}
 end

@@ -1,0 +1,8 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},boundingInfo={bbMin={-0.050000,-1.000000,0.000000},bbMax={0.050000,1.000000,4.050000}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="ulr90_screen",mesh="mrnickert_ultimate_metro::/ulr90_screen.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+  }}}}}}
+end

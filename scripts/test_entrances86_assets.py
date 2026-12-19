@@ -10,7 +10,7 @@ content = Path(__file__).resolve().parents[1] / "content"
 parser = argparse.ArgumentParser()
 parser.add_argument("--game", type=Path, default=Path(r"C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3"))
 args = parser.parse_args()
-for file in [*content.glob("entrance_*.mdl"), *content.glob("entrance_*.mtl")]:
+for file in [*content.glob("entrance_*.mdl"), *content.glob("entrance_*.mtl"), *content.glob("ulr90_*.mdl")]:
     for ref in re.findall(r'mrnickert_ultimate_metro::/([^"]+)', file.read_text()):
         assert (content / ref).is_file(), ref
         if ref.endswith(".dds"):
@@ -23,7 +23,7 @@ with zipfile.ZipFile(args.game / "base/content/stations/shared.zip") as native:
     assert "asphalt_01.tmat" in paving and "sand_02.tmat" not in paving
 
 
-def mesh(name, half, far=False):
+def mesh(name, half, far=False, materials=None):
     source = (content / (name + ".msh")).read_text()
     buf = (content / (name + ".msh.blob")).read_bytes()
     if far:
@@ -33,7 +33,13 @@ def mesh(name, half, far=False):
     sizes = []
     counts = {}
     triangles = []
-    for key, offset, count, dim in re.findall(r"(position|normal|uv0)=\{offset=(\d+),count=(\d+)(?:,numComp=(\d+))?\}", source):
+    arrays = {}
+    channels = ['position','normal','uv0']
+    if materials is None:
+        materials = ['solid','glass'] if far else ['solid','glass','light']
+    if 'light' in materials:
+        channels.append('tangent')
+    for key, offset, count, dim in re.findall(r"(position|normal|uv0|tangent)=\{offset=(\d+),count=(\d+)(?:,numComp=(\d+))?\}", source):
         offset, count = int(offset), int(count)
         assert cursor == offset and count > 0
         streams.append(key)
@@ -43,12 +49,17 @@ def mesh(name, half, far=False):
             array = list(struct.iter_unpack("<"+dim+"f", buf[offset:cursor]))
             assert all(math.isfinite(x) for vertex in array for x in vertex)
             counts[key] = len(array)
+            arrays[key] = array
+            if key == 'tangent':
+                assert dim == '4' and all(abs(math.dist(n[:3], (0,0,0))-1)<.001 and n[3] in (-1,1) for n in array)
             if key == "normal":
                 assert all(abs(math.dist(n, (0, 0, 0))-1) < .001 for n in array)
             if key == "uv0":
                 assert all(0 <= v <= 1 for uv in array for v in uv)
             if key == "position":
                 points = array
+                if half is None:
+                    continue
                 for axis in (0,1):
                     assert abs(max(abs(p[axis]) for p in points) - half) < .001
                 # The street edge includes a 30 cm bevel across the whole front.
@@ -58,11 +69,17 @@ def mesh(name, half, far=False):
         else:
             indices = list(struct.iter_unpack("<III", buf[offset:cursor]))
             assert all(max(i) < counts[key] for i in indices)
+            if key == "normal":
+                normals = indices
+            if key == "tangent":
+                for n,t in zip(normals,indices):
+                    for a,b in zip(n,t):
+                        assert abs(sum(u*v for u,v in zip(arrays["normal"][a],arrays["tangent"][b]))) < .001
             if key == "position":
                 triangles.extend(tuple(points[i] for i in ids) for ids in indices)
-    assert streams == ["position", "normal", "uv0"] * 3, name
-    for start in (3, 6):
-        assert len(set(sizes[start:start+3])) == 1, (name, sizes)
+    assert streams == channels * (len(materials)+1), name
+    for start in range(len(channels), len(sizes), len(channels)):
+        assert len(set(sizes[start:start+len(channels)])) == 1, (name, sizes)
     assert cursor == len(buf) and triangles
     return triangles
 
@@ -103,7 +120,7 @@ def verify_lods(stem, half, mask_count):
     for part, suffix in zip(lods.split("visibleFrom=")[1:], ("", "_lod1")):
         assert re.findall(r'name="([^"]+)"', part) == ["RootNode", stem], stem
         assert re.findall(r'mesh="([^"]+)"', part) == [prefix+stem+suffix+".msh"]
-        assert re.findall(r'"([^"]+\.mtl)"', part) == materials
+        assert re.findall(r'"([^"]+\.mtl)"', part) == materials+([] if suffix else [prefix+"entrance_light.mtl"])
     far = mesh(stem + "_lod1", half, far=True)
     near_bytes = (content / (stem+".msh.blob")).stat().st_size
     far_bytes = (content / (stem+"_lod1.msh.blob")).stat().st_size
@@ -111,6 +128,7 @@ def verify_lods(stem, half, mask_count):
     print(f"PASS: {stem} continuous LODs, switch at {switch:g} m, {len(far)} far triangles, {far_bytes} bytes")
 
 
+verify_lods("entrance_compact",8,1)
 verify_lods("entrance_plaza",16,2)
 verify_lods("entrance_hall",24,4)
 compact=mesh("entrance_compact",8)
@@ -126,3 +144,12 @@ for _ in range(4):
 hits+=flight(hall,-3,-4,-2.85,0,1,7,2.85)
 hits+=flight(hall,3,4,-2.85,0,-1,7,2.85)
 print(f"PASS: 3 entrance meshes and materials, native vegetation references, {hits} tread and landing samples on 9 flights")
+for mdl in content.glob("ulr90_*.mdl"):
+    for i,part in enumerate(mdl.read_text().split("lods=")[1].split("visibleFrom=")[1:]):
+        materials = re.findall(r'/entrance_(\w+)\.mtl"',part)
+        name = re.search(r'/(ulr90_\w+)\.msh"',part)[1]
+        if mdl.stem in ('ulr90_hall','ulr90_canopy','ulr90_sign') and i==0:
+            assert 'light' in materials, mdl
+        mesh(name,None,i>0,materials)
+assert 'type="PHYSICAL_NRML_MAP_LIGHT"' in (content/'entrance_light.mtl').read_text()
+print('PASS: all station mesh streams, material slots and indexed light tangents')

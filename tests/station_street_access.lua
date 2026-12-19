@@ -3,7 +3,7 @@
 local function key(p)
  return ('%.6f:%.6f:%.6f'):format(p[1]+0,p[2]+0,p[3]+0)
 end
-return function(sub,n,island,L,elevated,head,alt,classic)
+return function(sub,n,island,L,elevated,head,alt,classic,compact)
  island=n>1 and island
  local half=0
  for i=2,n do half=half+(((i%2==0)==island) and 4 or 2.5) end
@@ -24,7 +24,7 @@ return function(sub,n,island,L,elevated,head,alt,classic)
  else
   if head then expect(L+5,0,.25)
   elseif island then
-   if alt then expect(c,lo-2,.25,true) else expect(c+3,lo-15.5,0) end
+   if alt then expect(c,lo-2,.25,true) else expect(compact and c or c+3,lo-15.5,0) end
   end
   local margin=classic and not head and not alt and L>40 and 4 or 1.5
   for _,x in ipairs({margin,c,L-margin}) do

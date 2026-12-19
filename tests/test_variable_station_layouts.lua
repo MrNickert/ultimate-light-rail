@@ -103,7 +103,7 @@ local function check(params)
   assert(r.snapPoint.transf[1]==0 and r.snapPoint.transf[2]==-1 and r.snapPoint.transf[13]==L/2-11.5)
  else assert(r.snapPoint.transf[1]==1 and r.snapPoint.transf[13]==L/2)end
  assert(not r.snapPoint.transportModes and r.snapPoint.snapToBaseEdgeTypes[1]=="STREET")
- streetAccess(sub,n,params.ulrIsland==2,L,H>0,params.stationType==2,(H>0 and params.ulrStreetAlignment or params.ulrPlatformAccess)==2,not options)
+ streetAccess(sub,n,params.ulrIsland==2,L,H>0,params.stationType==2,(H>0 and params.ulrStreetAlignment or params.ulrPlatformAccess)==2,not options,true)
  local walking=graph(sub.laneLists,true)
  local entries={}
  for _,lane in ipairs(sub.laneLists)do if lane.transportModes[1]=="PERSON"and lane.linkable then entries[#entries+1]=visited(walking,lane.nodes[1][1])end end
@@ -196,7 +196,8 @@ for _,placement in ipairs({2,3})do for n=1,6 do for island=1,2 do
 end end end
 local upgraded=resource("configurable_light_rail_station.con.lua")
 local legacy=resource("light_rail_station.con.lua")
-assert(#legacy.params==9 and #upgraded.params==14)
+assert(#legacy.params==9 and #upgraded.params==16)
+assert(loadfile('tests/station_glass_hall.lua'))()(resource,network,equal)
 for placement=1,3 do for n=1,6 do
  local params={placement=placement,ulrTrackCount=n}
  local visible=0
@@ -211,13 +212,25 @@ _=function(key)return key end
 local catalog=assert(loadfile('content/gui/catalog.lua'))()
 local old={resName="mrnickert_ultimate_metro::/light_rail_station.con",params=legacy.params}
 local new={resName="mrnickert_ultimate_metro::/configurable_light_rail_station.con",params=upgraded.params}
-local external={resName="author::/station.con"}
+local external={resName="author::/station.con",params=upgraded.params}
 local menus={LIGHT_RAIL={{{category="ulr_stations"},{old,new,external}}}}
 local injected=catalog.inject(menus)
 local list=injected.LIGHT_RAIL[1][2]
 assert(#list==2 and list[1].resName==new.resName and list[2].resName==external.resName)
 assert(#old.params==9 and new.params==upgraded.params)
-assert(#catalog.inject(injected).LIGHT_RAIL[1][2]==2)
+local function checkDefaults(entries)
+ assert(#entries==2 and entries[1].params~=upgraded.params and entries[2].params==upgraded.params)
+ assert(#entries[1].params==#upgraded.params)
+ for i,row in ipairs(upgraded.params)do
+  local copy=entries[1].params[i]
+  if row.key=="ulrHall" or row.key=="ulrCanopy"then
+   assert(copy~=row and copy.defaultIndex==2 and row.defaultIndex==1)
+   for k,v in pairs(row)do assert(k=="defaultIndex" or copy[k]==v)end
+  else assert(copy==row)end
+ end
+end
+checkDefaults(list)
+checkDefaults(catalog.inject(injected).LIGHT_RAIL[1][2])
 for _,placement in ipairs({1,2,3})do
  local original={placement=placement,stationType=1,platformLength=3}
  local selected={placement=placement,stationType=1,platformLength=3,ulrTrackCount=2,ulrIsland=1,ulrConnectionFixed=1}
