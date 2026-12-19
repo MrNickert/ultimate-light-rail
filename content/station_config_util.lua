@@ -3,7 +3,7 @@
 local levels=require "mrnickert_ultimate_metro::/underground_levels.lua"
 local api=require "mrnickert_ultimate_metro::/station_api_v1.lua"
 local standard=require "mrnickert_ultimate_metro::/station_standard_kit.lua"
-return function(capture,params)
+return function(capture,params,useCompactEntrance)
  params=params or {}
  local lengths={40,60,80,100,120}
  local placementIndex=tonumber(params.placement)
@@ -16,6 +16,8 @@ return function(capture,params)
   turnback=isThrough and tonumber(params.turnback)==2,fence=placement~="underground"and tonumber(params.fence or 2)~=1}
  local options=variable.read(params,spec)
  if options then
+  -- Private passenger choice. Never infer this from shared save or creator parameters.
+  spec.compactEntrance=useCompactEntrance==true
   return require("mrnickert_ultimate_metro::/station_variable_builder.lua").build(spec,params,options)
  end
  return api.buildStation({

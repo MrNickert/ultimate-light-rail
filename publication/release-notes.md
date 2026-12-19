@@ -1,4 +1,16 @@
-# Ultimate Light Rail 2.1.3
+# Ultimate Light Rail 2.2.0
+
+## Revision 90
+
+Choose glass **Platform canopies** on Surface passenger stations and a **Station hall** at Surface passenger termini. Both options start on for new eligible builds. You can switch them independently in **Configure**. Yellow guidance strips and planters complement the glasswork. Surface underpasses that need a separate street entrance now use Compact.
+
+Night lighting covers the new halls, covered and open passenger platforms on the surface, and the Compact, Plaza and Central Hall entrances.
+
+**Configure** now sits below the station's maintenance costs. The more compact settings panel includes a close button and shows all five platform lengths. The Light Rail construction button hides alongside the native buttons while you edit stations or remove modules.
+
+Station API v1 and v2 remain unchanged.
+
+## Ultimate Light Rail 2.1.3
 
 ## Revision 89
 

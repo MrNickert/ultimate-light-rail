@@ -1,14 +1,27 @@
 function data()
  local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
  return {version=2,metadata={lightSourceList={lights={
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.95,radius=8,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,2.850000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=5,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,-2.800000,0.650000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.7,radius=8,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,6.230000,1.540000,4.140000,1.000000}},
    {mode="DISCARD",type="PARALLEL",meshId="entrance_compact",lightId="",mask=1,invertMask=false,
     angleMax=360,backFaceLit=true,color={1,0,0},strength=10,radius=2,
     fromTime=0,toTime=24,visibleFrom=-1,visibleTo=-1,length=4.10,width=10.10,
     transf={1,0,0,0,0,1,0,0,0,0,1,0,0.00,0.00,0,1}}
   }}},boundingInfo={bbMin={-8.000000,-8.000000,-4.050000},bbMax={8.000000,8.000000,4.610000}},
   collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
-  lods={{visibleFrom=0,visibleTo=1500,node={name="RootNode",transf=id,children={{
+  lods={{visibleFrom=0,visibleTo=150,node={name="RootNode",transf=id,children={{
    name="entrance_compact",
-   mesh="mrnickert_ultimate_metro::/entrance_compact.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+   mesh="mrnickert_ultimate_metro::/entrance_compact.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
+  }}}},
+  {visibleFrom=150,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="entrance_compact",
+   mesh="mrnickert_ultimate_metro::/entrance_compact_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
   }}}}}}
 end

@@ -2,11 +2,13 @@
 
 Select a station you own and choose **Configure** in its information window. The configurable passenger, Cargo and Combined stations, the previous two-track passenger station and the Underground Interchange expose their settings through TF3's `postConstructionModifiable` interface. Legacy stations keep their original options. Loading a save does not convert an existing passenger station to cargo.
 
+For the configurable **Light Rail Station**, choose **Surface** to switch **Platform canopies** on or off. With **Terminus** selected, you can also toggle **Station hall** independently. New placements default to Yes where available. TF3 can remember a previous selection. Existing stations without saved values keep these options off. Use the **×** beside the first setting to close the panel.
+
 At an Underground Interchange, allow room for the [selected entrance](../README.md#underground-interchange) and check pedestrian paths along the yellow guides after a change. Loading a station without a saved entrance type preserves its original entrance.
 
 At a Combined station, check **Cargo tracks** after changing **Tracks**. The highest-numbered tracks serve cargo, so changing the total can move the boundary between services. Underground fixes the split at one track each. Through always uses Turnback. Recheck the terminal assigned to each line after changes.
 
-TF3 normally shows its configuration button for constructions with slots. ULR's `StationGroupEowExtensionPoint` plugin also opens the native editor for eligible slotless stations. It deduplicates interchange subconstructions and leaves construction changes to TF3.
+TF3 normally shows its configuration button for constructions with slots. ULR adds **Configure** below the maintenance costs for eligible slotless stations using the station window's `MaintenanceBar`. The `StationGroupEowExtensionPoint` plugin provides a fallback. ULR deduplicates interchange subconstructions and leaves construction changes to TF3.
 
 TF3 reads the saved construction parameters, applies the chosen values, creates a replacement proposal and submits it with `ignoreErrors=false`. Normal engine placement/error checks remain active. This does not bypass collisions or force changes through connected infrastructure. The native interface may apply each setting immediately rather than presenting a combined preview.
 

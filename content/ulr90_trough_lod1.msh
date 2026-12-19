@@ -1,0 +1,6 @@
+function data()
+ return {vertexAttr={position={offset=0,count=528,numComp=3},normal={offset=528,count=72,numComp=3},uv0={offset=600,count=32,numComp=2}},
+ subMeshes={
+  {indices={position={offset=632,count=1008},normal={offset=1640,count=1008},uv0={offset=2648,count=1008}}}
+ }}
+end

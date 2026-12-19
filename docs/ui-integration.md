@@ -4,6 +4,8 @@ The core retains the native `GameBar` and `ConstructionListWindow`. It does not 
 
 ## Construction bar
 
+The Light Rail button follows Rail visibility in the station module editor and module bulldozer. Two scoped style rules target the full `menu.construction.light_rail` ID. Leaving these modes restores the usual construction bar.
+
 A checked descriptor identifies the two native leaf recipes for construction button groups and individual construction buttons. The descriptor is generated from installed game sources, using exported recipe anchors and their source registration order. Runtime installation checks the anchor span and expected callable slots before changing anything.
 
 The group adapter shallow-copies the button descriptor list and inserts Light Rail before the existing Rail entry only when Road and Rail are present. Existing descriptors and unrelated groups remain intact. Any earlier wrapper is called through, including its extra controls. Unrelated button calls pass through unchanged, including references and arguments. Keyboard actions are forwarded to the retained child group.

@@ -1,6 +1,20 @@
 -- GUI definitions only. Never change engine resources, station data or routes.
 local M={}
 local core="mrnickert_ultimate_metro::/"
+-- New placements use catalogue defaults. Configure derives missing save
+-- values from the original construction descriptor, where both stay off.
+local function passengerDefaults(params)
+ local rows={}
+ for i,row in ipairs(params)do
+  if row.key=="ulrHall" or row.key=="ulrCanopy"then
+   local copy={}
+   for k,v in pairs(row)do copy[k]=v end
+   copy.defaultIndex=2
+   rows[i]=copy
+  else rows[i]=row end
+ end
+ return rows
+end
 local function kind(def,category,menu)
  local name=def.resName or ""
  if name==core.."ulr_rail_fence.edge" then
@@ -38,6 +52,9 @@ function M.inject(menus)
      if not seen[k][id] then
       seen[k][id]=true
       local clone={};for field,value in pairs(def) do clone[field]=value end
+      if def.resName==core.."configurable_light_rail_station.con" and type(def.params)=="table"then
+       clone.params=passengerDefaults(def.params)
+      end
       if k=="tool"or k=="signal"then
        -- UI-only availability: do not make Light Rail appear before 1925.
        -- Keep the native definition/resource untouched; change only this UI copy.

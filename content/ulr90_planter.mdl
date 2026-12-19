@@ -1,0 +1,13 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={lightSourceList={lights={{mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.32,radius=3,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,1.450000,1.000000}}}}},boundingInfo={bbMin={-1.000000,-1.000000,0.000000},bbMax={1.000000,1.000000,0.520000}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=120,node={name="RootNode",transf=id,children={{
+   name="ulr90_planter",mesh="mrnickert_ultimate_metro::/ulr90_planter.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
+  }}}},
+  {visibleFrom=120,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="ulr90_planter",mesh="mrnickert_ultimate_metro::/ulr90_planter_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},transf=id
+  }}}}}}
+end

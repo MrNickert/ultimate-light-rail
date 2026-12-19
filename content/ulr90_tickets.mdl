@@ -1,0 +1,11 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},boundingInfo={bbMin={-0.484500,-1.320000,0.000000},bbMax={0.440000,1.320000,3.270000}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=110,node={name="RootNode",transf=id,children={{
+   name="ulr90_tickets",mesh="mrnickert_ultimate_metro::/ulr90_tickets.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
+  }}}},
+  {visibleFrom=110,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="ulr90_tickets",mesh="mrnickert_ultimate_metro::/ulr90_tickets_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},transf=id
+  }}}}}}
+end

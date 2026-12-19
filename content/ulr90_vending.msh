@@ -1,0 +1,8 @@
+function data()
+ return {vertexAttr={position={offset=0,count=17508,numComp=3},normal={offset=17508,count=432,numComp=3},uv0={offset=17940,count=120,numComp=2},tangent={offset=18060,count=576,numComp=4}},
+ subMeshes={
+  {indices={position={offset=18636,count=16416},normal={offset=35052,count=16416},uv0={offset=51468,count=16416},tangent={offset=67884,count=16416}}},
+  {indices={position={offset=84300,count=24},normal={offset=84324,count=24},uv0={offset=84348,count=24},tangent={offset=84372,count=24}}},
+  {indices={position={offset=84396,count=10980},normal={offset=95376,count=10980},uv0={offset=106356,count=10980},tangent={offset=117336,count=10980}}}
+ }}
+end

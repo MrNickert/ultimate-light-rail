@@ -1,6 +1,33 @@
 function data()
  local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
  return {version=2,metadata={lightSourceList={lights={
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.95,radius=8,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,-7.000000,2.850000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.95,radius=8,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,6.000000,2.850000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=5,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,-3.000000,-7.000000,0.650000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=5,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,3.000000,6.000000,0.650000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,-13.920000,-12.000000,4.140000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,13.920000,-12.000000,4.140000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,-13.920000,5.000000,4.140000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,13.920000,5.000000,4.140000,1.000000}},
+   {mode="LIGHT",type="POINT",meshId="",lightId="",mask=0,invertMask=true,
+    color={1,.762692,.46},strength=0.65,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,1.000000,0.000000,4.000000,13.950000,4.140000,1.000000}},
    {mode="DISCARD",type="PARALLEL",meshId="entrance_plaza",lightId="",mask=1,invertMask=false,
     angleMax=360,backFaceLit=true,color={1,0,0},strength=10,radius=2,
     fromTime=0,toTime=24,visibleFrom=-1,visibleTo=-1,length=10.10,width=4.10,
@@ -13,7 +40,7 @@ function data()
   collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
   lods={{visibleFrom=0,visibleTo=180,node={name="RootNode",transf=id,children={{
    name="entrance_plaza",
-   mesh="mrnickert_ultimate_metro::/entrance_plaza.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+   mesh="mrnickert_ultimate_metro::/entrance_plaza.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
   }}}},
   {visibleFrom=180,visibleTo=1500,node={name="RootNode",transf=id,children={{
    name="entrance_plaza",

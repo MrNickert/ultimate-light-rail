@@ -1,0 +1,13 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={lightSourceList={lights={{mode="LIGHT",type="CHEAP_CYLINDRICAL",meshId="",lightId="",mask=0,invertMask=true,
+    angleMax=50,width=10,length=5,height=2,color={1,.762692,.46},strength=0.78,radius=9,fromTime=20,toTime=6,
+    visibleFrom=-1,visibleTo=-1,transf={1.000000,0.000000,0.000000,0.000000,0.000000,0.000000,-1.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,3.050000,1.000000}}}}},boundingInfo={bbMin={-5.000000,-2.250000,3.201000},bbMax={5.000000,2.250000,4.000000}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=160,node={name="RootNode",transf=id,children={{
+   name="ulr90_canopy",mesh="mrnickert_ultimate_metro::/ulr90_canopy.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl","mrnickert_ultimate_metro::/entrance_light.mtl"},transf=id
+  }}}},
+  {visibleFrom=160,visibleTo=1500,node={name="RootNode",transf=id,children={{
+   name="ulr90_canopy",mesh="mrnickert_ultimate_metro::/ulr90_canopy_lod1.msh",materials={"mrnickert_ultimate_metro::/entrance_solid.mtl","mrnickert_ultimate_metro::/entrance_glass.mtl"},transf=id
+  }}}}}}
+end

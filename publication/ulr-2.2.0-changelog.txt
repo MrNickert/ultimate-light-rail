@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.2.0 adds optional glass canopies to Surface passenger stations and glass halls to Surface termini. It also adds night lighting, refreshes underpass entrances and makes stations easier to configure. The Light Rail button now hides while you edit stations.

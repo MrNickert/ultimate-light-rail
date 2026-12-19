@@ -1,4 +1,4 @@
-# Design constraints — Ultimate Light Rail 2.1.3
+# Design constraints — Ultimate Light Rail 2.2.0
 
 Station approaches use the tram traffic system. Light Rail Track uses the native railway builder. ULR supplies crossovers and reversing layouts while TF3 handles route planning.
 

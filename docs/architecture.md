@@ -1,8 +1,10 @@
-# Architecture — Ultimate Light Rail 2.1.3
+# Architecture — Ultimate Light Rail 2.2.0
 
 ## Runtime
 
 The catalogue uses `configurable_light_rail_station.con.lua` for passenger stations. The legacy `light_rail_station.con.lua` remains available for existing stations. The Cargo and Combined resources use `cargo_station_config.lua` for settings and `cargo_station.lua` to adapt terminals on a fresh station layout. See [variable stations](variable-station-core.md) for the shared planner and service split. Both public Station APIs remain passenger-only.
+
+`station_surface_architecture.lua` adds visual models to the bundled Surface passenger result after layout generation. The catalogue enables canopies and the Terminus hall for new placements. The construction descriptor defaults both options to off for older saves with missing values. Passenger underpasses can request Compact access through a private build flag. Neither public API exposes these choices.
 
 `station_standard_kit.lua` selects explicit 20m models for bundled designs. `station_menu.lua` provides a lightweight, standalone category helper for construction descriptions. External asset mods use the same public helpers.
 
