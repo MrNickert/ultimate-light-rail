@@ -1,0 +1,14 @@
+-- The single-track mast frame faces the opposite direction. Rotate only the bracket.
+local assets=require "mrnickert_ultimate_metro::/ulr_third_rail_assets.lua"
+local x=assets.offset
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={x+.0745,-.085,.488},bbMax={x+.4225,.085,.859}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=2000,node={name="RootNode",transf=id,children={{
+   name="ulr_third_rail_single_pole",mesh="mrnickert_ultimate_metro::/ulr_third_rail_pole.msh",
+   materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},
+   transf={-1,0,0,0,0,-1,0,0,0,0,1,0,x,0,0,1}
+  }}}}}}
+end

@@ -5015,6 +5015,7 @@ end
 planner.refsStillThere = refsStillThere
 
 planner.makeProposal = makeProposal
+planner.proposalProblem = proposalProblem
 planner.joinWithBuilder = joinWithBuilder
 planner.planToString = planToString
 planner.signatureOf = signatureOf

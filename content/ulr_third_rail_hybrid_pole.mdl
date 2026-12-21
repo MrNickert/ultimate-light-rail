@@ -1,0 +1,18 @@
+-- The native mast frame runs along Y. Turn the 1 m span by +90 degrees
+-- about Z and extend the cover 4.5 m either side of the mast. Pole spacing stays at 5.5 m.
+local assets=require "mrnickert_ultimate_metro::/ulr_third_rail_assets.lua"
+local x,length=-assets.offset,9
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={x-.4225,-length/2,.488},bbMax={x+.09,length/2,.886}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=2000,node={name="RootNode",transf=id,children={
+   {name="ulr_third_rail_pole",mesh="mrnickert_ultimate_metro::/ulr_third_rail_pole.msh",
+    materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},
+    transf={1,0,0,0,0,1,0,0,0,0,1,0,x,0,0,1}},
+   {name="ulr_third_rail_span",mesh="mrnickert_ultimate_metro::/ulr_third_rail_span.msh",
+    materials={"mrnickert_ultimate_metro::/ulr_third_rail_cover.mtl"},
+    transf={0,length,0,0,-1,0,0,0,0,0,1,0,x,0,.498,1}}
+  }}}}}
+end

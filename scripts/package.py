@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.2.0"
+VERSION = "third-rail-r91-r51"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -65,6 +65,10 @@ CONTENT = {
     "content/ui/lightrail_fenced_preview.tga",
     "content/ui/ulr_rail_fence.tga",
     "content/ui/ulr_rail_fence_preview.tga",
+    "content/ui/ulr_overhead.tga",
+    "content/ui/ulr_overhead_preview.tga",
+    "content/ui/ulr_third_rail.tga",
+    "content/ui/ulr_third_rail_preview.tga",
     "content/lightrail_fenced.street_template.lua",
     "content/lightrail_fence.edge.lua",
     "content/lightrail_fence.mdl",
@@ -138,6 +142,21 @@ CONTENT.update({
 CONTENT.update({'content/ulr_rail_8m.mdl', 'content/ulr_rail_4m.mdl', 'content/ulr_rail_2m.mdl', 'content/ulr_rail_tram_pole.mdl', 'content/ulr_light_rail.street.lua', 'content/ulr_rail_empty.mdl', 'content/ulr_rail_tram_inner_pole.mdl', 'content/ulr_rail_16m.mdl', 'content/ulr_light_rail.street_template.lua', 'content/ui/ulr_light_rail.tga', 'content/ui/ulr_light_rail_preview.tga', 'content/ulr_rail_models.lua'})
 CONTENT.update({'content/ulr_double_rail_test.street_template.lua', 'content/ulr_rail_style.lua', 'content/ulr_double_rail_test.lua', 'content/ulr_double_rail_test.script.lua', 'content/ulr_double_rail_test.con.lua', 'content/ulr_rail_profile.lua', 'content/ulr_double_rail_test.street.lua'})
 CONTENT.add("content/ulr_double_rail_connection.lua")
+CONTENT.update({"content/ulr_third_rail.street_template.lua", "content/ulr_third_rail.street.lua",
+                "content/ulr_third_rail_wire.mtl"})
+CONTENT.update(f"content/ulr_third_rail_span.{ext}" for ext in ("mdl", "msh", "msh.blob"))
+CONTENT.update(f"content/ulr_third_rail_pole.{ext}" for ext in ("mdl", "msh", "msh.blob"))
+CONTENT.update({"content/ulr_third_rail_assets.lua", "content/gui/ulr_builder/third_rail_side.lua", "content/gui/ulr_builder/third_rail_probe.lua", "content/gui/ulr_builder/third_rail_snapshot.lua",
+                "content/gui/ulr_builder/third_rail_windows.lua", "content/gui/ulr_builder/third_rail_crossing.lua", "content/gui/ulr_builder/third_rail_road.lua", "content/gui/ulr_builder/third_rail_preflight.lua", "content/gui/ulr_builder/third_rail_split.lua", "content/gui/ulr_builder/third_rail_trial.lua",
+                "content/ulr_third_rail_single.street_template.lua", "content/ulr_third_rail_single.street.lua",
+                "content/ulr_third_rail_single_pole.mdl",
+                "content/ulr_third_rail_mirror.street_template.lua", "content/ulr_third_rail_mirror.street.lua",
+                "content/ulr_third_rail_gap.street_template.lua", "content/ulr_third_rail_gap.street.lua",
+                "content/ulr_third_rail_hybrid.street_template.lua", "content/ulr_third_rail_hybrid.street.lua",
+                "content/ulr_third_rail_hybrid_pole.mdl", "content/ulr_third_rail_mirror_span.mdl"})
+CONTENT.update(f"content/ulr_third_rail{suffix}_{length}m.mdl"
+               for suffix in ("", "_mirror") for length in (2, 4, 8, 16))
+CONTENT.update(f"content/ulr_third_rail_cover{suffix}" for suffix in (".mtl", "_alb.dds", "_mga.dds"))
 CONTENT.update({'content/ulr_rail_fence.edge.lua','content/ulr_rail_tram_multi_pole.mdl'})
 CONTENT.update({'content/ulr_rail_tram_span.mdl','content/ulr_rail_tram_span.msh','content/ulr_rail_tram_span.msh.blob'})
 CONTENT.update({'content/gui/ulr_builder/shared.lua','content/gui/ulr_builder/chain.lua','content/gui/ulr_builder/runtime.script.lua', 'content/gui/ulr_builder/notification.script.lua', 'content/gui/ulr_builder/runtime.gs.lua', 'content/licenses/parallelism.txt', 'content/gui/ulr_builder/geometry.lua', 'content/gui/ulr_builder/menu.lua', 'content/gui/ulr_builder/notification.res.lua', 'content/gui/ulr_builder/planner.lua'})
@@ -162,7 +181,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 90
+assert mod["revision"] == 91
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

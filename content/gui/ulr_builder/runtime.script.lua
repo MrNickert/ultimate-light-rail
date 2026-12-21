@@ -366,7 +366,7 @@ local function withAngle(message, stats)
 	if not on then
 		return message
 	end
-	return message .. string.format(" [crossing at %.1f°]", stats.spacingAngle)
+	return message .. string.format(" [crossing at %.1fÂ°]", stats.spacingAngle)
 end
 
 local function checkPlayerProposal(param)
@@ -995,6 +995,27 @@ local function onPlayerBuild(param)
 	end
 end
 
+-- Only verified Third Rail replacements can schedule a single follow-up.
+local thirdRail = "mrnickert_ultimate_metro::/ulr_third_rail.street_template"
+local single = "mrnickert_ultimate_metro::/ulr_third_rail_single.street_template"
+local mirror = "mrnickert_ultimate_metro::/ulr_third_rail_mirror.street_template"
+local gap = "mrnickert_ultimate_metro::/ulr_third_rail_gap.street_template"
+local function sendGapCorrection(proposal,context,done,trace)
+	trace("commands","makeWorldBuildProposalCmd="..type(api.cmd and api.cmd.makeWorldBuildProposalCmd)
+		.." sendCommand="..type(api.cmd and api.cmd.sendCommand))
+	assert(internalCommands==0,"parallel-command-active")
+	assert(api.cmd and api.cmd.makeWorldBuildProposalCmd and api.cmd.sendCommand,"build-command-unavailable")
+	local cmd=assert(api.cmd.makeWorldBuildProposalCmd(proposal,context,false,true,false),"create-command-failed")
+	api.cmd.sendCommand(cmd,done)
+end
+local split = (require "mrnickert_ultimate_metro::/gui/ulr_builder/third_rail_split.lua").new(shared.log,sendGapCorrection)
+local roadProbe = (require "mrnickert_ultimate_metro::/gui/ulr_builder/third_rail_road.lua").new(shared.log,split.roadApply)
+local applyBudget,profileBudget=12,12
+local announced=false
+local function isConductor(name)
+ return name==thirdRail or name==mirror or name==gap or name==single
+end
+
 local function processPending()
 	if #pending == 0 then
 		return
@@ -1027,7 +1048,13 @@ return {
 	end,
 
 	guiUpdate = function(_userParams, _state, _guiState)
+		if not announced then
+			announced=true
+			shared.log("[Third Rail R51] active build=third-rail-r91-r51")
+		end
         if internalCommands>0 then internalFrames=internalFrames+1;if internalFrames>300 then internalTicket=internalTicket+1;internalCommands=0;notify("Automatische bouw niet voltooid: parallel-command timeout; geen late vervolgacties of retry") end end
+		split.update()
+		pcall(roadProbe.update)
 		local ok, err = pcall(processPending)
 		if not ok then
 			pending = {}
@@ -1036,9 +1063,27 @@ return {
 	end,
 
 	guiHandleEvent = function(_userParams, _state, _guiState, _src, id, name, param)
+		if name == "builder.proposalApply" and (not current.ulrModifier or id ~= "streetTrackModifier") then
+			split.interrupt()
+		end
+		if id == shared.STREET_BUILDER and (name == "builder.proposalCreate" or name == "builder.proposalApply") then
+			pcall(roadProbe.event,id,name,param)
+			return
+		end
 		if name == shared.EVENT_SET_PARAMS then
+			local active = param.ulrModifier == true and param.mode == 2 and isConductor(param.resName)
+			if not active then
+				split.interrupt()
+			elseif param.resName ~= current.resName then
+				split.reset()
+				if profileBudget>0 then
+					profileBudget=profileBudget-1
+					shared.log("[Third Rail R51] selected target="..param.resName)
+				end
+			end
+			current.ulrModifier = active
 			current.resName = param.resName
-            current.mode = param.mode
+			current.mode = param.mode
 			local builder = param.builder or shared.TRACK_BUILDER
 			local reverse = param.reverse or false
 			if param.count ~= current.count or param.side ~= current.side or param.spacing ~= current.spacing
@@ -1058,6 +1103,12 @@ return {
 			previewVerdict = { signature = param.signature, critical = param.critical, message = param.message,
 				roadJunctions = param.roadJunctions, spacingAngle = param.spacingAngle,
 				bulldozeConstructions = param.bulldozeConstructions or {}, bulldozeBuildings = param.bulldozeBuildings or {} }
+		elseif current.ulrModifier and (name == "builder.proposalCreate" or name == "builder.proposalApply") then
+			if name == "builder.proposalApply" and id == "streetTrackModifier" and applyBudget>0 then
+				applyBudget=applyBudget-1
+				shared.log("[Third Rail R51] apply target="..current.resName)
+			end
+			return split.event(current.resName, id, name, param)
 		elseif name == "builder.proposalCreate" and id == shared.TRACK_BUILDER and shared.isRailName(current.resName) and current.mode~=2 then
             if internalCommands>0 then return {errorMessages={["ULR automatische bouw is nog bezig"] = true}} end
 			perf.requests = perf.requests + 1

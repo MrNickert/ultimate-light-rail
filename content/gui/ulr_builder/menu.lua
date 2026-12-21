@@ -577,9 +577,114 @@ local function makeParams()
  redraw.checkEnabledFn=function()return "Hidden"end
  return {count,redraw}
 end
+local core="mrnickert_ultimate_metro::/"
+local thirdRailTemplate=core.."ulr_third_rail.street_template"
+local mirrorTemplate=core.."ulr_third_rail_mirror.street_template"
+local profiles={thirdRailTemplate,mirrorTemplate,core.."ulr_third_rail_gap.street_template",
+ core.."ulr_third_rail_hybrid.street_template",core.."ulr_third_rail_single.street_template"}
+local sideProbe=require "mrnickert_ultimate_metro::/gui/ulr_builder/third_rail_side.lua"
+local sideKey="ulrThirdRailSide"
+local activeProbe
+-- TF3 omits Hidden values from getCurrentValues(false) but keeps the live
+-- toolbar index and value in getParamByKey when it refreshes the action.
+local function sideInfo(ref)
+ local toolbar=paramsApi(ref)
+ local info=toolbar and toolbar.getParamByKey(sideKey)
+ if info and info.index and info.index>=1 and (not info.param or info.param.key==sideKey)then
+  return info,toolbar
+ end
+end
+local function activeSide(sublist,main)
+ local ok,info=pcall(sideInfo,sublist)
+ if not ok or not info then ok,info=pcall(sideInfo,main)end
+ if ok and info then return info.value end
+end
+local function sameVector(a,b)
+ return a and b and a.x~=nil and a.y~=nil and a.z~=nil and a.x==b.x and a.y==b.y and a.z==b.z
+end
+-- Unchanged neighbouring profiles sometimes accompany a replacement. Match
+-- each to a unique removed segment and require the exact ordered geometry.
+local function unchangedProfile(c,removed,used)
+ if not c.node0 or not c.node1 or not c.roadStyle then return false end
+ local match
+ for i,edge in ipairs(removed)do
+  local old=edge.comp
+  if old and old.node0==c.node0 and old.node1==c.node1 and old.roadTemplate==c.roadTemplate
+   and old.roadStyle==c.roadStyle and sameVector(old.position0,c.position0) and sameVector(old.position1,c.position1)
+   and sameVector(old.tangent0,c.tangent0) and sameVector(old.tangent1,c.tangent1)then
+   if match or used[i] then return false end
+   match=i
+  end
+ end
+ if not match then return false end
+ used[match]=true
+ return true
+end
+-- A toolbar refresh can still deliver a proposal for the previous profile.
+-- Older callbacks omit the target or repeat the source light rail template.
+local function currentPreview(street,actual)
+ local added=street.addedSegments
+ if not added then return true end
+ if #added>48 or #street.removedSegments>48 then return false end
+ local matched,bystander,used=false,false,{}
+ for _,edge in ipairs(added)do
+  local name=edge.comp and edge.comp.roadTemplate
+  if name==actual then matched=true
+  elseif name==profiles[1] or name==profiles[2] or name==profiles[3] or name==profiles[5] then
+   if not unchangedProfile(edge.comp,street.removedSegments,used)then return false end
+   bystander=true
+  elseif name and name~=shared.RAIL then bystander=true end
+ end
+ return matched or not bystander
+end
+local function watchSide(action,actual,sublist,main)
+ local previous=action.getProposalStringsFn
+ local token={}
+ activeProbe=token
+ local function observe(proposal,result)
+  if activeProbe~=token then return end
+  -- A matching replacement can produce an empty preview. Redrawing that as
+  -- a single track would repeatedly switch the same hover back and forth.
+  local street=proposal and proposal.proposal
+  local removed=street and street.removedSegments
+  if not removed or #removed==0 then return end
+  if actual==profiles[5] and (not street.addedSegments or #street.addedSegments==0) then return end
+  local side,_,_,_,_,_,variant=sideProbe.choose(street)
+  local desired=variant or side
+  -- TF3 may reuse the price lines. Preserve its values and avoid accumulating
+  -- notices across redraws. An isolated gap never incurs a second command.
+  if desired~=3 and type(result[1])=="table" then
+   local lines={}
+   for k,v in pairs(result[1])do lines[k]=v end
+   lines[#lines+1]="Third Rail: one extra paid correction may follow. Undo separately."
+   result[1]=lines
+  end
+  if not currentPreview(street,actual)then return end
+  local function update(ref)
+   local info,toolbar=sideInfo(ref)
+   if not info then return false end
+   if info.value~=desired then
+    toolbar.changeParam(info.index,desired)
+   end
+   return true
+  end
+  if not update(sublist)then update(main)end
+ end
+ action.getProposalStringsFn=function(...)
+  local result=table.pack(previous(...))
+  pcall(observe,(...),result)
+  return table.unpack(result,1,result.n)
+ end
+end
+local function isThirdRail(definition)
+ return definition and definition.resName==thirdRailTemplate
+  and definition.action=="ACTION_TRACK_BUILDER_UPGRADER"
+end
 local function addParams(list)
  for _,definition in ipairs(list)do
-  if shared.isRail(definition)then
+  if isThirdRail(definition)then
+   definition.ulrThirdRailModifier=true
+  elseif shared.isRail(definition)then
    stripExtras(definition)
    local has=false
    for _,p in ipairs(definition.params or{})do if p.key==shared.KEY_COUNT then has=true end end
@@ -599,12 +704,34 @@ function patch.install()
  construction_react_util.getTrackDefinitions=function(...)return addParams(getTrackDefinitions(...))end
  local getActionParams=construction_react_util.getActionParams
  construction_react_util.getActionParams=function(definition,params,...)
-  local builder=shared.isRail(definition)and shared.TRACK_BUILDER or nil
+  activeProbe=nil
+  local target=definition and definition.ulrModifierTarget
+  local modifier=isThirdRail(definition) or (definition and definition.action=="ACTION_TRACK_BUILDER_UPGRADER" and
+   ((target==thirdRailTemplate and definition.resName==core.."ui/ulr_third_rail.tga")
+    or (target==shared.RAIL and definition.resName==core.."ui/ulr_overhead.tga")))
+  local automatic=modifier and target==thirdRailTemplate and definition.resName==core.."ui/ulr_third_rail.tga"
+  if modifier then
+   local native={}
+   for key,value in pairs(definition)do native[key]=value end
+   native.resName=isThirdRail(definition) and thirdRailTemplate or target
+   if automatic then
+    local side=activeSide(select(6,...),select(3,...)) or params[sideKey]
+    native.resName=(side==2 or side==3 or side==5) and profiles[side] or thirdRailTemplate
+   end
+   definition=native
+   -- Keep the shared track-builder mode intact when leaving this modifier.
+   local upgrade={}
+   for key,value in pairs(params)do upgrade[key]=value end
+   upgrade.mode=2
+   params=upgrade
+  end
+  local builder=not modifier and shared.isRail(definition)and shared.TRACK_BUILDER or nil
   if builder then stripExtras(definition)end
   local count=builder and params.mode~=2 and (params[shared.KEY_COUNT]==1 and 1 or 2)or 1
   local side,spacing,reverse=shared.SIDE_LEFT,shared.GAP,false
   api.gui.fireGuiScriptEvent(shared.EVENT_ID,shared.EVENT_SET_PARAMS,{
-   builder=builder,count=count,side=side,spacing=spacing,reverse=false,mode=params.mode,resName=definition and definition.resName})
+   builder=builder,count=count,side=side,spacing=spacing,reverse=false,mode=params.mode,resName=definition and definition.resName,
+   ulrModifier=modifier or nil})
   -- Native action and parameter references are forwarded exactly as in Parallelism.
   local result=getActionParams(definition,params,...)
   if builder then
@@ -614,6 +741,9 @@ function patch.install()
    api.gui.fireGuiScriptEvent("parallelism","parallelism.setParams",{count=1,builder=shared.TRACK_BUILDER,resName=definition.resName})
   end
 		local actionParams = result and result.constructionActionParams
+  if automatic and actionParams and actionParams.trackEdgeModifier and actionParams.getProposalStringsFn then
+   watchSide(actionParams,definition.resName,select(6,...),select(3,...))
+  end
 		if builder and count > 1 and actionParams and actionParams.getProposalStringsFn then
 			-- (repository, isGamepadMode, refParams, entity, notifications, refSublistParams)
 			paramRefs = { select(6, ...), select(3, ...) }
