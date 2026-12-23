@@ -1,8 +1,12 @@
-# Validation status — 2.2.0 · revision 90
+# Validation status — 2.2.1 · revision 92
+
+## Revision 92 — Underground Interchange walking routes
+
+The owner accepted Plaza and confirmed the routes in the Alt+F overlay. The active build path was not independently verified. No pedestrians were directly observed crossing without using a train. Mod Hub validation for revision 92 is pending. See the [remaining checks](#plaza-and-central-hall-shortcuts).
 
 ## Revision 90 — Surface stations and editing
 
-The owner accepted the Surface passenger station designs, night lighting and revised Configure panel in TF3 during revision 90 testing. The owner also confirmed the construction button fix in build R6. Final Mod Hub validation for revision 90 is pending.
+The owner accepted the Surface passenger station designs, night lighting and revised Configure panel in TF3 during revision 90 testing. The owner also confirmed the construction button fix in build R6. The owner uploaded revision 90 to mod.io.
 
 ## Revision 89 — Filters and distant entrance models
 
@@ -25,6 +29,16 @@ In revision 87, the owner confirmed pedestrian access from both parallel streets
 ## Underground Interchange entrances
 
 QA simulated 240 Underground Interchange configurations. In game on 86c, the owner confirmed that grass no longer showed through the entrance and that pedestrian connections worked. A slightly jagged sidewalk edge was accepted. This check did not cover every entrance change or save and reload combination.
+
+### Plaza and Central Hall shortcuts
+
+Automated checks passed for 240 layouts, obstacle clearance at both levels of detail and 198 stair samples. Whether pedestrians use the shortcuts in game remains unverified.
+
+Connect streets on opposite sides so that walking through the entrance shortens a trip between two buildings. Follow pedestrians who neither board nor leave a train.
+
+- **Plaza** — Check all four street links. Follow both straight paths and verify that pedestrians clear the matching 16 m planters.
+- **Central Hall** — Check all eight street links. Follow the diagonals to the ring around the fountain. Verify that pedestrians stay clear of the fountain and other obstacles and that passengers can take the branches to the stairs.
+- **Both entrances** — Follow passengers from the street to the platforms and back to confirm that platform access still works.
 
 ## Surface underpass stairs
 

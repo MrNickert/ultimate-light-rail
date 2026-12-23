@@ -437,8 +437,11 @@ def build_surface(suffix):
    bench(s*12.53,y,.58,3.16)
    tree(s*14,y+1.8,rand(4.5,6.3))
   for y in (-12,5):lamp(s*13.92,y)
-  sign(s*11.83,-12.56)
- planter(-3,13.95,19,2.35);bench(-2,12.41,4,.58);tree(-4,14,5.1);lamp(4,13.95)
+  sign(s*12.15,-12.56)
+ # Keep both straight pedestrian lanes at x=±10.5 clear at either end.
+ for s in (1,-1):
+  planter(0,s*13.95,16,2.35)
+  bench(-2,s*12.41,4,.58);tree(-4,s*14,5.1);lamp(4,s*13.95)
  finish()
  start('03   Central Hall   48 × 48 m'+suffix,30)
  a=VOID_W/2;b=VOID_L/2;c=RADIUS-a;d=RADIUS+a
@@ -650,7 +653,7 @@ def entrance_lights(name):
  if name=='plaza':
   return [night(0,y,2.85,8,.95) for y in (-7,6)]+[
    night(-3,-7,.65,5,.65),night(3,6,.65,5,.65)]+[
-   night(x,y,4.14,9,.65) for x,y in [(-13.92,-12),(13.92,-12),(-13.92,5),(13.92,5),(4,13.95)]]
+   night(x,y,4.14,9,.65) for x,y in [(-13.92,-12),(13.92,-12),(-13.92,5),(13.92,5),(4,13.95),(4,-13.95)]]
  lights=[night(0,0,5.75,13,1.05)]
  for i in range(4):
   def rotated(x,y,z,r,power):

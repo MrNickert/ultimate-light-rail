@@ -1,4 +1,10 @@
-# Ultimate Light Rail 2.2.0
+# Ultimate Light Rail 2.2.1
+
+## Revision 92
+
+Underground Interchange now has two straight walking routes across Plaza, with four street connections and matching 16 m planters. Central Hall connects eight street entrances to a path around the fountain. Diagonal paths lead to the ring, with branches to the stairs.
+
+Station API v1 and v2 remain unchanged.
 
 ## Revision 90
 

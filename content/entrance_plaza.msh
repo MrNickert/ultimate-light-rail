@@ -1,8 +1,8 @@
 function data()
- return {vertexAttr={position={offset=0,count=124272,numComp=3},normal={offset=124272,count=7020,numComp=3},uv0={offset=131292,count=168,numComp=2},tangent={offset=131460,count=8240,numComp=4}},
+ return {vertexAttr={position={offset=0,count=126480,numComp=3},normal={offset=126480,count=7044,numComp=3},uv0={offset=133524,count=168,numComp=2},tangent={offset=133692,count=8320,numComp=4}},
  subMeshes={
-  {indices={position={offset=139700,count=137280},normal={offset=276980,count=137280},uv0={offset=414260,count=137280},tangent={offset=551540,count=137280}}},
-  {indices={position={offset=688820,count=4848},normal={offset=693668,count=4848},uv0={offset=698516,count=4848},tangent={offset=703364,count=4848}}},
-  {indices={position={offset=708212,count=13200},normal={offset=721412,count=13200},uv0={offset=734612,count=13200},tangent={offset=747812,count=13200}}}
+  {indices={position={offset=142012,count=140112},normal={offset=282124,count=140112},uv0={offset=422236,count=140112},tangent={offset=562348,count=140112}}},
+  {indices={position={offset=702460,count=4848},normal={offset=707308,count=4848},uv0={offset=712156,count=4848},tangent={offset=717004,count=4848}}},
+  {indices={position={offset=721852,count=14016},normal={offset=735868,count=14016},uv0={offset=749884,count=14016},tangent={offset=763900,count=14016}}}
  }}
 end
