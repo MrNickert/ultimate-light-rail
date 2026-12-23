@@ -59,12 +59,19 @@ local function compact(sub)
 end
 
 local function plaza(sub)
- walk(sub,{{-10.5,9,0},{-10.5,10,0}},true)
- walk(sub,{{10.5,39,0},{10.5,38,0}},true)
+ for _,x in ipairs({-10.5,10.5}) do
+  walk(sub,{{x,9,0},{x,10,0}},true)
+  walk(sub,{{x,39,0},{x,38,0}},true)
+ end
+ -- Both through paths meet the crosswalk between the stair enclosures.
+ -- End a lane at every junction, including the two yellow stair turns.
  walk(sub,{{-10.5,10,0},{-10.5,17,0}})
+ walk(sub,{{-10.5,17,0},{-10.5,23.5,0}})
+ walk(sub,{{-10.5,23.5,0},{-10.5,38,0}})
  walk(sub,{{10.5,38,0},{10.5,30,0}})
- -- Join both yellow turns through the clear strip between the two stairs.
- walk(sub,{{-10.5,17,0},{-10.5,23.5,0},{10.5,23.5,0},{10.5,30,0}})
+ walk(sub,{{10.5,30,0},{10.5,23.5,0}})
+ walk(sub,{{10.5,23.5,0},{10.5,10,0}})
+ walk(sub,{{-10.5,23.5,0},{10.5,23.5,0}})
  walk(sub,{{-10.5,17,0},{-5,17,0},{4,17,-3.75},{5,17,-3.75}})
  walk(sub,{{10.5,30,0},{5,30,0},{-4,30,-3.75},{-5,30,-3.75}})
  geometry.addStairs(sub,{{5,17,-3.75},{7,17,-3.75},{7,14,-3.75},{0,14,-3.75}})
@@ -87,11 +94,13 @@ local function hall(sub)
   -- the one-metre lead-ins are linkable; no additional road snap is needed.
   rotated(i,{{13.5,-23,0},{13.5,-22,0}},true)
   rotated(i,{{23,-13.5,0},{22,-13.5,0}},true)
-  rotated(i,{{13.5,-22,0},{13.5,-13.5,0},{13.5,-12,0}})
+  rotated(i,{{13.5,-22,0},{13.5,-13.5,0}})
   rotated(i,{{22,-13.5,0},{13.5,-13.5,0}})
-  -- Route behind the stair guards and outside all four seating groups.
-  rotated(i,{{13.5,-12,0},{8.5,-8.5,0},{-8.5,-8.5,0}})
-  rotated(i,{{13.5,-12,0},{4,-12,0},{-3,-12,z},{-4,-12,z}})
+  -- Branch to the stairs where the diagonal crosses the yellow strip.
+  rotated(i,{{13.5,-13.5,0},{12,-12,0}})
+  rotated(i,{{12,-12,0},{8.5,-8.5,0}})
+  rotated(i,{{8.5,-8.5,0},{-8.5,-8.5,0}})
+  rotated(i,{{12,-12,0},{4,-12,0},{-3,-12,z},{-4,-12,z}})
  end
  for i=0,2,2 do
   rotated(i,{{-4,-12,z},{-8,-12,z},{-8,-7,z},{-7,-7,z}})

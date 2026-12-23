@@ -126,14 +126,52 @@ def verify_lods(stem, half, mask_count):
     far_bytes = (content / (stem+"_lod1.msh.blob")).stat().st_size
     assert far_bytes < near_bytes
     print(f"PASS: {stem} continuous LODs, switch at {switch:g} m, {len(far)} far triangles, {far_bytes} bytes")
+    return far
+
+
+def clear_walks(name, triangles, paths):
+    # Project each triangle that reaches pedestrian height onto the along-
+    # and across-path axes. Conservative bounds include the ends of the path.
+    obstacles = [t for t in triangles if max(p[2] for p in t) > .08 and min(p[2] for p in t) < 2]
+    for x, y, a, b in paths:
+        length = math.hypot(a-x, b-y)
+        dx, dy = (a-x)/length, (b-y)/length
+        for tri in obstacles:
+            across = [(u-x)*dy-(v-y)*dx for u,v,_ in tri]
+            if min(across) >= 1 or max(across) <= -1:
+                continue
+            along = [(u-x)*dx+(v-y)*dy for u,v,_ in tri]
+            assert min(along) > length or max(along) < 0, (name, x, y, a, b, tri)
+
+
+def check_plaza(triangles):
+    # Matching 16 m beds at the two ends, with the rim at 48 cm.
+    vertices = {(round(x,3),round(y,3),round(z,3)) for tri in triangles for x,y,z in tri}
+    for side in (-1,1):
+        for x in (-8,8):
+            for y in (12.775,15.125):
+                assert (x,side*y,.48) in vertices, (x,side*y)
+    clear_walks("Plaza", triangles, [(-10.5,-16,-10.5,16),(10.5,-16,10.5,16),
+                                    (-10.5,-.5,10.5,-.5),(-10.5,-7,-5,-7),(10.5,6,5,6)])
+
+
+def check_hall(triangles):
+    paths = [(13.5,-24,13.5,-13.5),(24,-13.5,13.5,-13.5),(12,-12,4,-12),
+             (13.5,-13.5,8.5,-8.5),(8.5,-8.5,-8.5,-8.5)]
+    for _ in range(4):
+        clear_walks("Hall", triangles, paths)
+        paths = [(-y,x,-b,a) for x,y,a,b in paths]
 
 
 verify_lods("entrance_compact",8,1)
-verify_lods("entrance_plaza",16,2)
-verify_lods("entrance_hall",24,4)
+check_plaza(verify_lods("entrance_plaza",16,2))
+check_hall(verify_lods("entrance_hall",24,4))
 compact=mesh("entrance_compact",8)
 plaza=mesh("entrance_plaza",16)
 hall=mesh("entrance_hall",24)
+check_plaza(plaza)
+check_hall(hall)
+print("PASS: matching Plaza planters and clear pedestrian corridors at both detail levels")
 hits=flight(compact,0,-5,0,0,1,9,3.75)
 hits+=flight(plaza,-5,-7,0,1,0,9,3.75)
 hits+=flight(plaza,5,6,0,-1,0,9,3.75)

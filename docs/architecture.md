@@ -1,4 +1,4 @@
-# Architecture — Ultimate Light Rail 2.2.0
+# Architecture — Ultimate Light Rail 2.2.1
 
 ## Runtime
 
@@ -36,4 +36,4 @@ The native construction settings select one to four consecutive layers. Each act
 
 The core uses Station API v1 to build each underground through layer with Turnback. It centres and combines the layers into one station, with a shared entrance building and two stair flights between each adjacent pair of concourses. The default two-layer layout preserves the earlier fixed configuration. The separate four-level test resource remains loadable for existing saves.
 
-The built-in Underground Interchange reads `entranceType` independently of the layer settings. Compact, Plaza and Central Hall provide one, two and eight external pedestrian connections respectively. Each external node has a 200 m catchment radius. A missing parameter preserves the original entrance. The entrance choice leaves terminal capacity and the public Station API v1 and v2 contracts unchanged.
+The built-in Underground Interchange reads `entranceType` independently of the layer settings. Compact, Plaza and Central Hall provide one, four and eight external pedestrian connections respectively. Each external node has a 200 m catchment radius. A missing parameter preserves the original entrance. The entrance choice leaves terminal capacity and the public Station API v1 and v2 contracts unchanged.

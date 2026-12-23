@@ -93,11 +93,21 @@ return function(resource)
   assert(site.type=="BOX" and site.transf[14]-site.params.halfExtents[2]==9)
   assert(site.transf[14]+site.params.halfExtents[2]==8+size)
   local graph,marked,links,surface,segments={},{},{},{},{}
+  local coordinates={}
+  local function surfaceNode(point)
+   local id=key(point)
+   if coordinates[id] then same(coordinates[id],point) end
+   coordinates[id]=point
+   surface[id]=true
+  end
   local function marker(x,y,dx,dy)
    marked[key({x,y,0})]=key({x+dx,y+dy,0})
   end
   if kind==1 then marker(0,9,0,1)
-  elseif kind==2 then marker(-10.5,9,0,1);marker(10.5,39,0,-1)
+  elseif kind==2 then
+   for _,x in ipairs({-10.5,10.5})do
+    marker(x,9,0,1);marker(x,39,0,-1)
+   end
   else
    for _,sign in ipairs({-1,1})do
     marker(sign*13.5,9,0,1);marker(sign*13.5,55,0,-1)
@@ -109,6 +119,12 @@ return function(resource)
    local u,v=p[1]-a[1],p[2]-a[2]
    local dot=x*u+y*v
    return math.abs(x*v-y*u)<1e-6 and dot>0 and dot<x*x+y*y
+  end
+  local function oppositeSides(a,b,p,q)
+   local function side(point)
+    return (b[1]-a[1])*(point[2]-a[2])-(b[2]-a[2])*(point[1]-a[1])
+   end
+   return side(p)*side(q)<0
   end
   local function connect(a,b)
    graph[a]=graph[a] or {}
@@ -126,12 +142,23 @@ return function(resource)
      local a,b=key(lane.nodes[i][1]),key(lane.nodes[i+1][1])
      assert(a~=b,"degenerate pedestrian segment")
      local p,q=lane.nodes[i][1],lane.nodes[i+1][1]
-     if p[3]==0 then surface[a]=true end
-     if q[3]==0 then surface[b]=true end
+     if p[3]==0 then surfaceNode(p) end
+     if q[3]==0 then surfaceNode(q) end
      if p[3]==0 and q[3]==0 then
       assert(not lane.forwardOnly and not (graph[a] and graph[a][b]),"duplicate or one-way surface segment")
+      -- Curved tangents would invalidate the mesh clearance checks.
+      for j=i,i+1 do
+       same(lane.nodes[j][2],{q[1]-p[1],q[2]-p[2],0})
+       assert(lane.nodes[j][3]==2)
+      end
+      -- A stairhead may continue downhill in this lane. Every other
+      -- surface junction must be a lane endpoint in its own right.
+      if kind>1 then
+       assert(i==1 and (#lane.nodes==2 or lane.nodes[i+3][1][3]<0),"implicit surface junction "..a.." to "..b)
+      end
       for _,edge in ipairs(segments)do
        local u,v=edge[1],edge[2]
+       assert(not (oppositeSides(p,q,u,v) and oppositeSides(u,v,p,q)),"crossing without junction at "..a.." to "..b)
        assert(not (internal(p,u,v) or internal(q,u,v) or internal(u,p,q) or internal(v,p,q)),
         "overlap or unsplit surface junction at "..a.." to "..b)
       end
@@ -142,7 +169,53 @@ return function(resource)
     end
    else same(lane,old.laneLists[index]) end
   end
+  -- Check native vegetation placements separately from the baked meshes.
+  if kind>1 then
+   for _,model in ipairs(sub.models)do
+    if model.id:find("::/assets/vegetation/",1,true)==1 then
+     for _,segment in ipairs(segments)do
+      local a,b=segment[1],segment[2]
+      local u,v=model.transf[13]-a[1],model.transf[14]-a[2]
+      local dx,dy=b[1]-a[1],b[2]-a[2]
+      local t=math.max(0,math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy)))
+      assert((u-t*dx)^2+(v-t*dy)^2>=1,"vegetation origin in walking lane")
+     end
+    end
+   end
+  end
   same(links,marked)
+  -- Check every at-grade segment independently of the underground graph.
+  -- No shortcuts through the centre, stairs or street furniture.
+  local expected=0
+  local function path(points)
+   for i=2,#points do
+    local a,b=key(points[i-1]),key(points[i])
+    assert(graph[a] and graph[a][b] and graph[b][a],"missing two-way walk "..a.." to "..b)
+    expected=expected+1
+   end
+  end
+  if kind==2 then
+   for _,s in ipairs({-1,1})do
+    local x=10.5*s
+    path({{x,9,0},{x,10,0},{x,s<0 and 17 or 23.5,0},{x,s<0 and 23.5 or 30,0},{x,38,0},{x,39,0}})
+   end
+   path({{-10.5,17,0},{-5,17,0}})
+   path({{10.5,30,0},{5,30,0}})
+   path({{-10.5,23.5,0},{10.5,23.5,0}})
+  elseif kind==3 then
+   for turn=0,3 do
+    local function point(x,y)
+     for i=1,turn do x,y=-y,x end
+     return {x,center+y,0}
+    end
+    local corner=point(13.5,-13.5)
+    local fork=point(12,-12)
+    path({point(13.5,-23),point(13.5,-22),corner,point(22,-13.5),point(23,-13.5)})
+    path({corner,fork,point(4,-12)})
+    path({fork,point(8.5,-8.5),point(-8.5,-8.5)})
+   end
+  end
+  if kind>1 then assert(#segments==expected,"unexpected surface shortcut") end
   local areas={}
   for _,area in ipairs(sub.station.catchmentAreas)do
    local start=key(area.position)
@@ -204,5 +277,5 @@ return function(resource)
   local ref=build({},p)
   for kind=1,3 do p.entranceType=kind;verify(p,ref);count=count+1 end
  end end end
- print("PASS: "..count.." layouts, 1/2/8 street links, connected surface and stair graph, ring, platform access and unchanged service")
+ print("PASS: "..count.." layouts, 1/4/8 street links, straight Plaza paths and Hall ring, connected surface and stair graph, concourse, platform access and unchanged service")
 end

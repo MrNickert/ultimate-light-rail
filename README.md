@@ -1,6 +1,8 @@
 # Ultimate Light Rail
 
-**Release 2.2.0 · mod revision 90 · Station APIs v1 and v2**
+**GitHub release 2.2.1 · mod revision 92 · Station APIs v1 and v2**
+
+The mod.io upload is revision 90. The walking routes below describe revision 92.
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -72,8 +74,10 @@ Choose **Entrance type** independently of the layer count.
 | Entrance type | Footprint | Street stairways | Pedestrian connections |
 | --- | --- | --- | --- |
 | Compact | 16 × 16 m | 1 | 1 |
-| Plaza | 32 × 32 m | 2 | 2 |
+| Plaza | 32 × 32 m | 2 | 4 |
 | Central Hall | 48 × 48 m | 4 | 8 |
+
+Two straight paths cross Plaza. In Central Hall, diagonal paths meet a ring around the fountain, with branches to the stairs.
 
 Use the yellow guides to connect pedestrian paths. Each access point has a 200 m catchment radius. Choosing a larger entrance adds access points without increasing platform capacity. Existing interchanges without an entrance choice keep their original entrance.
 

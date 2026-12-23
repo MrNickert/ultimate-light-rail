@@ -1,8 +1,8 @@
-# Ultimate Light Rail 2.2.0 — publication package
+# Ultimate Light Rail 2.2.1 — publication package
 
-Ultimate Light Rail 2.2.0 targets mod revision 90 and Station APIs v1 and v2. Earlier in-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. Packaging does not publish the mod.
+Ultimate Light Rail 2.2.1 targets mod revision 92 and Station APIs v1 and v2. Earlier in-game checks confirmed the Light Rail filters, the fence thumbnail and signal placement and operation from Light Rail Tools with native signals and BOStrab Signals revision 3. Packaging does not publish the mod.
 
-The upload bundle must contain only the 2.2.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Nick confirmed the R2 deck finish and stairs visually on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Keep the revision 89 fallback separate from the revision 90 upload.
+The upload bundle must contain only the 2.2.1 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check. The separate 2–4–4 SDK example was tested with local validation revision 1 and Core revision 82. Nick confirmed the R2 deck finish and stairs visually on local Core revision 82. SNAP-R2 confirmed Double placement from both tram ends. Vehicle routing across the joins remains unverified. Keep the revision 89 fallback separate from the revision 92 upload.
 
 ## Visual direction and gallery
 
@@ -29,7 +29,9 @@ Script Mod, Tram, Road Station, Road Construction, Depot. These labels were pres
 
 ## Validation
 
-The owner accepted the Surface passenger station designs, night lighting and revised Configure panel in TF3 during revision 90 testing. The owner also confirmed the construction button fix in build R6. Final Mod Hub validation for revision 90 is pending.
+The owner accepted Plaza and confirmed the routes in the Alt+F overlay. The active build path was not independently verified. No pedestrians were directly observed crossing without using a train. Mod Hub validation for revision 92 is pending.
+
+The owner accepted the Surface passenger station designs, night lighting and revised Configure panel in TF3 during revision 90 testing. The owner also confirmed the construction button fix in build R6. The owner uploaded revision 90 to mod.io.
 
 The owner confirmed the Light Rail and Tram filters and the entrance model transitions in TF3 on revision 89. Mod Hub reported zero errors and five warnings, all related to base-game texture references.
 
@@ -67,13 +69,15 @@ The [Pages workflow](../.github/workflows/pages.yml) publishes the Creator Hub a
 
 ## Upload workflow
 
-1. Check that the source manifest, packaging checks, staging script and publication fields target revision 90. Keep the fallback in a separate directory. Build UI and artwork, then the 2.2.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
-2. Compare the staged runtime with the clean 2.2.0 / revision 90 release core. Verify that the archive, publication fields and staging script all target revision 90 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core; local diagnostic resources must not enter the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
+Revision 92 is for GitHub only. The owner already uploaded revision 90 to mod.io. Skip the staging and Mod Hub upload steps below for this release.
+
+1. Check that the source manifest, packaging checks, staging script and publication fields target revision 92. Keep the fallback in a separate directory. Build UI and artwork, then the 2.2.1 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
+2. Compare the staged runtime with the clean 2.2.1 / revision 92 release core. Verify that the archive, publication fields and staging script all target revision 92 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core; local diagnostic resources must not enter the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
 3. Refresh the Mod Hub. Check the cover, selected gallery, concise description and five tags. Check the three entrance footprints and the yellow pedestrian guides. Record the new validation result. Revision 89 had zero errors and five base-game texture warnings.
 4. Load the staged core and check Passenger, Cargo, Combined and Underground Interchange stations. Separate SDK/example validation is outside this core upload preparation.
 5. Merge the reviewed release PR into `main`. Check the [GitHub release workflow](#github-releases) and verify that the release links to the expected commit and offers the Core ZIP and its checksum.
-6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.2.0-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
+6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.2.1-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
 
-7. The in-game uploader reads the integer revision in `mod.json` and offers a changelog field. It exposes no setting for the separate mod.io file version. Put `2.2.0` in the changelog. The mod.io Version column may still show `1.0`.
+7. The in-game uploader reads the integer revision in `mod.json` and offers a changelog field. It exposes no setting for the separate mod.io file version. Put `2.2.1` in the changelog. The mod.io Version column may still show `1.0`.
 
 The developer kit is documentation and source; it is not a directly installable mod. The example is an optional add-on requiring the core. Updates within the documented API v1 contract remain backward compatible; breaking changes use a new API version alongside v1.
