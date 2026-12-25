@@ -26,15 +26,14 @@ function M.install()
   bridge.trace('recipe-missing','Button integration skipped: expected native button recipes unavailable')
   return false
  end
+ -- A prior wrapper may change the layout or add children outside buttonData.
+ local nativeLayout=groupPrevious==_react.originalRecipeFn[groupId] and buttonPrevious==_react.originalRecipeFn[buttonId]
  local group=react.RegisterRecipe('ULRAdditiveConstructionButtonGroup',function(...)
   local args=table.pack(...)
   local nativeRef=react.useNodeRef()
   local forwarded={}
   for index=1,args.n do
    local value=args[index]
-   local modified,added=bridge.addButton(value)
-   args[index]=modified
-   if added then bridge.trace('button-added','Light Rail button added to existing native group') end
    if type(value)=='table' and type(value.buttonData)=='table' then
     for _,button in ipairs(value.buttonData)do
      if button.iaForward and not forwarded[button.iaForward] then
@@ -68,7 +67,29 @@ function M.install()
   })}}
  end)
  -- Two leaf slots only. No GameBar replacement and no unrelated recipe scan.
- _react.recipeReplace[groupId]=group
+ _react.recipeReplace[groupId]=function(...)
+  local args=table.pack(...)
+  local modified,added=bridge.addButton(args[args.n])
+  if not added then return group(...) end
+  -- React consumes meta before rendering the recipe. Class only this invocation
+  -- and leave explicit react.style arguments in control of their own styling.
+  local count=#modified.buttonData
+  local useWidth=nativeLayout and count>=3 and count<=10
+  for i=1,args.n-1 do
+   if type(args[i])=='table' and args[i].is_react_style_info then useWidth=false end
+  end
+  if useWidth then
+   local meta={}
+   for k,v in pairs(modified.meta or {})do meta[k]=v end
+   local class='ulr-routes-'..count
+   if meta.class==nil or meta.class=='' then meta.class=class
+   elseif type(meta.class)=='string' then meta.class=meta.class..', '..class end
+   modified.meta=meta
+  end
+  args[args.n]=modified
+  bridge.trace('button-added','Light Rail button added to existing native group')
+  return group(table.unpack(args,1,args.n))
+ end
  _react.recipeReplace[buttonId]=function(...)
   local args=table.pack(...)
   local param=args[args.n]

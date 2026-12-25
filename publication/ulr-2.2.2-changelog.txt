@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.2.2 adjusts spacing in the native Road/Rail group to keep its original width when adding Light Rail. The adjustment leaves button sizes unchanged.

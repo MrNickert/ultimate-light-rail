@@ -1,4 +1,14 @@
-# Ultimate Light Rail 2.2.1
+# Ultimate Light Rail 2.2.3
+
+## Revision 94
+
+Fixed gaps along the edges of curved bridges built with Light Rail Track. New track uses a 4 m profile and keeps the existing 5 m spacing between track centers.
+
+Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.
+
+## Revision 93
+
+Light Rail now uses tighter spacing in the native Road/Rail group to preserve its original width in normal and sandbox play. The adjustment leaves button sizes unchanged. Whether this prevents missed clicks on part of the bulldozer button still needs in-game testing.
 
 ## Revision 92
 

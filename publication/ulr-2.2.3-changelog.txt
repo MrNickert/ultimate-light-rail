@@ -1,0 +1,5 @@
+Ultimate Light Rail 2.2.3
+
+Fixed gaps along the edges of curved bridges built with Light Rail Track. New track uses a 4 m profile and keeps the existing 5 m spacing between track centers.
+
+Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.

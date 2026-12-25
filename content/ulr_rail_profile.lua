@@ -10,7 +10,7 @@ return function(previewPair)
    previewIcon="mrnickert_ultimate_metro::/ui/ulr_light_rail_preview.tga"},
   roadType="TRACK",streetStyle="mrnickert_ultimate_metro::/ulr_light_rail.street",
   laneConfigs={
-   {forward=true,height=.52999997,width=6,offset=0,speed=100/3.6,transportModes=modes},
+   {forward=true,height=.52999997,width=previewPair and 6 or 4,offset=0,speed=100/3.6,transportModes=modes},
   },
   trackDistance=previewPair and 6 or 5,
   borderGroundTex="::/infrastructure/street/shared/street_border.gtex",

@@ -4,6 +4,8 @@ The core retains the native `GameBar` and `ConstructionListWindow`. It does not 
 
 ## Construction bar
 
+In normal and sandbox play, ULR tightens spacing only when it inserts Light Rail into the native Road/Rail group and the resulting group has 3–10 buttons. Both the group and button recipes must still be native. ULR skips this spacing adjustment if another mod has already wrapped either recipe. The adjustment leaves button sizes unchanged.
+
 The Light Rail button follows Rail visibility in the station module editor and module bulldozer. Two scoped style rules target the full `menu.construction.light_rail` ID. Leaving these modes restores the usual construction bar.
 
 A checked descriptor identifies the two native leaf recipes for construction button groups and individual construction buttons. The descriptor is generated from installed game sources, using exported recipe anchors and their source registration order. Runtime installation checks the anchor span and expected callable slots before changing anything.

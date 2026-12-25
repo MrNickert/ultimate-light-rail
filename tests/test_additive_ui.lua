@@ -25,11 +25,33 @@ local function runBarTest(order)
  local base={MainRadialMenu=function()end,GameBar=function()end}
  local registry={originalRecipeFn={},recipeReplace={}}
  local ids={[base.MainRadialMenu]=100,[base.GameBar]=115}
- local events={}
+ local events,actions={},{}
+ local groupMeta
  local react={GetRecipeId=function(fn)return ids[fn]end,GetRecipeName=function()return 'previous wrapper'end,
- RegisterRecipe=function(_,fn)return function(...)local args=table.pack(...);if args.n>1 and type(args[1])=='table'and args[1].reference then return fn(table.unpack(args,2,args.n))end;return fn(...)end end,RegisterPluginRecipe=function(_,_,fn)return fn end,
+ RegisterRecipe=function(name,fn)return function(...)
+  local args=table.pack(...)
+  local start=1
+  while start<args.n and type(args[start])=='table' do
+   local param=args[start]
+   if not (param.reference or param.is_react_ref_info or param.is_react_style_info) then break end
+   start=start+1
+  end
+  -- TF3 applies meta to the recipe node and strips it before the callback.
+  if name=='ULRAdditiveConstructionButtonGroup' then
+   groupMeta=args[start].meta
+   if groupMeta then
+    local copy={}
+    for k,v in pairs(args[start]) do if k~='meta' then copy[k]=v end end
+    args[start]=copy
+   end
+  end
+  return fn(table.unpack(args,start,args.n))
+ end end,RegisterPluginRecipe=function(_,_,fn)return fn end,
  useNodeRef=function()return {get=function()end}end,ref=function(value)return {reference=value}end,
- useInputAction=function()end,iaForward=function()return function()end end,
+ useInputAction=function(action,fn)
+  actions[action]=actions[action] or {}
+  table.insert(actions[action],fn)
+ end,iaForward=function(ref)return function()return ref end end,
  useState=function(value)return {old=function()return value end,set=function()end}end,
  onEvent=function(name,fn)events[name]=fn end,onStep=function()end,
  fireEvent=function()end}
@@ -61,7 +83,11 @@ local function runBarTest(order)
  api={gui={byId={setVisible=function()end},fireReactEvent=function()end},type={Vec4f={new=function()return {}end},Vec2i={new=function()return {}end}}}}, {__index=_G})
  local additive=assert(loadfile('content/gui/additive_bar.lua','t',env))()
  local function installForeign()
-  if order=='generic' then
+  if order=='native' then return end
+  if order=='button' then
+   local previous=registry.originalRecipeFn[108]
+   registry.recipeReplace[108]=function(...)return previous(...)end
+  elseif order=='generic' then
    local previous=registry.recipeReplace[109]or registry.originalRecipeFn[109]
    registry.recipeReplace[109]=function(...)return {children={previous(...),{meta={id='foreign-preserved'}}}}end
   else
@@ -73,13 +99,67 @@ local function runBarTest(order)
  local routes=registry.recipeReplace[109]({buttonData={{id='menu.construction.road',gameCtx={}},{id='menu.construction.rail',gameCtx={}}}})
  assert(treeCount(routes,'menu.construction.light_rail')==1)
  assert(treeCount(routes,'menu.construction.road')==1 and treeCount(routes,'menu.construction.rail')==1)
- if order=='generic'then assert(treeCount(routes,'foreign-preserved')==1)else
+ if order=='native' then
+  assert(groupMeta.class=='ulr-routes-3' and routes.meta==nil)
+  for n=3,11 do
+   local buttons={}
+   local names={'road','rail','water','air'}
+   for i=1,n-1 do
+    buttons[i]={id='menu.construction.'..(names[i] or 'custom'..i),gameCtx={},iaForward='select'..i}
+   end
+   actions={}
+   local params={buttonData=buttons}
+   local result=hook({is_react_ref_info=true,data='routes'},params)
+   assert(params.meta==nil and result.meta==nil,'do not style the nested layout or mutate caller data')
+   assert(result.kind=='BoxLayout' and result.orientation==1 and #result.children==1)
+   if n<=10 then
+    assert(groupMeta.class=='ulr-routes-'..n)
+    for k in pairs(groupMeta)do assert(k=='class')end
+   else assert(groupMeta==nil,'unsupported size must preserve prior styling') end
+   assert(#buttons==n-1 and treeCount(result,'menu.construction.light_rail')==1)
+   local children=result.children[1].children
+   assert(#children==n and children[2].children[1].meta.id=='menu.construction.light_rail')
+   assert(children[2].children[1].content.path=='mrnickert_ultimate_metro::/gui/light_rail.tga')
+   assert(#actions.ACTION_CLICK==1)
+   for i,button in ipairs(buttons)do
+    assert(children[i==1 and 1 or i+1].meta.id==button.id)
+    local inputs=actions[button.iaForward]
+    assert(#inputs==1 and inputs[1]()==actions.select1[1](),'forward native inputs to the same group')
+    assert(inputs[1]()~=actions.ACTION_CLICK[1](),'click must target the ULR button')
+   end
+  end
+  local meta={class='foreign',disableFocusableRecursive=true}
+  local params={buttonData=source.buttonData,meta=meta}
+  hook(params)
+  assert(groupMeta.class=='foreign, ulr-routes-4' and groupMeta.disableFocusableRecursive)
+  assert(params.meta==meta and meta.class=='foreign')
+  local style={is_react_style_info=true,data={class='custom'}}
+  local ref={is_react_ref_info=true,data='routes'}
+  for _,args in ipairs({{style,ref,source},{ref,style,source}}) do
+   assert(treeCount(hook(table.unpack(args)),'menu.construction.light_rail')==1)
+   assert(groupMeta==nil,'explicit style must be preserved')
+  end
+  local bulldozer={class='bulldozer-group',disableFocusableRecursive=true}
+  hook({buttonData={{id='menu.bulldozer'}},meta=bulldozer})
+  assert(groupMeta.class=='bulldozer-group' and groupMeta.disableFocusableRecursive)
+  for _,buttons in ipairs({{},{{id='menu.bulldozer'}},{{id='menu.construction.road'}},
+    {{id='menu.construction.rail'}},changed.buttonData})do
+   local result=hook({buttonData=buttons})
+   assert(groupMeta==nil and #result.children[1].children==#buttons,'only style newly extended groups')
+  end
+ elseif order=='generic' or order=='button' then
+  assert(groupMeta==nil,'cannot assume native geometry behind a foreign wrapper')
+  if order=='generic' then assert(treeCount(routes,'foreign-preserved')==1) end
+ else
   local bulldozer=registry.recipeReplace[109]({buttonData={{id='menu.bulldozer'}}})
   for _,id in ipairs({'undo','redo','clear'})do assert(treeCount(bulldozer,'undo-tf3-button-'..id)==1,'Foreign Undo controls must remain visible')end
  end
  assert(registry.recipeReplace[115]==nil,'GameBar itself must remain untouched')
 end
+runBarTest('native')
+runBarTest('button')
 runBarTest('generic')
+print('PASS: route class scope and size, native button order, click and forwarded inputs, foreign wrappers')
 local f=io.open(undoPath,'r')
 if f then f:close();runBarTest('before');runBarTest('after');print('PASS: installed Undo wrapper + additive Light Rail, both setup orders, including Undo/Redo/Clear and native reference forwarding')
 else print('SKIP: optional installed Undo integration fixture unavailable')end
