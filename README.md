@@ -1,8 +1,10 @@
 # Ultimate Light Rail
 
-**GitHub release 2.2.1 · mod revision 92 · Station APIs v1 and v2**
+**GitHub release candidate 2.2.3 · mod revision 94 · Station APIs v1 and v2**
 
-The mod.io upload is revision 90. The walking routes below describe revision 92.
+Fixed gaps along the edges of curved bridges built with Light Rail Track. New track uses a 4 m profile and keeps the existing 5 m spacing between track centers.
+
+Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 

@@ -9,6 +9,8 @@ routing. Double is the default, Single remains available, and centers are fixed 
 Known parallel-builder controls are hidden for ULR while their native indices are retained.
 Their extra jobs are disabled only while this ULR rail is selected.
 
+From revision 94, newly built Light Rail Track uses a 4 m profile. The outer mast foot remains 3 m from the track center, so its support depends on the surrounding terrain or bridge deck. Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.
+
 The implementation adapts Parallelism at commit
 `7099a0122e26e87651ea72679b27c7a4936c39d7` (MIT, copyright 2026 Imsvale):
 

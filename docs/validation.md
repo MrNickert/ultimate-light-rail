@@ -1,4 +1,12 @@
-# Validation status — 2.2.1 · revision 92
+# Validation status — 2.2.3 · revision 94
+
+## Revision 94 — Light Rail bridge decks
+
+The owner tested the 4 m profile on revision 93 before packaging revision 94. The curved bridge decks appeared continuous. The owner also tested a level crossing and switches and confirmed that the native upgrade tool converted older track. These observations cover the layouts tested. Check mast support on other bridge types and run Mod Hub validation on the final package.
+
+## Revision 93 — Construction bar
+
+In normal and sandbox play, compare the Road/Rail group width before and after adding Light Rail. Click the left and right sides of the bulldozer button, then both edges of Road and Air. Each click should activate only the intended tool. In-game verification is pending.
 
 ## Revision 92 — Underground Interchange walking routes
 

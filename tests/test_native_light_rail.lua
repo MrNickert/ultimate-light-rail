@@ -26,13 +26,15 @@ assert(rail.streetStyle==core.."ulr_light_rail.street")
 assert(#rail.laneConfigs==1,"native TRACK segments must have exactly one lane")
 assert(#tram.laneConfigs==2)
 for i,lane in ipairs(rail.laneConfigs)do
- assert(lane.width==6 and lane.offset==0 and lane.forward==true)
+ assert(lane.width==4 and lane.offset==0 and lane.forward==true)
  equal(lane.transportModes,{"TRAIN","ELECTRIC_TRAIN","TRAM_TRACK","ELECTRIC_TRAM_TRACK"})
  assert(math.abs(lane.height-.52999997)<1e-8 and math.abs(lane.speed*3.6-100)<1e-8)
 end
 assert(rail.trackDistance==5 and rail.cost==120 and rail.maintenanceCost==20)
 assert(#rail.defaultEdgeDecorations==0,"native railway must never install sticky fence defaults")
 local profile=require(core.."ulr_rail_profile.lua")
+local preview=resource("ulr_double_rail_test.street_template.lua")
+assert(preview.laneConfigs[1].width==6 and preview.trackDistance==6,"hidden combined preview retains its original profile")
 assert(#profile(false).defaultEdgeDecorations==0 and #profile(true).defaultEdgeDecorations==0)
 assert(tram.defaultEdgeDecorations[1][1]==core.."lightrail_fence.edge")
 local oldFence=resource("lightrail_fence.edge.lua")
@@ -44,7 +46,8 @@ equal(railFence.requiredTags,{"track","ulr_native_rail"})
 equal(railFence.incompatibleTags,{"street","tunnel","bridge"})
 assert(#railFence.categoryList.categories==0,"the addon must not supply its own required network tag")
 assert(railFence.menuCategory.categories[1].category=="rail_tools")
-assert(rail.trackDistance/2+railFence.offset>3+.1)
+local fenceX=rail.trackDistance/2+railFence.offset
+assert(math.abs(fenceX-3.15)<1e-8)
 -- Mixed STREET/TRACK transitions are an engine acceptance case, not this config assertion.
 local style=resource("ulr_light_rail.street.lua")
 assert(style.roadType=="TRACK" and style.railTrackWidth==1.435)
@@ -93,14 +96,16 @@ for _,name in ipairs({"tram_pole","tram_inner_pole"})do
  assert(pole.mesh:find("::/assets/streets/msh/lod_0_pole",1,true)==1)
  assert(#pole.transf==16 and pole.transf[11]==1 and next(model.metadata)==nil)
  if name=="tram_pole"then
-  -- Native tram mast foot surrounds (0,0); the 3m shoulder clears the gauge.
+  -- The grid and shoulder are independent of lane width. The mast axis is
+  -- 1m outside the lane. TF3 determines actual deck support and fence placement.
   local t=pole.transf
   local footX=t[13]
   assert(footX-0.15>style.railTrackWidth/2+0.07)
-  assert(footX+0.15<=rail.laneConfigs[1].width/2+0.15)
+  assert(footX==3 and footX==mast.transf[13] and t[14]==0)
+  assert(math.abs(fenceX-footX-.15)<1e-8,"retain nominal fence offset from mast axis")
   -- Authored arm extends along +Y: point it back to the contact wire at X=0.
   local tipX=t[5]*3.13368+t[13]
-  assert(tipX<0 and tipX>-.2 and t[6]==0)
+  assert(tipX<0 and tipX>-.2 and t[5]==-1 and t[6]==0 and t[7]==0 and t[15]==0)
  end
 end
 local catalog=assert(loadfile("content/gui/catalog.lua"))()

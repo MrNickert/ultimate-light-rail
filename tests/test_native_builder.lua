@@ -21,7 +21,8 @@ local function struct()
 end
 local world={};local calls={};local obstacle=false;local deferred
 local function vec(x,y,z)return{x=x,y=y,z=z or 0}end
-local template={streetStyle=core.."ulr_light_rail.street",trackDistance=5,laneConfigs={{forward=true,width=6,height=.52999997,offset=0,speed=100/3.6,transportModes={"TRAIN","ELECTRIC_TRAIN","TRAM_TRACK","ELECTRIC_TRAM_TRACK"}}},defaultEdgeDecorations={}}
+local template=require(core.."ulr_rail_profile.lua")(false)
+assert(template.laneConfigs[1].width==4 and template.trackDistance==5)
 local subscriptions={};local guiEvents={}
 api={type={enum={RoadType={TRACK=1,STREET=0},ScriptParamType={Button=1,Slider=2},ScriptParamLocation={Toolbar=1}},ComponentType={BASE_NODE="node",BASE_EDGE="edge"},
  Vec3f={new=vec},Vec2f={new=vec},SegmentAndEntity={new=struct},NodeAndEntity={new=struct},BaseNodeLaneConnectionAndEntity={new=struct},
@@ -78,6 +79,7 @@ distinctSignature('electrification',function(d)d.comp.laneConfigs[1].transportMo
 distinctSignature('bridge type',function(d)d.comp.type=1 end)
 distinctSignature('bridge type index',function(d)d.comp.typeIndex=7 end)
 distinctSignature('parallel strip distance',function(d)d.comp.distance=6 end)
+distinctSignature('legacy lane width',function(d)d.comp.laneConfigs[1].width=6 end)
 distinctSignature('missing parallel strip distance',function(d)d.comp.distance=nil end)
 assert(signature(deep(drawn))==originalSignature,'equivalent proposal copies must share a cache identity')
 local nativeModes=deep(drawn)
@@ -358,5 +360,69 @@ for _,kind in ipairs({'failure','timeout'})do
  assert(numberOfBuilds()==sent,'failed/late callbacks must not issue follow-up commands')
  local after=create(r)
  assert(not after or not after.errorMessages or not next(after.errorMessages),'finished/timeout command must release own busy state')
+end
+-- Add a second rail across an existing road, with the first rail already
+-- splitting the road. No ownership/style API for the 6m exception is available.
+local function roadCrossing(angle,side,width)
+ world={}
+ local track=deep(template)
+ track.laneConfigs[1].width=width
+ local road={roadType=0,streetStyle='::/road.street',laneConfigs={{forward=true,width=8,offset=0,transportModes={'CAR'}}}}
+ local roadName='::/road.street_template'
+ api.res.streetTemplateRep.get=function(name)return name==roadName and road or track end
+ api.engine.util.octree.findEntitiesInCircle=function(p,r,kind)
+  local out={}
+  for id,item in pairs(world)do
+   local c=item[kind]
+   if c then
+    local a,b=c.position or c.position0,c.position or c.position1
+    if math.min(a.x,b.x)<=p.x+r and math.max(a.x,b.x)>=p.x-r and
+       math.min(a.y,b.y)<=p.y+r and math.max(a.y,b.y)>=p.y-r then out[#out+1]=id end
+   end
+  end
+  return out
+ end
+ local function node(id,x,y)world[id]={node={position=vec(x,y)},segments={}}end
+ local function edge(id,n0,n1,name)
+  local a,b=world[n0].node.position,world[n1].node.position
+  local t=api.res.streetTemplateRep.get(name)
+  local tangent=vec(b.x-a.x,b.y-a.y)
+  local c={roadType=t.roadType,roadTemplate=name,roadStyle=t.streetStyle,node0=n0,node1=n1,position0=a,position1=b,
+   tangent0=tangent,tangent1=tangent,type=0,typeIndex=0,distance=5,laneConfigs=t.laneConfigs,edgeDecorations={},objects={}}
+  world[id]={edge=c}
+  table.insert(world[n0].segments,id)
+  table.insert(world[n1].segments,id)
+  return {entity=id,comp=c}
+ end
+ local dx,dy=100*math.cos(math.rad(angle)),100*math.sin(math.rad(angle))
+ node(11,0,0);node(12,100,0);node(13,200,0)
+ node(14,100-dx,-dy);node(15,100+dx,dy)
+ local primary={edge(101,11,12,S.RAIL),edge(102,12,13,S.RAIL)}
+ edge(201,14,12,roadName);edge(202,12,15,roadName)
+ -- Each simulated loaded profile needs its own native template cache.
+ local planner=assert(loadfile("content/gui/ulr_builder/planner.lua"))()
+ local segments=planner.collectDrawnSegments({addedSegments=primary,addedNodes={},removedSegments={},removedNodes={}},1)
+ local plan,status=planner.makeProposal(segments,G.offsets(2,side,5),nil,false,{step=5})
+ if width==6 then
+  assert(status.shortPiece,'legacy 6m profile must still require the guarded crossing exception')
+  return
+ end
+ assert(#status.problems==0,table.concat(status.problems,'; '))
+ local midpoint=false
+ for _,entry in ipairs(plan.streetProposal.edgesToAdd)do
+  local c=entry.comp
+  if c.roadType==0 then
+   local a,b=c.position0,c.position1
+   local length=math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)
+   if math.abs(length-5/math.sin(math.rad(angle)))<.001 then midpoint=true end
+  end
+ end
+ assert(midpoint,'expected a real road interval between the two track crossings')
+end
+for _,angle in ipairs({90,60})do
+ for _,side in ipairs({S.SIDE_LEFT,S.SIDE_RIGHT})do
+  roadCrossing(angle,side,4)
+  roadCrossing(angle,side,6)
+ end
 end
 print('PASS: imported planner at 5m, preserved ULR appearance, native references, preview guards, count cap, insertion wait and ULR-only separate build')
