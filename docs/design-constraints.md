@@ -1,6 +1,8 @@
-# Design constraints — Ultimate Light Rail 2.2.3
+# Design constraints — Ultimate Light Rail 2.3.0
 
 Station approaches use the tram traffic system. Light Rail Track uses the native railway builder. ULR supplies crossovers and reversing layouts while TF3 handles route planning.
+
+The station power choice preserves ordinary and electric tram access and station speed limits. The 110 km/h third-rail profile applies only to free-standing Light Rail Track.
 
 API v1 keeps track and pedestrian geometry under Core control. Classic profiles have two tracks per level. The configurable profile offers one to six tracks on one Surface or Elevated level. Both public APIs serve passengers. The built-in Cargo and Combined stations reuse Core layouts internally.
 

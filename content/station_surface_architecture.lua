@@ -210,7 +210,7 @@ local function lighting(ctx,covered,underpass,classic,obstacles)
  end
 end
 
-return function(result,params,withHall,withCanopy,withLighting)
+return function(result,params,withHall,withCanopy,withLighting,thirdRail)
  local L=({40,60,80,100,120})[tonumber(params.platformLength)] or 80
  local through=tonumber(params.stationType)==1
  local spec={placement="surface",stationType=through and "through" or "terminus",
@@ -231,7 +231,8 @@ return function(result,params,withHall,withCanopy,withLighting)
     remove=true
    elseif id=="::/assets/streets/tram_pole_crossbar.mdl" then
     if withCanopy then
-     if not seen[x]then spans[#spans+1]=x;seen[x]=true end
+     -- Only overhead power needs the outboard mast pads and suspension spans.
+     if not thirdRail and not seen[x]then spans[#spans+1]=x;seen[x]=true end
      remove=true
     else obstacles[#obstacles+1]={x=x,y=y,radius=.4}end
    elseif id=="::/stations/street/small_stops/small_new.mdl" then

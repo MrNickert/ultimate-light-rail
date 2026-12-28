@@ -196,7 +196,9 @@ for _,placement in ipairs({2,3})do for n=1,6 do for island=1,2 do
 end end end
 local upgraded=resource("configurable_light_rail_station.con.lua")
 local legacy=resource("light_rail_station.con.lua")
-assert(#legacy.params==9 and #upgraded.params==16)
+assert(#legacy.params==9 and #upgraded.params==17)
+assert(loadfile('tests/station_split_terrain.lua'))()(resource,equal)
+assert(loadfile('tests/station_third_rail.lua'))()(resource,equal)
 assert(loadfile('tests/station_glass_hall.lua'))()(resource,network,equal)
 for placement=1,3 do for n=1,6 do
  local params={placement=placement,ulrTrackCount=n}

@@ -28,8 +28,10 @@ remain unchanged. Independent QA passed for the Tools-only catalogue change.
 The cloned entry becomes available no earlier than 1925 or its native introduction
 year, whichever is later.
 
-Tools lists the ULR fence with its dedicated icon, followed by native railway
-signals; signals also remain in Rail. Automatic discovery looks for `rail_tools`
+Tools lists the ULR fence, **Third Rail**, **Overhead Wires** and railway
+signals. The two power tools use the Light Rail Track upgrader. Stations
+have their own **Power supply** setting. Signals also remain in Rail.
+Automatic discovery looks for `rail_tools`
 or `rail_signals`, `ACTION_STREET_TERMINAL_BUILDER` and a `oneWay` or namespaced
 `_oneway` parameter, case-insensitively. This matches the observed two native eras
 and French/BOStrab samples, but does not guarantee every mod; unrelated waypoints

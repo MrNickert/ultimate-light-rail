@@ -25,7 +25,7 @@ fence tool, Single/Double continuation and latest icons and previews, in-game.
 Independent source/package QA and post-install QA passed for the locally installed
 main mod. The fence-contour and mixed endpoint limitations above remain.
 
-## Third rail on free-standing track (local development)
+## Third rail on free-standing track
 
 In **Light Rail > Tools**, use **Third Rail** on ULR Light Rail Track without
 a third rail. Select the side where the rail should run. The speed limit becomes
@@ -34,4 +34,4 @@ overhead wires and the 100 km/h limit. Both tools preserve existing fences.
 
 If applying **Third Rail** to a mixed selection would remove, move or duplicate
 an existing third rail, the entire action is blocked. Select only the sections
-that still need a rail. Station tracks are outside this development build's scope.
+that still need a rail. For stations, use the separate [Power supply setting](station-reconfiguration.md).

@@ -1,0 +1,12 @@
+-- Same ULR rigid concrete box as elevated_concrete_visual. The station
+-- footing disappears with the support in ulr_n01's distant LOD.
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},boundingInfo={bbMin={0,0,-2.4},bbMax={6,4,0}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=100,node={name="footing",transf=id,children={
+   {mesh="mrnickert_ultimate_metro::/elevated_concrete.msh",
+    materials={"::/infrastructure/bridge/concrete/mat/c_concrete_unskinned.mtl"},
+    transf=id},
+  }}}}}
+end

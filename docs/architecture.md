@@ -1,6 +1,8 @@
-# Architecture — Ultimate Light Rail 2.2.3
+# Architecture — Ultimate Light Rail 2.3.0
 
 ## Runtime
+
+Bundled configurable stations opt into `station_power_row.lua`. Their update scripts apply `station_surface_power.lua` when `ulrPowerSupply` is 2. Underground Interchange applies the choice to each level before rotating and assembling the levels. Missing values retain overhead wires. The station approaches remain electric STREET connections. The free-track tools operate separately on ULR Light Rail Track. Neither Station API exposes this setting.
 
 The catalogue uses `configurable_light_rail_station.con.lua` for passenger stations. The legacy `light_rail_station.con.lua` remains available for existing stations. The Cargo and Combined resources use `cargo_station_config.lua` for settings and `cargo_station.lua` to adapt terminals on a fresh station layout. See [variable stations](variable-station-core.md) for the shared planner and service split. Both public Station APIs remain passenger-only.
 

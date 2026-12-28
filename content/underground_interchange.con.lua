@@ -18,6 +18,7 @@ function data()
  params[#params+1]={postConstructionModifiable=true,key="entranceType",name=_("LR_INTERCHANGE_ENTRANCE_TYPE"),
   values={_("LR_INTERCHANGE_COMPACT"),_("LR_INTERCHANGE_PLAZA"),_("LR_INTERCHANGE_HALL")},
   defaultIndex=1,uiType="Button",displayMode="Horizontal"}
+ params[#params+1]=require("mrnickert_ultimate_metro::/station_power_row.lua")(_)
  return {
   undergroundView=true,
   availability={yearFrom=1925,yearTo=0},
@@ -28,7 +29,7 @@ function data()
    cargoTypeSet={cargoClassesIncluded={"PASSENGERS"},cargoClassesExcluded={},cargoTypesIncluded={},cargoTypesExcluded={}}},
   menuCategory=menu.getMenuCategory(1020),
   params=params,
-  updateScript={fileName="mrnickert_ultimate_metro::/underground_interchange.script@updateFn"},
+  updateScript={fileName="mrnickert_ultimate_metro::/underground_interchange.script@updateFn",params={passengerPower=true}},
   configureLayerScript={fileName="::/gui/construction/construction_desc_layers.script@configureDefaultLayerFn",params={heightmapContours=true}},
   configureHudIconsScript={fileName="::/gui/construction/construction_desc_hud_icons.script@configureStationHudIconsFn",params={cargo=false}},
  }

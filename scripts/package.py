@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "third-rail-dev-r108"
+VERSION = "2.3.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -116,6 +116,21 @@ CONTENT.update({
     "content/station_placement_snap.lua",
     "content/configurable_light_rail_station.con.lua",
     "content/station_surface_architecture.lua",
+    "content/station_surface_power.lua",
+    "content/station_power_flanks.lua",
+    "content/station_power_pockets.lua",
+    "content/station_power_row.lua",
+    "content/station_power_single.street_template.lua",
+    "content/station_power_single_ramp.mdl",
+    "content/station_power_bed.lua",
+    "content/station_power.street.lua",
+    "content/station_power_footing.mdl",  # Existing S01b station saves
+    "content/station_power_ramp.mdl",
+    "content/station_power_profile.lua",
+    "content/station_power_through.street_template.lua",
+    "content/station_power_through_fenced.street_template.lua",
+    "content/station_power_terminus.street_template.lua",
+    "content/station_power_terminus_fenced.street_template.lua",
     "content/cargo_light_rail_station.con.lua",
     "content/combi_light_rail_station.con.lua",
     "content/cargo_station.lua",
@@ -181,7 +196,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 108
+assert mod["revision"] == 123
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

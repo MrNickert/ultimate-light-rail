@@ -52,6 +52,9 @@ function data()
    local length=lengths[i]
    local centre=length/2
    local level=buildLevel(capture,params,i>1 or not fourLevels,length)
+   if not fourLevels and capture and capture.passengerPower==true and tonumber(params.ulrPowerSupply)==2 then
+    require("mrnickert_ultimate_metro::/station_surface_power.lua")(level,{placement=1,stationType=1,turnback=2},length)
+   end
    geometry.transformLevel(level,{c,s,0,0,-s,c,0,0,0,0,1,0,-centre*c,-centre*s,levels.offset(-i),1})
    if i==1 then result=level else interchange.appendLevel(result,level) end
   end

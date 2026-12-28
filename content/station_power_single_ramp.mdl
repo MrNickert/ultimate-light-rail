@@ -1,0 +1,2 @@
+local bed=require "mrnickert_ultimate_metro::/station_power_bed.lua"
+function data()return bed(1.5)end

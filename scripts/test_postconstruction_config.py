@@ -65,22 +65,30 @@ local function resource(path)
  local env=setmetatable({_ = function(k)return k end},{__index=_G})
  assert(loadfile('content/'..path,'t',env))();return env.data()
 end
-for name,count in pairs({['configurable_light_rail_station.con.lua']=16,['light_rail_station.con.lua']=9,['underground_interchange.con.lua']=10})do
+for name,count in pairs({['configurable_light_rail_station.con.lua']=17,['light_rail_station.con.lua']=9,['underground_interchange.con.lua']=11,
+ ['cargo_light_rail_station.con.lua']=15,['combi_light_rail_station.con.lua']=20})do
  local desc=resource(name)
  if name=='configurable_light_rail_station.con.lua' then
   for i,key in ipairs({'placement','stationType','ulrTrackCount','ulrConnectionFixed','ulrConnectionsFour',
    'ulrConnectionsSix','ulrIsland','platformLength','ulrHall','ulrCanopy','fence','turnback','depth',
-   'ulrPlatformAccess','ulrUndergroundAngle','ulrStreetAlignment'})do
+   'ulrPlatformAccess','ulrUndergroundAngle','ulrStreetAlignment','ulrPowerSupply'})do
    assert(desc.params[i].key==key,'Changed menu order at '..key)
   end
  end
  local editable=filter(desc.params,true)
  assert(#editable==count,name..': editable parameters missing')
+ if name~='light_rail_station.con.lua' then
+  assert(editable[count].key=='ulrPowerSupply' and not editable[count].checkEnabledScript)
+  assert(restore(editable,{}).ulrPowerSupply==1)
+  assert(restore(editable,{ulrPowerSupply=2}).ulrPowerSupply==2)
+ end
  if name=='configurable_light_rail_station.con.lua' then
   for _,saved in ipairs({{}, {placement=2,stationType=2}, {placement=2,stationType=1},
-    {placement=1,stationType=2}, {placement=3,stationType=2}, {ulrHall=2,ulrCanopy=2,platformLength=5}}) do
+    {placement=1,stationType=2}, {placement=3,stationType=2}, {ulrHall=2,ulrCanopy=2,platformLength=5},
+    {ulrPowerSupply=2}, {ulrPowerSupply=2,ulrIsland=2}, {ulrPowerSupply=2,ulrTrackCount=3}}) do
    local current=restore(editable,saved)
    assert(current.platformLength==(saved.platformLength or 3))
+   assert(current.ulrPowerSupply==(saved.ulrPowerSupply or 1))
    assert(editable[8].values[5]=='120 m' and getValueOfIndex1(editable[8],5)==5)
    for _,i in ipairs({9,10})do
     local row=editable[i]
