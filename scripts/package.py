@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.2.3"
+VERSION = "third-rail-dev-r108"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -156,13 +156,32 @@ CONTENT.update(name + ".blob" for name in DISTANT_MESHES)
 CONTENT.update(f"content/entrance_{name}" for name in (
     "solid.mtl", "glass.mtl", "solid_alb.dds", "solid_mga.dds", "glass_albo.dds", "glass_mga.dds",
     "light.mtl", "light_e.dds"))
+CONTENT.update({
+    "content/gui/ulr_builder/electrification.lua",
+    "content/ui/ulr_overhead.tga",
+    "content/ui/ulr_overhead_preview.tga",
+    "content/ui/ulr_third_rail.tga",
+    "content/ui/ulr_third_rail_preview.tga",
+    "content/ulr_n01.edge.lua",
+    "content/ulr_n01.mdl",
+    "content/ulr_n01.street.lua",
+    "content/ulr_n01.street_template.lua",
+    "content/ulr_third_rail_cover.mtl",
+    "content/ulr_third_rail_cover_alb.dds",
+    "content/ulr_third_rail_cover_mga.dds",
+    "content/ulr_third_rail_pole.msh",
+    "content/ulr_third_rail_pole.msh.blob",
+    "content/ulr_third_rail_span.msh",
+    "content/ulr_third_rail_span.msh.blob",
+    "content/ulr_third_rail_wire.mtl",
+})
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 94
+assert mod["revision"] == 108
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

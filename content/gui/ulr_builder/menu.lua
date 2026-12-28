@@ -7,6 +7,7 @@ local geometry = require "mrnickert_ultimate_metro::/gui/ulr_builder/geometry.lu
 local planner = require "mrnickert_ultimate_metro::/gui/ulr_builder/planner.lua"
 
 local patch = {}
+local electrification=require "mrnickert_ultimate_metro::/gui/ulr_builder/electrification.lua"
 
 -- dev aid: tooltip calls about the same drag that count as holding it still (about a
 -- second), see where the refused plan is logged
@@ -599,14 +600,23 @@ function patch.install()
  construction_react_util.getTrackDefinitions=function(...)return addParams(getTrackDefinitions(...))end
  local getActionParams=construction_react_util.getActionParams
  construction_react_util.getActionParams=function(definition,params,...)
-  local builder=shared.isRail(definition)and shared.TRACK_BUILDER or nil
+  local target=electrification.target(definition)
+  if target then
+   local native,upgrade={},{}
+   for k,v in pairs(definition)do native[k]=v end
+   for k,v in pairs(params)do upgrade[k]=v end
+   native.resName,upgrade.mode=target,2
+   definition,params=native,upgrade
+  end
+  local builder=not target and shared.isRail(definition)and shared.TRACK_BUILDER or nil
   if builder then stripExtras(definition)end
   local count=builder and params.mode~=2 and (params[shared.KEY_COUNT]==1 and 1 or 2)or 1
   local side,spacing,reverse=shared.SIDE_LEFT,shared.GAP,false
   api.gui.fireGuiScriptEvent(shared.EVENT_ID,shared.EVENT_SET_PARAMS,{
-   builder=builder,count=count,side=side,spacing=spacing,reverse=false,mode=params.mode,resName=definition and definition.resName})
+   builder=builder,count=count,side=side,spacing=spacing,reverse=false,mode=params.mode,resName=definition and definition.resName,ulrElectrification=target})
   -- Native action and parameter references are forwarded exactly as in Parallelism.
   local result=getActionParams(definition,params,...)
+  if target then electrification.configure(result,target)end
   if builder then
    -- Known parallel-builder mods keep their ordinary settings outside ULR.
    -- Their late-added controls and extra jobs are suppressed only for this rail.

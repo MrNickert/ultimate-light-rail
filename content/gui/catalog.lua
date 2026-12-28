@@ -1,6 +1,22 @@
 -- GUI definitions only. Never change engine resources, station data or routes.
 local M={}
 local core="mrnickert_ultimate_metro::/"
+local function electrificationTool(track,icon,target,name,description)
+ local tool={}
+ for key,value in pairs(track)do tool[key]=value end
+ -- Distinct menu keys. Only the electrification adapter can turn them into real targets.
+ tool.resName=core.."ui/"..icon..".tga"
+ tool.icon={icon=tool.resName}
+ tool.previewIcon={icon=core.."ui/"..icon.."_preview.tga"}
+ tool.name=name
+ tool.description=description
+ tool.ulrElectrification=core..target..".street_template"
+ tool.params={}
+ for _,row in ipairs(track.params or {})do
+  if row.key=="undergroundMode"then tool.params[#tool.params+1]=row end
+ end
+ return tool
+end
 -- New placements use catalogue defaults. Configure derives missing save
 -- values from the original construction descriptor, where both stay off.
 local function passengerDefaults(params)
@@ -44,6 +60,8 @@ function M.inject(menus)
    local kept={}
    for _,def in ipairs(entry[2]) do
     local retired=def.resName==core.."ulr_double_rail_test.con"
+     or def.resName==core.."ulr_n01.street_template" or def.resName==core.."ulr_n01.edge"
+     or def.resName=="::/trainstation_mrnickert_ultimate_metro__/ulr_n01.street_template"
     local k=not retired and kind(def,entry[1].category,menu)or nil
     if k then
      local a=def.availability or {}
@@ -96,7 +114,15 @@ function M.inject(menus)
     icon="mrnickert_ultimate_metro::/gui/light_rail.tga"},all},
  }
  local tools={}
- for _,group in ipairs({buckets.tool,buckets.signal})do for _,def in ipairs(group)do tools[#tools+1]=def end end
+ for _,def in ipairs(buckets.tool)do tools[#tools+1]=def end
+ for index,track in ipairs(buckets.track)do
+  if track.resName==core.."ulr_light_rail.street_template" and track.action=="ACTION_TRACK_BUILDER_UPGRADER"then
+   tools[#tools+1]=electrificationTool(track,"ulr_third_rail","ulr_n01",_("ULR_THIRD_RAIL_NAME"),_("ULR_THIRD_RAIL_DESC"))
+   tools[#tools+1]=electrificationTool(track,"ulr_overhead","ulr_light_rail",_("ULR_OVERHEAD_NAME"),_("ULR_OVERHEAD_DESC"))
+   break
+  end
+ end
+ for _,def in ipairs(buckets.signal)do tools[#tools+1]=def end
  if #tools>0 then
   menus.LIGHT_RAIL[#menus.LIGHT_RAIL+1]={
    {category="ulr_tools",menu="LIGHT_RAIL",name=_("ULR_UI_TOOLS"),order=200,
