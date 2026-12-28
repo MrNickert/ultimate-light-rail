@@ -18,6 +18,9 @@ return function(capture,params,useCompactEntrance)
  if options then
   -- Private passenger choice. Never infer this from shared save or creator parameters.
   spec.compactEntrance=useCompactEntrance==true
+  -- Only bundled Surface stations can fan out from one track into a double port here.
+  spec.splitGround=placement=="surface" and options.tracks==1 and not options.oneWay
+   and capture and (capture.passengerPower==true or capture.cargoPower==true)
   return require("mrnickert_ultimate_metro::/station_variable_builder.lua").build(spec,params,options)
  end
  return api.buildStation({

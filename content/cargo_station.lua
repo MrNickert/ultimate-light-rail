@@ -86,5 +86,8 @@ return function(capture,params,mixed)
  local faces={}
  for i=n-count+1,n do faces[#faces+1]=cargoTerminal(sub,terminals[i],length,underpass) end
  finish(sub,faces,length,underpass)
+ if capture and capture.cargoPower==true and tonumber(p.ulrPowerSupply)==2 then
+  require("mrnickert_ultimate_metro::/station_surface_power.lua")(result,p)
+ end
  return result
 end

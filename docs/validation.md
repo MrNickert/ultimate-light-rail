@@ -1,4 +1,19 @@
-# Validation status — 2.2.3 · revision 94
+# Validation status — 2.3.0 · revision 123
+
+## Revision 123 — Third rail
+
+The owner accepted the station visuals in the layouts inspected on Surface
+(revision 121), Elevated (122) and Underground (123). The Underground check
+covered the tunnel approach, crossover, centre plinth and supports. The TF3
+session log confirmed revision 123 for that check. See the [station checklist](station-third-rail-s02.md)
+for the wider test matrix. Mod Hub validation of the release candidate is pending.
+
+- **Connected stations.** TF3 has rejected changes in Configure after track
+  was attached, including settings unrelated to power supply. Choose the
+  power supply before connecting track. This issue remains open.
+- **Parallel connections.** Double placement uses two commands. Check both
+  tracks at the join and test vehicle routing separately. The [builder limits](native-single-double-builder.md)
+  still apply. The station visual checks do not establish that both tracks connect.
 
 ## Revision 94 — Light Rail bridge decks
 

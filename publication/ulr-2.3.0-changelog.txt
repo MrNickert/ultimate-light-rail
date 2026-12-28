@@ -1,0 +1,4 @@
+Ultimate Light Rail 2.3.0
+
+- Added Third Rail (110 km/h) and Overhead Wires (100 km/h) to Light Rail > Tools. Switch between them on Light Rail Track while keeping existing fences.
+- Added Power supply to configurable Passenger, Cargo, Combined and Underground Interchange stations. Choose before connecting track. Overhead wires remain the default.

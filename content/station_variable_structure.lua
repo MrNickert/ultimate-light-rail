@@ -58,6 +58,33 @@ local function outerBounds(ctx,x)
  local margin=0.1*4*t*(1-t)
  return math.min(lo,railLo+0.1-margin),math.max(hi,railHi-0.1+margin)
 end
+M.outerBounds=outerBounds
+local streetFill="::/infrastructure/street/shared/street_fill.gtex"
+-- Extend only the bare side of a single-track split, outside the platform
+-- and all access openings. The first face tapers to a point at the platform.
+local function splitGround(ctx,faces,right)
+ local A=ctx.plan.approach
+ local steps=math.ceil(A/1.5)
+ local start,sign=right and ctx.L or 0,right and 1 or -1
+ local base=ctx.plan.maxY
+ local prevX,prevY=start,base
+ for i=1,steps+1 do
+  local x=start+sign*(i<=steps and A*(i/steps) or A+10)
+  local y=ctx.plan.groups[1].y+5.65
+  if i<=steps then local _,hi=outerBounds(ctx,x);y=hi end
+  local function strip(offset)
+   local x0,x1,y0,y1=prevX,x,prevY,y
+   if not right then x0,x1,y0,y1=x,prevX,y,prevY end
+   local face={{x0,base+offset,0},{x1,base+offset,0}}
+   if y1>base then face[#face+1]={x1,y1+offset,0}end
+   if y0>base then face[#face+1]={x0,y0+offset,0}end
+   return face
+  end
+  G.ground(ctx,strip(0),streetFill)
+  faces[#faces+1]=strip(1)
+  prevX,prevY=x,y
+ end
+end
 local function approachFences(ctx)
  if ctx.H==0 and not ctx.spec.fence then return end
  local A=ctx.plan.approach
@@ -273,7 +300,7 @@ function M.build(ctx)
   elevated(ctx,-A,ctx.options.terminus and ctx.L or ctx.L+A)
  else
   local minY=ctx.metroAccess and ctx.plan.minY or (ctx.snapMinY or ctx.plan.minY)
-  G.ground(ctx,G.rect(first,ctx.options.terminus and ctx.L or last,minY,ctx.plan.maxY),"::/infrastructure/street/shared/street_fill.gtex")
+  G.ground(ctx,G.rect(first,ctx.options.terminus and ctx.L or last,minY,ctx.plan.maxY),streetFill)
   for i,p in ipairs(ctx.plan.platforms)do
    platform(ctx,p,i)
    if p.modules and p.modules.canopy then canopy(ctx,p) end
@@ -286,6 +313,11 @@ function M.build(ctx)
    G.ground(ctx,G.rect(ctx.L,ctx.L+7,ctx.plan.minY,ctx.plan.maxY))
   end
   ctx.sub.terrainAlignmentLists={{type="EQUAL",faces={G.rect(first,last,minY-2.5,ctx.plan.maxY+1)},slopeLow=0.3,slopeHigh=0.6}}
+  if ctx.spec.splitGround then
+   local faces=ctx.sub.terrainAlignmentLists[1].faces
+   splitGround(ctx,faces,false)
+   if not ctx.options.terminus then splitGround(ctx,faces,true)end
+  end
   if ctx.metroAccess then
    for _,alignment in ipairs(ctx.metroAccess.alignments)do
     ctx.sub.terrainAlignmentLists[#ctx.sub.terrainAlignmentLists+1]=alignment

@@ -1,4 +1,10 @@
-# Ultimate Light Rail 2.2.3
+# Ultimate Light Rail 2.3.0
+
+## Revision 123
+
+In **Light Rail > Tools**, select **Third Rail** to replace overhead wires on the chosen side of Light Rail Track. The speed limit becomes 110 km/h. **Overhead Wires** removes the third rail from either side and restores the 100 km/h limit. Existing fences stay in place.
+
+Choose **Power supply** separately on built-in configurable Passenger, Cargo, Combined and Underground Interchange stations. Choose before connecting track, as TF3 may reject later changes on connected stations. The setting applies to all levels. Overhead wires remain the default. Station speeds and Station APIs v1 and v2 are unchanged.
 
 ## Revision 94
 

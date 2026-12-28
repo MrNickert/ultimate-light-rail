@@ -1,8 +1,8 @@
-# Installation — Ultimate Light Rail 2.2.3 · revision 94
+# Installation — Ultimate Light Rail 2.3.0 · revision 123
 
 1. For a manual installation, close TF3 and extract the Core ZIP into your local mod directory or Steam `staging_area`. Check that `mrnickert_ultimate_metro` appears directly inside that directory.
 2. Enable **Ultimate Light Rail** and load your save.
-3. Open **Light Rail**, between Road and Rail. Place a station and connect native electric tram track or ULR Tram Track.
+3. Open **Light Rail**, between Road and Rail. Choose the [station power supply](../README.md#power-supply) before connecting track. Place the station and connect native electric tram track or ULR Tram Track.
 4. Connect a tram depot, create a line and assign tram vehicles that fit the selected platforms.
 
 Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.

@@ -52,6 +52,7 @@ function M.describe(_,mixed)
  local icon=root.."ui/"..(mixed and "combi" or "cargo").."_light_rail_station"
  for i=1,levels.count do depths[i]=levels.trackZ(-i).." m" end
  local params=rows.standard(_,depths)
+ params[#params+1]=require("mrnickert_ultimate_metro::/station_power_row.lua")(_,"ulr_station")
  return {
   availability={yearFrom=1925,yearTo=0},
   description={
@@ -65,7 +66,7 @@ function M.describe(_,mixed)
   menuCategory={categories={{category="ulr_stations",order=mixed and 1017 or 1016,
    filterCategories=mixed and {"passenger","cargo","station"} or {"cargo","station"}}}},
   params=mixed and combiRows(_("LR_COMBI_SPLIT"),params) or params,
-  updateScript={fileName=root.."cargo_station.script@"..(mixed and "combiFn" or "cargoFn")},
+  updateScript={fileName=root.."cargo_station.script@"..(mixed and "combiFn" or "cargoFn"),params={cargoPower=true}},
   configureLayerScript={fileName="::/gui/construction/construction_desc_layers.script@configureDefaultLayerFn",
    params={heightmapContours=true}},
   configureHudIconsScript={fileName="::/gui/construction/construction_desc_hud_icons.script@configureStationHudIconsFn",

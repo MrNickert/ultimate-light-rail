@@ -1,10 +1,8 @@
 # Ultimate Light Rail
 
-**GitHub release candidate 2.2.3 · mod revision 94 · Station APIs v1 and v2**
+**GitHub release candidate 2.3.0 · mod revision 123 · Station APIs v1 and v2**
 
-Fixed gaps along the edges of curved bridges built with Light Rail Track. New track uses a 4 m profile and keeps the existing 5 m spacing between track centers.
-
-Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.
+Choose third rail or overhead wires for Light Rail Track and built-in configurable stations. Set the station and its connecting track separately.
 
 [Open the Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/)
 
@@ -22,10 +20,20 @@ existing stations retain their original network and fence options.
 
 When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track. Vehicle routing across the transition remains unverified.
 
-**Light Rail > Tools** lists the fence and railway signals; signals also remain
-in Rail. Native placement limits apply.
+**Light Rail > Tools** also lists railway signals. Signals remain available in Rail.
 
 See [implementation and limits](docs/native-light-rail.md).
+
+## Power supply
+
+For **Light Rail Track**, open **Light Rail > Tools**.
+
+- Use **Third Rail** and select the side where the rail should run. This replaces overhead wires and sets the track speed limit to 110 km/h.
+- Use **Overhead Wires** from either side to remove the third rail and restore the 100 km/h limit. Both tools keep existing fences.
+
+For a configurable **Passenger**, **Cargo**, **Combined** or **Underground Interchange** station, choose **Power supply** in the build menu. **Overhead wires** is the default. **Third rail** applies to the whole station, including every interchange level. Station speeds stay the same.
+
+Choose the setting before connecting track. TF3 can reject later changes in [Configure](docs/station-reconfiguration.md) on connected stations. Legacy station options and Station APIs v1 and v2 are unchanged.
 
 ## Playing
 

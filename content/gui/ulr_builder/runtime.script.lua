@@ -4,6 +4,7 @@ local shared = require "mrnickert_ultimate_metro::/gui/ulr_builder/shared.lua"
 local geometry = require "mrnickert_ultimate_metro::/gui/ulr_builder/geometry.lua"
 
 local planner = require "mrnickert_ultimate_metro::/gui/ulr_builder/planner.lua"
+local electrification = require "mrnickert_ultimate_metro::/gui/ulr_builder/electrification.lua"
 
 
 -- how long to wait for the player's build to show up in the world before giving up
@@ -1036,7 +1037,11 @@ return {
 	end,
 
 	guiHandleEvent = function(_userParams, _state, _guiState, _src, id, name, param)
+        if current.ulrElectrification and id=="streetTrackModifier" and name=="builder.proposalCreate" then
+            return electrification.prepare(current.ulrElectrification,param)
+        end
 		if name == shared.EVENT_SET_PARAMS then
+            current.ulrElectrification=param.ulrElectrification
 			current.resName = param.resName
             current.mode = param.mode
 			local builder = param.builder or shared.TRACK_BUILDER

@@ -1,5 +1,7 @@
 # Reconfiguring built ULR stations
 
+On the built-in configurable Passenger, Cargo, Combined and Underground Interchange stations, **Power supply** applies to the entire station. **Overhead wires** is the default for stations without a saved choice. Choose **Third rail** before connecting track where possible. TF3 can reject changes to several settings after connection. Check the applied setting after each attempt. The [free-track tools](native-single-double-builder.md#third-rail-on-free-standing-track) change adjacent Light Rail Track separately.
+
 Select a station you own and choose **Configure** in its information window. The configurable passenger, Cargo and Combined stations, the previous two-track passenger station and the Underground Interchange expose their settings through TF3's `postConstructionModifiable` interface. Legacy stations keep their original options. Loading a save does not convert an existing passenger station to cargo.
 
 For the configurable **Light Rail Station**, choose **Surface** to switch **Platform canopies** on or off. With **Terminus** selected, you can also toggle **Station hall** independently. New placements default to Yes where available. TF3 can remember a previous selection. Existing stations without saved values keep these options off. Use the **×** beside the first setting to close the panel.

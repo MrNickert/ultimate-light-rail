@@ -16,6 +16,7 @@ function data()
  end
  option("ulrHall",_("LR_STATION_HALL"),"mrnickert_ultimate_metro::/station_variable_menu.script@checkHallFn")
  option("ulrCanopy",_("LR_STATION_CANOPY"),"mrnickert_ultimate_metro::/station_variable_menu.script@checkCanopyFn")
+ rows[#rows+1]=require("mrnickert_ultimate_metro::/station_power_row.lua")(_,"ulr_station")
  return {
   availability={yearFrom=1925,yearTo=0},
   description={name=_("LR_STATION_NAME"),description=_("LR_STATION_DESC"),
@@ -25,7 +26,7 @@ function data()
    cargoTypeSet={cargoClassesIncluded={"PASSENGERS"},cargoClassesExcluded={},cargoTypesIncluded={},cargoTypesExcluded={}}},
   menuCategory=stationApi.getMenuCategory(1015),
   params=rows,
-  updateScript={fileName="mrnickert_ultimate_metro::/light_rail_station.script@updateFn",params={passengerLighting=true}},
+  updateScript={fileName="mrnickert_ultimate_metro::/light_rail_station.script@updateFn",params={passengerLighting=true,passengerPower=true}},
   configureLayerScript={fileName="::/gui/construction/construction_desc_layers.script@configureDefaultLayerFn",params={heightmapContours=true}},
   configureHudIconsScript={fileName="::/gui/construction/construction_desc_hud_icons.script@configureStationHudIconsFn",params={cargo=false}},
  }
