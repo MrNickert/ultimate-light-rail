@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.3.1"
+VERSION = "2.3.2"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -123,6 +123,17 @@ CONTENT.update({
     "content/station_power_single.street_template.lua",
     "content/station_power_single_ramp.mdl",
     "content/station_power_bed.lua",
+    "content/station_power_bed_3.msh",
+    "content/station_power_bed_3.msh.blob",
+    "content/station_power_bed_8.msh",
+    "content/station_power_bed_8.msh.blob",
+    "content/station_power_left.msh",
+    "content/station_power_left.msh.blob",
+    "content/station_power_right_3.msh",
+    "content/station_power_right_3.msh.blob",
+    "content/station_power_right_8.msh",
+    "content/station_power_right_8.msh.blob",
+    "content/station_power_strip.mdl",
     "content/station_power.street.lua",
     "content/station_power_footing.mdl",  # Existing S01b station saves
     "content/station_power_ramp.mdl",
@@ -196,7 +207,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 131
+assert mod["revision"] == 135
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

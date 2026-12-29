@@ -1,0 +1,28 @@
+local height=require "mrnickert_ultimate_metro::/ulr_rail_visual_height.lua"
+function data()
+ local length=3
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ local function cover()
+  return {
+   name="ulr_n01",mesh="mrnickert_ultimate_metro::/ulr_third_rail_span.msh",
+   materials={"mrnickert_ultimate_metro::/ulr_third_rail_cover.mtl"},
+   transf={length,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+  }
+ end
+ -- The mast mesh runs along Y and already includes the bed elevation.
+ -- Rotate to the edge's X axis and cancel the shared root lift for this child.
+ local support={
+  name="ulr_third_rail_pole",mesh="mrnickert_ultimate_metro::/ulr_third_rail_pole.msh",
+  materials={"mrnickert_ultimate_metro::/entrance_solid.mtl"},
+  transf={0,-1,0,0,1,0,0,0,0,0,1,0,0,0,-height.delta,1}
+ }
+ return height.raise({
+  version=2,metadata={},
+  boundingInfo={bbMin={-length/2,-.09001,-.01},bbMax={length/2,.42251,.38801}},
+  collider={type="NONE",transf=id},
+  lods={
+   {visibleFrom=0,visibleTo=100,node={name="RootNode",transf=id,children={cover(),support}}},
+   {visibleFrom=100,visibleTo=2000,node={name="RootNode",transf=id,children={cover()}}}
+  }
+ })
+end

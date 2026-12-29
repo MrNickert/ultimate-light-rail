@@ -6,11 +6,15 @@ return function(resource,equal,variants,overhead)
  local root="mrnickert_ultimate_metro::/"
  local function near(x,y)return math.abs(x-y)<1e-5 end
  local function sign(x)return x<0 and -1 or 1 end
- -- Keep legacy model resources compatible even though new layouts must
- -- leave the native STREET surface clear.
+ local portRail=root.."station_power_strip.mdl"
+ local function isRail(id)return id==root.."ulr_n01.mdl" or id==portRail end
+ -- Single and paired ports share the same grade. Their centre and right
+ -- shoulder meshes use different UVs to preserve the texture scale.
  local singleBed=resource("station_power_single_ramp.mdl")
  local paired=resource("station_power_ramp.mdl")
  local spans=paired.lods[1].node.children
+ spans[1].mesh=root.."station_power_bed_3.msh"
+ spans[3].mesh=root.."station_power_right_3.msh"
  spans[1].transf[6]=3/4
  spans[1].transf[14]=-1.5
  spans[2].transf[14]=-2.3
@@ -66,22 +70,34 @@ return function(resource,equal,variants,overhead)
   end
   assert(near(cursor,extent),"Incomplete rail at platform end")
  end
- local function ports(base,third,rails,p,n,levels)
+ local function ports(base,third,rails,ramps,p,n,levels)
+  assert(#ramps==#third.edgeLists)
   local through=p.stationType==1 or levels
   local groups=#third.edgeLists/(through and 2 or 1)
   local continuous=through and not levels and not p.ulrCombiTracks and p.turnback==1
   local pairs=continuous and (n>=2*groups and math.max(0,3*groups-n) or math.max(0,n-groups)) or 0
-  local outsidePorts=0
+  local outsidePorts,expectedStrips=0,0
   for i,edge in ipairs(third.edgeLists)do
    local original=base.edgeLists[i].params
    assert(edge.type=="STREET" and edge.params.tramTrackType=="ELECTRIC")
    assert(edge.params.type==assert(variants[original.type]),"Non-equivalent port profile")
    original.type=edge.params.type
    local single=original.type==root.."station_power_single.street_template"
+   expectedStrips=expectedStrips+(single and 3 or 6)
    local outside=edge.snapNodes[1]+1
    local a,b=edge.edges[3-outside][1],edge.edges[outside][1]
    local dx,dy=(b[1]-a[1])/10,(b[2]-a[2])/10
    assert(near(dx*dx+dy*dy,1) and near(a[3],b[3]))
+   local matches=0
+   for _,m in ipairs(ramps)do
+    local t=m.transf
+    if near(t[13],a[1]) and near(t[14],a[2]) and near(t[15],a[3])then
+     assert(near(t[1],dx) and near(t[2],dy) and near(t[5],-dy) and near(t[6],dx))
+     assert((m.id==root.."station_power_single_ramp.mdl")==single)
+     matches=matches+1
+    end
+   end
+   assert(matches==1,"Missing or duplicate ramp")
    -- Project onto the real STREET edge, including rotated underground
    -- levels. All three contiguous thirds on each lane must be present.
    local rows={}
@@ -116,6 +132,9 @@ return function(resource,equal,variants,overhead)
    end
    assert(count==(single and 1 or 2),"Incorrect number of port rails")
   end
+  local strips=0
+  for _,t in ipairs(rails)do if not near(t[3],0)then strips=strips+1 end end
+  assert(strips==expectedStrips,"Unexpected strip outside station ports")
   assert(outsidePorts==(p.ulrIsland==2 and p.placement~=1 and 12*pairs or 0),"Expected outer rails only on continuous island pairs")
   if (p.placement==2 or p.placement==3) and not (n==1 and continuous) and pairs<groups then
    clearance(third,rails,p,n)
@@ -158,12 +177,12 @@ return function(resource,equal,variants,overhead)
    ground.placement,ground.ulrPlatformAccess,ground.ulrPowerSupply=2,1,2
    local surface={}
    for _,m in ipairs(build(ground).subconstructions[1].models)do
-    if m.id==root.."ulr_n01.mdl" then surface[#surface+1]=m.transf end
+    if isRail(m.id) then surface[#surface+1]=m.transf end
    end
    local count=0
    for _,m in ipairs(sub.models)do
     local t=m.transf
-    if m.id==root.."ulr_n01.mdl" then
+    if isRail(m.id) then
      count=count+1
      local s=assert(surface[count],"Unexpected elevated span")
      for k=1,16 do assert(near(s[k]+(k==15 and 12 or 0),t[k]),"Elevated rail diverges from equivalent Surface")end
@@ -177,7 +196,7 @@ return function(resource,equal,variants,overhead)
   local plain=original.subconstructions[1]
   local below=levels or p.placement==1
   if below then underground(original,third,p,levels,clearance)end
-  local keep,rest,rails={},{},{}
+  local keep,rest,rails,ramps={},{},{},{}
   for _,m in ipairs(plain.models)do
    local t=m.transf
    local pad=m.id==root.."elevated_concrete.mdl" and near(2.4*t[11],.35)
@@ -187,9 +206,11 @@ return function(resource,equal,variants,overhead)
   local feet=0
   for _,m in ipairs(sub.models)do
    assert(not overhead[m.id],"Visible overhead model in third rail mode")
-   if m.id==root.."ulr_n01.mdl" then rails[#rails+1]=m.transf
+   if isRail(m.id) then
+    assert((m.id==portRail)==(not near(m.transf[3],0)),"Port model on wrong strip")
+    rails[#rails+1]=m.transf
    elseif m.id==root.."station_power_ramp.mdl" or m.id==root.."station_power_single_ramp.mdl" then
-    error("Station ballast obstructs the native STREET port")
+    ramps[#ramps+1]=m
    elseif m.id==root.."station_power_footing.mdl" then
     assert(p.placement==3 or below,"Unexpected footing on Surface")
     local t=m.transf
@@ -205,7 +226,7 @@ return function(resource,equal,variants,overhead)
   local seated=0
   for _,t in ipairs(rails)do if near(t[15],11.51) or (below and near(t[3],0))then seated=seated+1 end end
   assert(feet==seated,"Missing support seat")
-  ports(original,third,rails,p,n,levels)
+  ports(original,third,rails,ramps,p,n,levels)
   assert(equal(original,third),"Unexpected change to routes, models, stations or native connections")
   assert(#sub.station.terminals==n)
   local island=p.placement~=1 and n>1 and p.ulrIsland==2

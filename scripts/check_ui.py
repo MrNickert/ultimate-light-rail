@@ -4,7 +4,7 @@ import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 source=root
 mod=json.loads((source/'mod.json').read_text(encoding='utf-8'))
-assert mod['modId']=='mrnickert_ultimate_metro' and mod['revision']==131
+assert mod['modId']=='mrnickert_ultimate_metro' and mod['revision']==135
 manifest=json.loads((source/'content/gui/build_manifest.json').read_text(encoding='utf-8'))
 files=[p.relative_to(source).as_posix() for p in sorted((source/'content/gui').rglob('*')) if p.is_file()]
 builder_files={"content/gui/ulr_builder/"+n for n in (
@@ -56,5 +56,11 @@ line_icon=(source/'content/gui/light_rail_line_filter.tga').read_bytes()
 assert struct.unpack_from('<HHB',line_icon,12)==(18,18,32) and len(line_icon)==18+18*18*4
 assert any(line_icon[i] == 0 for i in range(21,len(line_icon),4))
 assert any(line_icon[i] == 255 for i in range(21,len(line_icon),4))
+# Both masks need three open windows with visible pillars between them.
+for data,w,y,centres,pillars in [(icon,30,14,(7,13,20),(10,17)),(line_icon,18,8,(4,8,12),(6,10))]:
+    assert data[2]==2 and data[17]==40 and all(data[i:i+3]==b'\xff'*3 for i in range(18,len(data),4))
+    alpha=data[21::4]
+    assert all(alpha[y*w+x]<64 for x in centres) and all(alpha[y*w+x]>160 for x in pillars)
+    assert all(alpha[i]==0 for i in range(w*w) if i%w in (0,w-1) or i//w in (0,w-1))
 assert hashlib.sha256((source/'artwork/light_rail_reference.png').read_bytes()).hexdigest()==manifest['iconSourceSha256']
 print('PASS: additive native integration, scoped helpers, name-based routing, transparent icon and source provenance.')
