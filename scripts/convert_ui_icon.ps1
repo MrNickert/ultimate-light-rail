@@ -7,6 +7,8 @@ function Write-IconTga([System.Drawing.Bitmap]$source, [int]$size, [string]$dest
     $smallGraphics = [System.Drawing.Graphics]::FromImage($small)
     try {
         $smallGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        # Centre the filter mask on the smaller pixel grid.
+        if ($size -eq 18) { $smallGraphics.TranslateTransform(-0.5,0) }
         $smallGraphics.DrawImage($source,0,0,$size,$size)
         if ($previewPath) { $small.Save($previewPath,[System.Drawing.Imaging.ImageFormat]::Png) }
         $bytes = [byte[]]::new(18+$size*$size*4)
@@ -32,33 +34,41 @@ function Write-IconTga([System.Drawing.Bitmap]$source, [int]$size, [string]$dest
 $large = [System.Drawing.Bitmap]::new(120,120)
 $graphics = [System.Drawing.Graphics]::FromImage($large)
 $body = [System.Drawing.Drawing2D.GraphicsPath]::new()
-$pen = [System.Drawing.Pen]::new([System.Drawing.Color]::White,1.6)
+$pen = [System.Drawing.Pen]::new([System.Drawing.Color]::White,10)
 $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
 $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
 try {
     $graphics.Clear([System.Drawing.Color]::Transparent)
     $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $graphics.ScaleTransform(4,4)
-    $body.StartFigure()
-    $body.AddLine(3,22,3,12)
-    $body.AddBezier(3,12,3,10,4,9,6,9)
-    $body.AddLine(6,9,19,9)
-    $body.AddBezier(19,9,21,9,22,10,23,12)
-    $body.AddLine(23,12,27,19)
-    $body.AddBezier(27,19,28,21,27,22,25,22)
+    # The toolbar and filter share this 120 px vector mask. Alternate fill
+    # cuts the three windows out of the side profile.
+    $body.AddLine(11,82,11,45)
+    $body.AddBezier(11,45,11,38,16,35,23,35)
+    $body.AddLine(23,35,68,35)
+    $body.AddBezier(68,35,90,35,101,47,108,63)
+    $body.AddBezier(108,63,114,76,105,82,95,82)
     $body.CloseFigure()
-    # Alternate fill cuts the windows out of the white body.
-    $body.AddRectangle([System.Drawing.RectangleF]::new(5,11.5,12,8))
+    $body.AddRectangle([Drawing.RectangleF]::new(21,46,16,18))
+    $body.AddRectangle([Drawing.RectangleF]::new(45,46,20,18))
     $body.StartFigure()
-    $body.AddLine(19,11.5,21,11.5)
-    $body.AddLine(21,11.5,25.5,19.5)
-    $body.AddLine(25.5,19.5,19,19.5)
+    $body.AddLine(74,46,80,46)
+    $body.AddBezier(80,46,88,46,95,56,97,64)
+    $body.AddLine(97,64,74,64)
     $body.CloseFigure()
     $graphics.FillPath([System.Drawing.Brushes]::White,$body)
-    $graphics.DrawLine($pen,10,5,18,5)
-    $graphics.DrawLine($pen,14,5,14,9)
-    $graphics.DrawLine($pen,3,25,27,25)
+    $graphics.DrawLine($pen,40,24,72,24)
+    $graphics.DrawLine($pen,56,24,56,36)
+    # Compensate for bicubic downsampling at the lower edge.
+    $pen.Width = 10.2
+    # At filter size, leave one clear pixel below the body and at both ends.
+    $filter = $large.Clone()
+    $filterGraphics = [Drawing.Graphics]::FromImage($filter)
+    try {
+        $filterGraphics.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $filterGraphics.DrawLine($pen,15,96,105,96)
+        Write-IconTga $filter 18 (Join-Path $projectRoot 'content/gui/light_rail_line_filter.tga')
+    } finally { $filterGraphics.Dispose(); $filter.Dispose() }
+    $graphics.DrawLine($pen,12,92,108,92)
     Write-IconTga $large 30 (Join-Path $projectRoot 'content/gui/light_rail.tga') (Join-Path $projectRoot 'dist/light-rail-menu-icon.png')
-    Write-IconTga $large 18 (Join-Path $projectRoot 'content/gui/light_rail_line_filter.tga')
 } finally { $pen.Dispose(); $body.Dispose(); $graphics.Dispose(); $large.Dispose() }
 Write-Output 'Rendered transparent Light Rail icons for the toolbar (30 px) and line filter (18 px).'

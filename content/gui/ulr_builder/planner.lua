@@ -1240,7 +1240,40 @@ local function getNode2Segments()
 	return node2segmentsCache
 end
 
--- A ULR Tram Track end has one centre node C, but the native builder attaches
+-- Only these two-lane station ports share the Tram Track geometry.
+local doublePorts = {
+	lightrail_double = true, lightrail_station_approach = true,
+	station_power_through = true, station_power_through_fenced = true,
+	station_power_terminus = true, station_power_terminus_fenced = true,
+}
+local stationOwners = {
+	configurable_light_rail_station = true, light_rail_station = true,
+	cargo_light_rail_station = true, combi_light_rail_station = true,
+	through_station = true, twin_terminus = true,
+	underground_interchange = true, underground_interchange_four_test = true,
+	underground_terminus = true,
+}
+local function isDoublePort(edge, name)
+	if name == shared.TRAM then return true end
+	if type(name) ~= "string" then return false end
+	if doublePorts[name:match("^mrnickert_ultimate_metro::/([%w_]+)%.street_template$")] then return true end
+	-- Loose and foreign tram_new edges also have two lanes. Only trust a live
+	-- station edge with a confirmed core owner, otherwise keep normal snapping.
+	if name ~= "::/infrastructure/street/tram/tram_new.street_template" or edge < 0 then return false end
+	local ok, owned = pcall(function()
+		local owner = api.engine.system.streetConnectorSystem.getConstructionEntityForEdge(edge)
+		if type(owner) ~= "number" or owner < 0 or not api.engine.entityExists(owner) then return false end
+		local con = api.engine.getComponent(owner, api.type.ComponentType.CONSTRUCTION)
+		local file = con and con.fileName
+		if type(file) ~= "string" then return false end
+		local key = file:match("^mrnickert_ultimate_metro::/([%w_]+)%.con$")
+		 or file:match("^mrnickert_ultimate_metro::/([%w_]+)%.con%.lua$")
+		return stationOwners[key] == true
+	end)
+	return ok and owned
+end
+
+-- A double STREET port has one centre node C, but the native builder attaches
 -- the first Light Rail edge at a lane position P. Only its exact counterpart
 -- Q = 2C - P may use that same entity while retaining its own edge position.
 local function tramMate(d, entity, position, tangent, atStart, mate)
@@ -1265,7 +1298,7 @@ local function tramMate(d, entity, position, tangent, atStart, mate)
 	end
 	local other = segments[1] == d.entity and segments[2] or segments[1]
 	local street = getEdgeComp(other)
-	if not street or not isStreet(street.roadType) or street.roadTemplate ~= shared.TRAM
+	if not street or not isStreet(street.roadType) or not isDoublePort(other, street.roadTemplate)
 		or not street.laneConfigs or #street.laneConfigs ~= 2 or street.node0 == street.node1 then
 		return nil
 	end

@@ -55,7 +55,8 @@ local function strip(ctx,side,count,point,port)
   local cx,cy=(x+u)/2,(y+v)/2
   local t={side*dx/3,side*dy/3,side*(w-z)/3,0,nx,ny,0,0,0,0,1,0,cx,cy,(z+w)/2,1}
   local models=ctx.models
-  models[#models+1]={id=root.."ulr_n01.mdl",transf=t}
+  local model=port and "station_power_strip.mdl" or "ulr_n01.mdl"
+  models[#models+1]={id=root..model,transf=t}
   if (ctx.elevated or ctx.underground) and not port then
    -- The elevated deck is up to 40 mm below datum. The underground
    -- hall and the pillar-free switch bed are 110 to 113 mm below it.

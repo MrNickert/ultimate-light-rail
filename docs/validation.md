@@ -1,4 +1,24 @@
-# Validation status — 2.3.0 · revision 123
+# Validation status — 2.3.2 · revision 135
+
+## Revision 135 — Station approaches and icons
+
+The station supplies a sloped gravel bed and a continuous third rail along
+the final 10 m of the approach. Both visual models use a `NONE` collider
+to address the red hover indicator at a valid connection point.
+
+The owner connected track and accepted the transition in the layout tested
+with R11. The owner also accepted the toolbar and line filter icons in variant B.
+These observations cover the preview builds and the inspected layout only.
+Check the hover indicator before clicking and verify both tracks after building
+on the final candidate. Confirm the transition and supports at other entrances
+and reload an existing station. A previous validation run reported seven
+warnings for native textures. Mod Hub validation of revision 135 is pending.
+
+## Revision 131 — Station connections
+
+Version 2.3.1 was uploaded to mod.io. Its Double connection update retained
+the third rail on the last 10 m of the station approach and omitted the extra
+raised bed. That approach could show a step or gaps beneath the supports.
 
 ## Revision 123 — Third rail
 

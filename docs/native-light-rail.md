@@ -94,9 +94,11 @@ can leave the primary rail; placement and undo remain non-atomic.
 
 When linking two open ULR Tram Track ends, start at each tram end and join the sections on Light Rail Track. In both Single and Double, TF3 may fail to snap if you finish on Tram Track.
 
-For Double, the native builder must first attach the drawn rail to the tram
-endpoint. The planner checks for one matching two-lane ULR Tram Track edge,
-the expected alignment and a 2.5 m offset from its centre node. It reflects
+For Double, the native builder must first attach the drawn rail to the
+endpoint. The planner accepts a matching two-lane ULR Tram Track edge or
+a compatible two-track ULR station approach. For a standard tram street,
+the planner also checks that a supported ULR station owns the edge. It
+checks alignment and a 2.5 m offset from the centre node, then reflects
 the first lane position across that node and checks the position of the second
 rail. A match lets both rails share the tram node while keeping separate
 positions 5 m apart. This check cannot supply a missing native snap.

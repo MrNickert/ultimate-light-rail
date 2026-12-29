@@ -1,4 +1,16 @@
-# Ultimate Light Rail 2.3.0
+# Ultimate Light Rail 2.3.2
+
+## Revision 135
+
+Third Rail stations once again have a sloped gravel bed that matches the connecting track. The third rail runs continuously along the final 10 m of the approach. This update also addresses the misleading red connection indicator and refreshes the Light Rail toolbar and line filter icons.
+
+Station APIs v1 and v2 remain unchanged.
+
+## Revision 131
+
+In Double mode, ULR can now connect the second track at compatible station entrances once the first track snaps into place and both tracks align. At stations with Third Rail, the third rail continues through the last 10 m of the approach without the extra raised ballast bed. You may see a step in the track bed or gaps beneath the supports.
+
+Station APIs v1 and v2 remain unchanged.
 
 ## Revision 123
 

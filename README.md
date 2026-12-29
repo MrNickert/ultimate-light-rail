@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**GitHub release candidate 2.3.0 · mod revision 123 · Station APIs v1 and v2**
+**GitHub release candidate 2.3.2 · mod revision 135 · Station APIs v1 and v2**
 
 Choose third rail or overhead wires for Light Rail Track and built-in configurable stations. Set the station and its connecting track separately.
 

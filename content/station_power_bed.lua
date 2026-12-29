@@ -8,8 +8,10 @@ return function(half)
  -- Keep the same longitudinal grade and UV direction across all three
  -- closed boxes. Positive Y scale on both shoulders preserves winding.
  local depth,drop=.52,.50
+ local suffix=half==1.5 and "_3" or "_8"
  local function section(name,y,width,z,rise)
-  return {name=name,mesh=root.."elevated_concrete.msh",
+  local mesh=name=="station_power_left" and name or name..suffix
+  return {name=name,mesh=root..mesh..".msh",
    materials={root.."ulr_rail_tram_underlay.mtl"},
    transf={10/6,0,(height.delta-bed)/6,0,0,width/4,rise/4,0,0,0,depth/2.4,0,0,y,z,1}}
  end
@@ -21,6 +23,6 @@ return function(half)
   section("station_power_right",half,.8,bed,-drop),
  }
  return {version=2,metadata={},boundingInfo={bbMin={0,-half-.8,bed-drop-depth},bbMax={10,half+.8,height.delta}},
-  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  collider={type="NONE",transf=id},
   lods={{visibleFrom=0,visibleTo=2000,node={name="station_power_ramp",transf=id,children=children}}}}
 end

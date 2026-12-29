@@ -1,4 +1,4 @@
-# Architecture — Ultimate Light Rail 2.3.0
+# Architecture — Ultimate Light Rail 2.3.2
 
 ## Runtime
 

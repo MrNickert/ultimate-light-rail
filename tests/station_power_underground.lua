@@ -36,7 +36,7 @@ return function(original,third,p,levels,clearance)
   for _,m in ipairs(sub.models)do
    local t=pose(m.transf)
    local x,y=t[13],t[14]
-   if m.id==root.."ulr_n01.mdl" and abs(t[15])<1 then
+   if (m.id==root.."ulr_n01.mdl" or m.id==root.."station_power_strip.mdl") and abs(t[15])<1 then
     rails[#rails+1]=t
     if near(t[3],0) and (not switched or x>0 and x<L) then
      assert(near(abs(y),1.14) and abs(y)-.09>.92952 and t[6]*y>0,"Cover/support intersects native plinth")
