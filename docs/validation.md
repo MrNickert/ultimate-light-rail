@@ -147,8 +147,20 @@ Chinese font rendering remains unconfirmed in game.
 
 ## Automated checks
 
-- 72 functional station cases are compared with recorded reference outputs; routing, terminals and other non-visual build data remain unchanged.
-- 27 fixed underground/internal layouts also have complete-output comparisons.
+Run `python scripts/test_station_contract.py` to compare raw station output
+with the released v2.3.2 reference (revision 135, commit `c263dba`) in
+`tests/fixtures/stations-2.3.2.json`. All 72 cases have a full comparison
+and a functional comparison. The latter excludes only `sub.models`. Both
+retain snap and terrain data. Separate checks cover construction and
+maintenance costs, capacity, terminal references and passenger access.
+
+For a mismatch, use the reported case ID (placement, type, length and
+fence setting, or a defaults or legacy case) to compare the affected output
+with the release. If only `full` differs, inspect the models. If `functional`
+differs, check the station data, including connections and terrain. Investigate
+the cause before considering a reference change. Never regenerate fixtures
+just to clear a failure. Keep the 0.14.2 and 0.16.0 references archived.
+
 - Surface platform crossings are checked across all five platform lengths and both fence and Turnback settings. Both crossings connect to each platform.
 - Native resources, mesh buffers, platform/canopy coverage, fixed stairs, clear pole zones, fences and all supported lengths are checked.
 - Bundled and example station descriptions are checked against the public track introduction year, 1925.
