@@ -6,15 +6,31 @@ return function(planner,shared,world,prototype,copy,equal)
  local original=octree.findEntitiesInCircle
  local oldConfig=api.type.ComponentType.BASE_NODE_CONFIG
  api.type.ComponentType.BASE_NODE_CONFIG="config"
- local env=setmetatable({},{__index=_G})
- assert(loadfile("content/lightrail_fenced.street_template.lua","t",env))()
- local tram=env.data()
- tram.roadType=api.type.enum.RoadType.STREET
+ local root="mrnickert_ultimate_metro::/"
+ local native="::/infrastructure/street/tram/tram_new.street_template"
+ local profile,tram,ownerFile
+ local function selectProfile(name,file)
+  local env=setmetatable({},{__index=_G})
+  assert(loadfile("content/"..name..".street_template.lua","t",env))()
+  tram=env.data()
+  tram.roadType=api.type.enum.RoadType.STREET
+  profile=file and native or root..name..".street_template"
+  ownerFile=file
+ end
  local getTemplate=api.res.streetTemplateRep.get
  api.res.streetTemplateRep.get=function(id)
-  if id==shared.TRAM then return tram end
+  if id==profile then return tram end
   return getTemplate(id)
  end
+ local oldConnector=api.engine.system.streetConnectorSystem
+ local oldConstruction=api.type.ComponentType.CONSTRUCTION
+ local oldExists=api.engine.entityExists
+ api.type.ComponentType.CONSTRUCTION="construction"
+ api.engine.entityExists=function(id)return world[id]~=nil end
+ api.engine.system.streetConnectorSystem={getConstructionEntityForEdge=function(id)
+  if (id==201 or id==202) and ownerFile then return 420 end
+  return -1
+ end}
  local function clear()for id in pairs(world)do world[id]=nil end end
  local function node(id,p)world[id]={node={position=p},segments={}}end
  local function add(id,c)
@@ -43,7 +59,7 @@ return function(planner,shared,world,prototype,copy,equal)
   c.tangent1=copy(c.tangent0)
   if isTram then
    c.roadType=api.type.enum.RoadType.STREET
-   c.roadTemplate=shared.TRAM
+   c.roadTemplate=profile
    c.roadStyle=tram.streetStyle
    c.laneConfigs=copy(tram.laneConfigs)
   end
@@ -51,6 +67,7 @@ return function(planner,shared,world,prototype,copy,equal)
  end
  local function scenario(direction,preview,kind)
   clear()
+  if ownerFile then world[420]={construction={fileName=ownerFile}}end
   local function at(x,y)
    if kind=="rotated" then
     -- Normal to a measured 2.5 m offset, with millimetre precision.
@@ -62,7 +79,13 @@ return function(planner,shared,world,prototype,copy,equal)
   node(10,at(-60,side));node(11,at(0,side))
   local street=edge(10,11,at(-60,side),at(0,side),true)
   if direction<0 then street=edge(11,10,at(0,side),at(-60,side),true)end
-  if kind=="foreign" then street.roadTemplate="::/infrastructure/street/tram/tram_new.street_template" end
+  if kind=="foreign" then street.roadTemplate=native end
+  if kind=="other-mod" then street.roadTemplate="other_mod::/lightrail_double.street_template" end
+  if kind=="single" then street.roadTemplate=root.."station_power_single.street_template" end
+  if kind=="bad-angle" then street.tangent0.y=4;street.tangent1.y=4 end
+  if kind=="not-owned" then world[420].construction.fileName="other_mod::/configurable_light_rail_station.con" end
+  if kind=="unknown-owner" then world[420].construction.fileName=root.."nonstation.con" end
+  if kind=="stale-owner" then world[420]=nil end
   if kind=="one-lane" then street.laneConfigs[2]=nil end
   if kind=="elevation" then world[11].node.position.z=2 end
   if kind=="crossing" then
@@ -121,7 +144,7 @@ return function(planner,shared,world,prototype,copy,equal)
   local drawn=planner.collectDrawnSegments(raw,api.type.enum.RoadType.TRACK)
   local proposal,stats=planner.makeProposal(drawn,{-5},nil,false,opts)
   equal(raw,before,"live primary");equal(world,originalWorld,"existing network")
-  local label=kind.." "..(preview and "preview" or "applied").." direction="..direction
+  local label=profile.." "..kind.." "..(preview and "preview" or "applied").." direction="..direction
   if kind=="free" then
    local sp=proposal.streetProposal
    assert(#stats.problems==0 and #sp.edgesToAdd>0,label.." failed")
@@ -164,15 +187,30 @@ return function(planner,shared,world,prototype,copy,equal)
  end
  for _,direction in ipairs({1,-1})do
   for _,preview in ipairs({true,false})do
-   for _,kind in ipairs({"both","continuation","target","rotated","free","wrong-side","foreign","crossing",
-    "ambiguous","occupied","one-lane","elevation","separate-node"})do
-    scenario(direction,preview,kind)
+   for _,name in ipairs({"lightrail_fenced","lightrail_double","lightrail_station_approach",
+    "station_power_through","station_power_through_fenced","station_power_terminus","station_power_terminus_fenced"})do
+    selectProfile(name)
+    for _,kind in ipairs({"both","continuation","target","rotated","free","wrong-side","foreign","crossing",
+     "ambiguous","occupied","one-lane","elevation","separate-node","other-mod","single","bad-angle"})do
+     scenario(direction,preview,kind)
+    end
+   end
+   -- The through port without a fence uses the native two-lane tram profile.
+   -- The same profile on a loose road or a foreign station must not opt in.
+   for _,suffix in ipairs({".con",".con.lua"})do
+    selectProfile("lightrail_fenced",root.."configurable_light_rail_station"..suffix)
+    for _,kind in ipairs({"both","target","continuation","occupied","not-owned","unknown-owner","stale-owner"})do
+     scenario(direction,preview,kind)
+    end
    end
   end
  end
  clear()
  octree.findEntitiesInCircle=original
  api.type.ComponentType.BASE_NODE_CONFIG=oldConfig
+ api.type.ComponentType.CONSTRUCTION=oldConstruction
+ api.engine.system.streetConnectorSystem=oldConnector
+ api.engine.entityExists=oldExists
  api.res.streetTemplateRep.get=getTemplate
- print("PASS: mixed Tram Track endpoints, both directions, overlay and world, continuation and exclusions")
+ print("PASS: shared Tram Track and station endpoints, both directions, overlay and world, ownership and exclusions")
 end

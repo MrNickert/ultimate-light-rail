@@ -1,4 +1,13 @@
-# Validation status — 2.3.0 · revision 123
+# Validation status — 2.3.1 · revision 131
+
+## Revision 131 — Station connections
+
+In-game checks and Mod Hub validation are pending. With Double, connect both
+tracks at a compatible station entrance in each build direction. Check the
+hover indicator before the first click and verify each connection after building.
+At Third Rail stations, inspect the final 10 m for a step in the track bed or
+gaps beneath the supports. Compare with an overhead station and reload a save
+containing an existing station.
 
 ## Revision 123 — Third rail
 

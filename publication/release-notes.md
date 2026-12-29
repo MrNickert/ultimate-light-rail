@@ -1,4 +1,10 @@
-# Ultimate Light Rail 2.3.0
+# Ultimate Light Rail 2.3.1
+
+## Revision 131
+
+In Double mode, ULR can now connect the second track at compatible station entrances once the first track snaps into place and both tracks align. At stations with Third Rail, the third rail continues through the last 10 m of the approach without the extra raised ballast bed. You may see a step in the track bed or gaps beneath the supports.
+
+Station APIs v1 and v2 remain unchanged.
 
 ## Revision 123
 

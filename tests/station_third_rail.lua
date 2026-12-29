@@ -70,6 +70,8 @@ return function(resource,equal)
   [root.."tram_wire.mdl"]=true,[root.."tram_wire_isolator.mdl"]=true,
  }
  local function near(x,y)return math.abs(x-y)<1e-5 end
+ -- Existing saves can still reference this legacy mesh. It must remain
+ -- available but cannot be placed on newly generated STREET ports.
  local ramp=resource("station_power_ramp.mdl")
  assert(equal(ramp.collider.params.halfExtents,{0,0,0}) and #ramp.lods==1)
  local lod=ramp.lods[1]
@@ -136,13 +138,12 @@ return function(resource,equal)
    if through and x>right-10 then return -.49*(right-x)/10 end
    return -.49
   end
-  local other,ramps,rises={},{},{}
+  local other,rises={},{}
   for _,m in ipairs(third.subconstructions[1].models)do
    if m.id==rail then
     local t=m.transf
     local side=t[14]<0 and 1 or 2
-    -- R108 support projects in local +Y. It must face the median. Pole
-    -- bottom at 0.488 m must touch the paving or the ramp itself.
+    -- R108 support projects in local +Y. It must face the median.
     local throat=switches and near(t[3],0) and (t[13]<0 or t[13]>L)
     if throat then
      assert(near(math.abs(t[14]),.88),"External rail at switched approach")
@@ -165,25 +166,22 @@ return function(resource,equal)
      local line=lines[side]
      line[#line+1]={t[13]-half,t[13]+half}
     end
-   elseif m.id==root.."station_power_ramp.mdl" then
-    local t=m.transf
-    local side=t[1]
-    assert((side==-1 or (through and side==1)) and not ramps[side],"Duplicate or misplaced ramp")
-    local x=side==-1 and left+10 or right-10
-    assert(equal(t,{side,0,0,0,0,side,0,0,0,0,1,0,x,0,0,1}),"Ramp outside 10m STREET edge")
-    ramps[side]=t
+   elseif m.id==root.."station_power_ramp.mdl" or m.id==root.."station_power_single_ramp.mdl" then
+    error("Station ballast obstructs the native STREET port")
    else
     assert(not overhead[m.id] and not mastPad(m) and m.id~=root.."station_power_footing.mdl","Orphan equipment")
     other[#other+1]=m
    end
   end
-  assert(ramps[-1] and (not through or ramps[1]) and #rises==6*#third.edgeLists)
+  assert(#rises==6*#third.edgeLists,"Each lane needs three sloping strips")
   for _,t in ipairs(rises)do
-   local transform=assert(ramps[t[13]<0 and -1 or 1])
+   -- Test the grade at both ends of each support against the original
+   -- profile. Actual contact with native terrain needs a game check.
    for _,u in ipairs({-.085,.085})do
-    local x=(t[13]+u*t[1]-transform[13])/transform[1]
+    local point=t[13]+u*t[1]
+    local x=point<0 and left+10-point or point-(right-10)
     local top=bed[15]+x*bed[3]/bed[1]
-    assert(x>=0 and x<=10 and near(top-(t[15]+u*t[3]+.488),.01),"Support detached from bed")
+    assert(x>=0 and x<=10 and near(top-(t[15]+u*t[3]+.488),.01),"Support left the port grade")
    end
   end
   third.subconstructions[1].models=other

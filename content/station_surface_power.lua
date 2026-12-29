@@ -92,8 +92,6 @@ local function port(ctx,edge,group,direction)
  local endX=direction<0 and 0 or ctx.length
  local inner=endX+direction*ctx.plan.approach
  edge.params.type=root.."station_power_"..ports[edge.params.type]..".street_template"
- local ramp=single and "station_power_single_ramp.mdl" or "station_power_ramp.mdl"
- ctx.models[#ctx.models+1]={id=root..ramp,transf=G.matrix(inner,group.y,0,direction,direction)}
  local clear=ctx.through and not ctx.turnback and group.count==2
  for lane=1,single and 1 or 2 do
   local sign=lane==1 and -1 or 1
