@@ -1,5 +1,6 @@
 -- Invoked with real native construction helpers by test_underground.lua.
 return function(resource)
+ local streetAccess=assert(loadfile("tests/station_street_access.lua"))()
  local function equal(a,b,path)
   path=path or "result"
   assert(type(a)==type(b),path..": type differs")
@@ -137,10 +138,28 @@ return function(resource)
     assert(sideFrame[1]==0 and sideFrame[2]==-1 and sideFrame[5]==1 and sideFrame[6]==0)
     assert(sideFrame[13]==L/2-11.5 and sideFrame[14]==-12.5 and sideFrame[15]==0)
     equal(side.edgeLists,result.edgeLists,"elevated orientation keeps the same track ends")
-    local paths=side.subconstructions[1].laneLists
-    local entry=paths[#paths]
-    equal(entry.nodes[1][1],{sideFrame[13]+1,sideFrame[14],0.15},"haaks public entry")
-    equal(entry.nodes[#entry.nodes][1],{L/2-8,-6.5,0.15},"haaks route joins the existing stairs")
+    local sub=side.subconstructions[1]
+    streetAccess(sub,2,false,L,true,stationType==2,true,true)
+    -- Identify both plaza entries by the street endpoint, independently of
+    -- lane order. Each must meet its own stairs at the ground passage.
+    local function entry(x,y,stairY)
+     local found=0
+     for _,lane in ipairs(sub.laneLists)do
+      if lane.linkable and lane.transportModes[1]=="PERSON" then
+       local a,b=lane.nodes[1][1],lane.nodes[#lane.nodes][1]
+       if b[1]==x and b[2]==y then a,b=b,a end
+       if a[1]==x and a[2]==y then
+        assert(not lane.forwardOnly,"Elevated entrance must support both directions")
+        equal(a,{x,y,.15},"Public entrance on the plaza")
+        equal(b,{L/2-8,stairY,.15},"Public entrance joins its stairs")
+        found=found+1
+       end
+      end
+     end
+     assert(found==1,"Missing or duplicate elevated entrance")
+    end
+    entry(sideFrame[13]+1,sideFrame[14],-6.5)
+    entry(L/2-8,9,6.5)
    end
    if placement~=1 then
     equal(result.snapPoint.snapToBaseEdgeTypes,{"STREET"},"road placement target")
@@ -181,9 +200,34 @@ return function(resource)
   assert((fences>0)==(placement==1 and fence==2))
   if placement==1 then
    local baseline=(stationType==1 and legacyThrough or legacySurface).updateFn({}, {crossover=2,seed=42})
-   equal(sub.laneLists,baseline.subconstructions[1].laneLists,"validated surface vehicle/passenger paths")
-   equal(sub.station,baseline.subconstructions[1].station,"validated surface station terminals")
-   if fence==2 then equal(functional(r),functional(baseline),"validated fenced surface functional layout") end
+   local actual,expected=functional(r),functional(baseline)
+   local current,reference=actual.subconstructions[1],expected.subconstructions[1]
+   if stationType==2 then
+    -- The original eight lanes still serve the head entrance and platforms.
+    -- Each of the six new gates adds a connector and a public walking lane.
+    streetAccess(sub,2,false,80,false,true,false,true)
+    assert(#reference.laneLists==8 and #sub.laneLists==20)
+    equal(reference.station.catchmentAreas,{{position={81.5,0,0},radius=160}},"legacy head catchment")
+    local public=0
+    for i=9,20 do
+     local lane=sub.laneLists[i]
+     equal(lane.transportModes,{"PERSON"},"pedestrian side access")
+     assert(not lane.forwardOnly,"Side access must support both directions")
+     if lane.linkable then public=public+1 end
+    end
+    assert(public==6,"Expected six side gates and six connectors")
+    -- Compare only the shared layout after validating both access patterns.
+    -- Work on shallow copies so the original stations remain intact.
+    current.laneLists={table.unpack(sub.laneLists,1,8)}
+    for _,copy in ipairs({current,reference})do
+     local station={}
+     for k,v in pairs(copy.station)do if k~="catchmentAreas" then station[k]=v end end
+     copy.station=station
+    end
+   end
+   equal(current.laneLists,reference.laneLists,"validated surface vehicle/passenger paths")
+   equal(current.station,reference.station,"validated surface station terminals")
+   if fence==2 then equal(actual,expected,"validated fenced surface functional layout") end
    for _,edge in ipairs(r.edgeLists) do
     local profile=edge.params.type
     if fence==1 then
@@ -244,6 +288,6 @@ return function(resource)
   end
   results[id]=r
  end end end
- equal(functional(script.updateFn({},nil)),functional(legacySurface.updateFn({}, {crossover=2})),"defaults use validated surface terminus function")
- print("PASS: nine station settings; street alignment and retained track ends; two connected level crossings in 20 combinations; all eight selections; fixed type/crossover; legacy layout equality, fence isolation, both underground platform accesses and open through tunnels.")
+ equal(functional(script.updateFn({},nil)),functional(results["1:2"]),"defaults use validated surface terminus function")
+ print("PASS: nine station settings; street alignment and retained track ends; two connected level crossings in 20 combinations; all eight selections; fixed type/crossover; legacy route parity and side access, fence isolation, both underground platform accesses and open through tunnels.")
 end

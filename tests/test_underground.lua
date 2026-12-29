@@ -45,7 +45,7 @@ local function resource(path)
  assert(loadfile('content/'..path,'t',env))();return env.data()
 end
 if arg[2] then
- assert(loadfile('tests/station_contract_snapshot.lua'))()(resource,arg[2]);return
+ assert(loadfile('tests/station_contract_snapshot.lua'))()(resource,arg[2],arg[3]);return
 end
 local underground=resource('underground_terminus.script.lua')
 local surface=resource('twin_terminus.script.lua')
