@@ -65,7 +65,7 @@ UI translations cover English, Dutch and Simplified Chinese (`zh_CN`).
 
 Each passenger terminal accommodates 35 waiting passengers per 20 m of platform length. Each cargo terminal has one unit of storage per metre. At 80 m that gives 140 passengers per passenger terminal and 80 cargo units per cargo terminal.
 
-Bundled stations and the public light rail track become available in **1925**, matching the native modern tram track. The tram depot retains its native availability dates.
+ULR sets **1925** as the introduction year for bundled stations and the public light rail track. The tram depot retains its native availability dates.
 
 Surface and Elevated offer one connection per open end for up to three tracks, up to two for four tracks and up to three for five or six tracks. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles that fit the platform length. Overlong vehicles can block crossovers. Select terminals or add waypoints for a specific assignment. See [reconfiguring stations](docs/station-reconfiguration.md).
 

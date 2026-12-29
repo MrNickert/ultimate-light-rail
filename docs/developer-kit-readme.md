@@ -33,7 +33,7 @@ The example mod contains a configurable 20m component kit and a fixed design usi
 
 Platform and canopy modules are exactly 20m long. The examples in this kit use two tracks per level. Platform width, floor height, entrances and stairs are fixed. The underground hall uses fixed geometry. Its bench and ticket-machine models can be replaced through the documented underground asset roles. Models must respect reference profiles and clear routes. Schema validation does not inspect every mesh or collider automatically.
 
-The bundled example stations start in 1925, matching the standard stations and modern native tram track. Availability is declared in each construction description; custom asset mods choose their own dates. This does not change the API v1 build contract or its minimum required revision.
+ULR sets 1925 as the introduction year for both standard stations and bundled examples. Availability is declared in each construction description; custom asset mods choose their own dates. This does not change the API v1 build contract or its minimum required revision.
 
 ## Visual references
 

@@ -21,6 +21,8 @@ equal(track.defaultEdgeDecorations,{
 },"both exterior edges")
 assert(track.description.icon=="mrnickert_ultimate_metro::/ui/lightrail_fenced.tga")
 assert(track.description.previewIcon=="mrnickert_ultimate_metro::/ui/lightrail_fenced_preview.tga")
+assert(track.availability.yearFrom==1925,"ULR track introduction year")
+track.availability.yearFrom=native.availability.yearFrom
 track.description.icon=native.description.icon
 track.description.previewIcon=native.description.previewIcon
 track.description.name=native.description.name

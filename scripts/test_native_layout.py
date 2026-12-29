@@ -24,15 +24,38 @@ for package in content.rglob('*.zip'):
 for file in (root / 'content').rglob('*'):
     if file.suffix not in ('.lua', '.mdl', '.msh'):
         continue
-    for resource in re.findall(r'''["']::/([^"'@\n]+)["']''', file.read_text(encoding='utf-8')):
+    source = file.read_text(encoding='utf-8')
+    if file == root / 'content/station_power.street.lua':
+        # Resolve the tram helper's literal calls before checking static resources.
+        prefix = 'infrastructure/street/tram/mat/new_medium_tram_'
+        expression = f'"::/{prefix}"..material..".mtl"'
+        if expression in source:
+            materials = set(re.findall(r'''\btram\(\s*["']([^"']+)["']\s*\)''', source))
+            assert materials == {'paving', 'track'}, (file.name, materials)
+            for material in materials:
+                path = prefix + material + '.mtl'
+                assert path in resources, (file.name, path)
+            source = source.replace(expression, '')
+    if file == root / 'content/gui/catalog.lua':
+        # This retired menu alias is only compared, never loaded from an archive.
+        source = source.replace('def.resName=="::/trainstation_mrnickert_ultimate_metro__/ulr_n01.street_template"', '')
+    for resource in re.findall(r'''["']::/([^"'@\n]+)["']''', source):
         candidates = (resource, resource + '.lua', resource + '.tl', resource.removesuffix('.tga') + '@2x.tga')
         assert any(candidate in resources for candidate in candidates), (file.name, resource)
 for texture in (root / 'content/ui').glob('*.tga'):
     data = texture.read_bytes()
     width, height, depth = struct.unpack_from('<HHB', data, 12)
     assert (width, height) == ((720, 405) if '_preview' in texture.name else (120, 75))
-    assert depth == 32 and len(data) == 18 + width * height * 4
-    alpha = data[21::4]
+    assert data[:3] == b'\x00\x00\x02' and depth == 32 and data[17] in (8, 40), texture.name
+    pixel_end = 18 + width * height * 4
+    if len(data) != pixel_end:
+        # The fence artwork has a TGA 2.0 extension and footer, with no auxiliary tables.
+        assert len(data) == pixel_end + 495 + 26, texture.name
+        extension, developer, signature = struct.unpack_from('<II18s', data, -26)
+        assert signature == b'TRUEVISION-XFILE.\x00' and developer == 0, texture.name
+        assert extension == pixel_end and struct.unpack_from('<H', data, extension)[0] == 495, texture.name
+        assert struct.unpack_from('<III', data, extension + 482) == (0, 0, 0), texture.name
+    alpha = data[21:pixel_end:4]
     assert min(alpha) == 0 and max(alpha) == 255, (texture.name, 'requires real transparent background and opaque station')
     for x, y in ((0, 0), (width-1, 0), (0, height-1), (width-1, height-1)):
         assert alpha[y * width + x] == 0, (texture.name, 'opaque corner')

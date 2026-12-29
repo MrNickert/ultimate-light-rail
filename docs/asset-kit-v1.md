@@ -104,7 +104,7 @@ Core owns the platform height, track coordinates and stair positions. The config
 
 ## Availability
 
-Set introduction and retirement years in your construction description. Bundled stations and examples use 1925, matching the modern native tram track. API v1 does not restrict third-party station dates.
+Set introduction and retirement years in your construction description. ULR sets 1925 as the introduction year for bundled stations and examples. API v1 does not restrict third-party station dates.
 
 ## Supplying and testing a mod
 
