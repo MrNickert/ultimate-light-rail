@@ -23,6 +23,11 @@ jobs:
           persist-credentials: false
       - name: Test release safeguards offline
         run: python scripts/test_github_release.py
+      - name: Check final model LOD budgets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+          python scripts/check_model_lods.py
       - name: Validate Core and publication packages
         run: |
           python scripts/package.py
@@ -55,6 +60,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check final model LOD budgets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+          python scripts/check_model_lods.py
       - name: Build from the event commit on a clean runner
         run: |
           python scripts/package.py

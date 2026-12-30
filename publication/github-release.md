@@ -1,4 +1,4 @@
-# Ultimate Light Rail 2.4.0 · revision 137
+# Ultimate Light Rail 2.4.0 · revision 138
 
 From 1940, you can build a Light Rail Depot with a Tram hall, a Light Rail hall or both. Connect the Tram hall to a street with tram tracks and the Light Rail hall to Light Rail Track. Both halls dispatch trams. TF3 checks which trams can run on rail when you buy vehicles for the Light Rail hall.
 
