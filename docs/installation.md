@@ -1,15 +1,23 @@
-# Installation — Ultimate Light Rail 2.3.2 · revision 135
+# Installation — Ultimate Light Rail 2.4.0 · revision 137
 
 1. For a manual installation, close TF3 and extract the Core ZIP into your local mod directory or Steam `staging_area`. Check that `mrnickert_ultimate_metro` appears directly inside that directory.
 2. Enable **Ultimate Light Rail** and load your save.
 3. Open **Light Rail**, between Road and Rail. Choose the [station power supply](../README.md#power-supply) before connecting track. Place the station and connect native electric tram track or ULR Tram Track.
-4. Connect a tram depot, create a line and assign tram vehicles that fit the selected platforms.
+4. Connect a native tram depot or the [Light Rail Depot](#light-rail-depot), create a line and assign tram vehicles that fit the selected platforms.
 
 Existing track can keep its wider profile. If you see a step in the track bed where old and new sections meet, use the in-game upgrade tool on the older section.
 
 Enable only one copy of Core. Disable the old **Ultimate Light Rail UI Preview** if present. The UI is included.
 
-Bundled stations and light rail track are available from 1925. Before that year, the native tram depot may still appear according to its own availability dates.
+Bundled stations and light rail track are available from 1925. The native tram depot keeps its own availability dates.
+
+## Light Rail Depot
+
+From 1940, open **Light Rail → Light Rail Depot**. Choose **Tram** for a street with tram tracks, **Light Rail** for Light Rail Track or **Combined** for both entrances. Both halls dispatch trams. The Light Rail hall requires rail-compatible trams. TF3 determines vehicle compatibility. Existing native tram depots remain in place.
+
+Each hall can have zero, one or two decorative outdoor sidings. The Light Rail hall offers overhead wires or third rail. **Rear access road** adds an optional road connection behind the building.
+
+To edit a placed depot, open its window and select **Configure**. Change the layout only on an empty depot with all external connections removed. Changing halls can remove entrances. Reopen the depot after applying a change and check the halls and connections before sending vehicles.
 
 ## Using stations
 

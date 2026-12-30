@@ -17,6 +17,10 @@ function mat.gemv(m,v)
 end
 local vec={new=function(x,y,z)return{x=x,y=y,z=z}end,fromArray=function(v)return{x=v[1],y=v[2],z=v[3]}end}
 function vec.toArray(v)return{v.x,v.y,v.z}end
+function vec.mul(k,v)return vec.new(k*v.x,k*v.y,k*v.z)end
+function vec.distance(a,b)return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2+(a.z-b.z)^2)end
+function vec.normalize(v)return vec.mul(1/vec.distance(v,vec.new(0,0,0)),v)end
+function vec.angleUnit(a,b)return math.acos(math.max(-1,math.min(1,a.x*b.x+a.y*b.y+a.z*b.z)))end
 function orderedPairs(values)
  local keys={};for k in pairs(values) do keys[#keys+1]=k end
  table.sort(keys,function(a,b) if type(a)~=type(b) then return type(a)<type(b) end;return a<b end)
@@ -33,7 +37,12 @@ function require(name)
  elseif name:find('vec3.tl',1,true) then result=vec
  elseif name:find('collider_util_serialized.tl',1,true) then
   result={createPointCloud=function(points)local p={};for _,v in ipairs(points)do p[#p+1]=vec.toArray(v)end;return{params={points=p}}end}
- elseif name:find('street_util_serialized.tl',1,true) or name:find('asset_util.tl',1,true) or name:find('mathutil.lua',1,true) then result={}
+ elseif name:find('street_util_serialized.tl',1,true) then
+  result={calcScale=function(distance,angle)
+   assert(math.abs(angle)<1e-6,'only parallel end tangents supported by this fixture')
+   return distance
+  end}
+ elseif name:find('asset_util.tl',1,true) or name:find('mathutil.lua',1,true) then result={}
  else
   local file=name:match('/([^/]+)%.lua$');assert(file,'unexpected native import: '..name)
   result=assert(loadfile(arg[1]..'/'..file..'.lua'))()
@@ -47,6 +56,7 @@ end
 if arg[2] then
  assert(loadfile('tests/station_contract_snapshot.lua'))()(resource,arg[2],arg[3]);return
 end
+assert(loadfile('tests/test_depot.lua'))()(resource,arg[1])
 local underground=resource('underground_terminus.script.lua')
 local surface=resource('twin_terminus.script.lua')
 local con=resource('underground_terminus.con.lua')

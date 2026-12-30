@@ -1,4 +1,4 @@
-# Architecture — Ultimate Light Rail 2.3.2
+# Architecture — Ultimate Light Rail 2.4.0
 
 ## Runtime
 
@@ -18,7 +18,7 @@ The documented v1 API and model interface remain backward compatible across upda
 
 The core uses the native pre-UI setup phase to install small additive adapters. `GameBar` and `ConstructionListWindow` remain native. The button adapter calls existing wrappers through and inserts Light Rail beside Rail; the scoped construction adapter appends a category and restores helper functions after the native callback. Named routing resolves the category's current index rather than storing a fixed tab number. See [UI integration](ui-integration.md).
 
-`content/gui/catalog.lua` collects the native tram depot, the custom track and constructions in `ulr_stations`. The native tram depot retains its ordinary menu entry. The GUI build generates checked native recipe-layout descriptors and source hashes, without copying the complete native renderers or styles. Engine-internal coupling is isolated and checked; arbitrary mods that bypass native recipes still require separate compatibility investigation.
+`content/gui/catalog.lua` collects the Light Rail Depot, the custom track and constructions in `ulr_stations`. The native tram depot retains its ordinary menu entry. The GUI build generates checked native recipe-layout descriptors and source hashes, without copying the complete native renderers or styles. Engine-internal coupling is isolated and checked; arbitrary mods that bypass native recipes still require separate compatibility investigation.
 
 ## Maintenance
 

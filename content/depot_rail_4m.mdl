@@ -1,0 +1,8 @@
+local models = require "mrnickert_ultimate_metro::/ulr_rail_models.lua"
+function data()
+    local model = models.straight(4)
+    for _, child in ipairs(model.lods[1].node.children) do
+        child.materials[1] = "mrnickert_ultimate_metro::/materials/depot_ribbon.mtl"
+    end
+    return model
+end

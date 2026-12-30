@@ -110,8 +110,9 @@ function M.isDepot(entity)
   local owner=engine.util.construction.getConstructionEntity(entity)
   if not owner or not engine.entityExists(owner)then return false end
   local construction=engine.getComponent(owner,components.CONSTRUCTION)
-  -- The shared native tram depot already offered by the ULR catalogue.
-  return construction~=nil and construction.fileName=='::/depots/road/tram_depot/tram_depot.con'
+  -- Existing saves can still use the native tram depot.
+  return construction~=nil and (construction.fileName=='::/depots/road/tram_depot/tram_depot.con'
+   or construction.fileName=='mrnickert_ultimate_metro::/depot.con')
  end)
  return ok and yes or false
 end

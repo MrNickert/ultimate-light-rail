@@ -1,1 +1,1 @@
-Build surface, underground and elevated light rail stations, including reversing terminus stations.
+Build light rail stations, tracks and a configurable depot for trams and light rail.

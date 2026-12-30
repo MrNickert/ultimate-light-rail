@@ -75,6 +75,10 @@ return function(harness)
  components.CONSTRUCTION[151]={fileName='foreign::/tram_depot.con'}
  components.TRANSPORT_VEHICLE={[40]={line=1},[41]={line=2}}
  assert(shared.isDepot(50) and not shared.isDepot(51) and not shared.isDepot(52) and not shared.isDepot(53))
+ components.CONSTRUCTION[152]={fileName='mrnickert_ultimate_metro::/depot.con'}
+ assert(shared.isDepot(52),'built ULR depot belongs in the Light Rail filter')
+ components.CONSTRUCTION[152]={fileName='foreign::/depot.con'}
+ assert(not shared.isDepot(52),'unrelated depots remain outside the Light Rail filter')
  assert(shared.isStationGroup(10) and shared.isStationGroup(12))
  assert(not shared.isLine(2),'mixed station group must not change selected-stop line policy')
  components.STATION_GROUP[13]={stations={23}}

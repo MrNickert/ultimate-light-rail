@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.3.2"
+VERSION = "2.4.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -201,13 +201,45 @@ CONTENT.update({
     "content/ulr_third_rail_span.msh.blob",
     "content/ulr_third_rail_wire.mtl",
 })
+# Depot runtime. Keep the allowlist independent of files present on disk.
+CONTENT.update("content/" + name for name in (
+    "depot.con.lua", "depot.script.lua", "depot.tga", "depot_options.script.lua",
+    "depot_power.lua", "depot_preview.tga", "depot_rail.street.lua",
+    "depot_rail.street_template.lua", "depot_rail_16m.mdl", "depot_rail_2m.mdl",
+    "depot_rail_4m.mdl", "depot_rail_8m.mdl", "depot_third.street.lua",
+    "depot_third.street_template.lua", "depot_wire.lua", "depot_yard.lua",
+    "materials/b2_asphalt_01.mtl", "materials/b2_enamel_lettering_e.dds",
+    "materials/b2_led_warm_white_e.dds", "materials/b2_lichtstrook_e.dds",
+    "materials/b2_monitor_e.dds", "materials/b2_signal_green_e.dds",
+    "materials/depot_ribbon.mtl",
+    "materials/rail_detail_steel.mtl", "yard_white.mdl", "yard_yellow.mdl",
+))
+CONTENT.update(f"content/{stem}.{ext}" for stem in (
+    "b2", "b2_rail", "rail_crossing", "rail_crossing_0", "rail_crossing_1", "rail_detail_track",
+    "rail_detail_track_0", "rail_detail_track_1", "rail_detail_tram", "rail_detail_tram_0",
+    "rail_detail_tram_1", "rail_lanes", "rail_side", "rear_lanes", "service_crossing",
+    "service_crossing_0", "service_crossing_1", "service_lanes", "tram_lanes", "tram_side",
+    "yard_edges", "yard_edges_0", "yard_edges_1", "yard_link",
+) for ext in ("mdl", "msh", "msh.blob"))
+CONTENT.update(f"content/{stem}.{ext}" for stem in (
+    "b2_far", "b2_rail_far", "rail_side_far", "tram_side_far",
+) for ext in ("msh", "msh.blob"))
+CONTENT.update(f"content/materials/{stem}{suffix}" for stem in (
+    "b2_anodised_panels", "b2_basalt_graphite", "b2_blue_steel", "b2_bright_aluminium",
+    "b2_brushed_aluminium", "b2_emaille", "b2_enamel_lettering", "b2_frame",
+    "b2_galvanised_structural_steel", "b2_gereedschap", "b2_haspel",
+    "b2_led_warm_white", "b2_lichtstrook", "b2_lijn", "b2_loopstrook", "b2_monitor",
+    "b2_perslucht", "b2_plint", "b2_powder_coated_flashing", "b2_recess", "b2_rolled_steel",
+    "b2_safety_yellow", "b2_signal_green", "b2_staal", "b2_steel_frames",
+    "b2_stone", "b2_veiligheidsgeel", "b2_werkblad",
+) for suffix in (".mtl", "_alb.dds", "_mga.dds"))
 FILES = sorted(CONTENT | {"mod.json", "strings.json", "credits.txt", "_metadata/modinfo.json", "_metadata/0.png", "_metadata/1.png", "_metadata/2.png", "_metadata/3.png", "_metadata/4.png", "_metadata/description.html"})
 
 mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 135
+assert mod["revision"] == 137
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

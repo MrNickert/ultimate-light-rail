@@ -5,7 +5,7 @@ if (-not $CheckOnly -and (Get-Process TransportFever3 -ErrorAction SilentlyConti
     throw 'Close Transport Fever 3 fully before updating staging.'
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archiveName = 'ultimate-light-rail-2.3.2.zip'
+$archiveName = 'ultimate-light-rail-2.4.0.zip'
 $archivePath = Join-Path $PSScriptRoot "downloads/$archiveName"
 $checksumPath = Join-Path $PSScriptRoot 'downloads/SHA256SUMS.txt'
 $checksums = @(Get-Content -LiteralPath $checksumPath | Where-Object {
@@ -18,8 +18,8 @@ if ((Get-FileHash -LiteralPath $archivePath).Hash -ne $expected) { throw 'Core a
 $modId = 'mrnickert_ultimate_metro'
 $target = 'C:\Program Files (x86)\Steam\userdata\87691647\3493540\local\staging_area\mrnickert_ultimate_metro'
 $mod = Get-Content -LiteralPath (Join-Path $target 'mod.json') -Raw | ConvertFrom-Json
-if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 123, 131, 135)) {
-    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 90, 92, 93, 94, 123, 131 or 135."
+if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 123, 131, 135, 136, 137)) {
+    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 90, 92, 93, 94, 123, 131, 135, 136 or 137."
 }
 
 $retired = @(
@@ -46,7 +46,7 @@ try {
     if (-not $modEntry) { throw 'Missing archive mod.json.' }
     $reader = [IO.StreamReader]::new($modEntry.Open())
     try { $candidate = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-    if ($candidate.modId -ne $modId -or $candidate.revision -ne 135) { throw 'Unexpected release candidate.' }
+    if ($candidate.modId -ne $modId -or $candidate.revision -ne 137) { throw 'Unexpected release candidate.' }
 
     # Update mod.json after content, while leaving all listing metadata in place.
     $expectedRuntime = $runtimePaths + @('strings.json', 'credits.txt', 'mod.json')
@@ -67,16 +67,24 @@ try {
 
     $removals = @($retired | Where-Object { Test-Path -LiteralPath (Join-Path $target $_) -PathType Leaf })
     $paths = $removals + $updates
+    # New releases can add nested runtime directories under the existing content root.
+    if (-not (Test-Path -LiteralPath (Join-Path $target 'content') -PathType Container)) {
+        throw 'Missing staging content directory.'
+    }
+    $directories = @{}
     foreach ($path in $paths) {
-        if (-not (Test-Path -LiteralPath (Split-Path -Parent (Join-Path $target $path)) -PathType Container)) {
-            throw "Missing staging directory for $path."
+        $parent = Split-Path -Parent (Join-Path $target $path)
+        while (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+            if (Test-Path -LiteralPath $parent) { throw "Expected a directory at $parent." }
+            $directories[$parent] = $true
+            $parent = Split-Path -Parent $parent
         }
     }
     if ($CheckOnly) {
         Write-Output "Verified staging revision $($mod.revision). Files to update: $($updates.Count). Prototype files to remove: $($removals.Count)."
         return
     }
-    if ($paths.Count -eq 0) { Write-Output 'Staging already matches Ultimate Light Rail 2.3.2.'; return }
+    if ($paths.Count -eq 0) { Write-Output 'Staging already matches Ultimate Light Rail 2.4.0.'; return }
     if (Get-Process TransportFever3 -ErrorAction SilentlyContinue) {
         throw 'Close Transport Fever 3 fully before updating staging.'
     }
@@ -92,7 +100,14 @@ try {
     }
 
     $attempted = @()
+    $created = @()
     try {
+        foreach ($directory in ($directories.Keys | Sort-Object Length)) {
+            if (-not (Test-Path -LiteralPath $directory -PathType Container)) {
+                [IO.Directory]::CreateDirectory($directory) | Out-Null
+                $created += $directory
+            }
+        }
         foreach ($path in $paths) {
             $attempted += $path
             $destination = Join-Path $target $path
@@ -112,8 +127,14 @@ try {
                 Remove-Item -LiteralPath $current -ErrorAction Continue
             }
         }
+        # Only undo directories created here, and only when still empty.
+        foreach ($directory in ($created | Sort-Object Length -Descending)) {
+            if ([IO.Directory]::Exists($directory) -and [IO.Directory]::GetFileSystemEntries($directory).Length -eq 0) {
+                [IO.Directory]::Delete($directory, $false)
+            }
+        }
         throw
     }
-    Write-Output "Staged Ultimate Light Rail 2.3.2 (revision 135). Prototype files removed: $($removals.Count). Backup: $backup"
+    Write-Output "Staged Ultimate Light Rail 2.4.0 (revision 137). Prototype files removed: $($removals.Count). Backup: $backup"
     Write-Output 'Refresh the Mod Hub and run validation before uploading.'
 } finally { $archive.Dispose() }

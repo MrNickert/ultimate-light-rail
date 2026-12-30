@@ -1,0 +1,8 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={-3.91,-28.01,0},bbMax={21.01,81.06,.003}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=2400,node={name="RootNode",transf=id,
+   children={{name="rear_lanes",mesh="mrnickert_ultimate_metro::/rear_lanes.msh",materials={"::/infrastructure/street/town/mat/town_new_streetlane.mtl"},transf=id}}}}}}
+end

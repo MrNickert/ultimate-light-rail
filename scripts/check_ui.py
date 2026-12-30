@@ -4,7 +4,7 @@ import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 source=root
 mod=json.loads((source/'mod.json').read_text(encoding='utf-8'))
-assert mod['modId']=='mrnickert_ultimate_metro' and mod['revision']==135
+assert mod['modId']=='mrnickert_ultimate_metro' and mod['revision']==137
 manifest=json.loads((source/'content/gui/build_manifest.json').read_text(encoding='utf-8'))
 files=[p.relative_to(source).as_posix() for p in sorted((source/'content/gui').rglob('*')) if p.is_file()]
 builder_files={"content/gui/ulr_builder/"+n for n in (
@@ -45,6 +45,19 @@ assert 'ulrConstructionOpenCategory' in button and 'findCategory(categories,requ
 assert 'util.getMenuCategories=originalMenus' in construction and 'scope.entries and bridge.isCategoryList(value)' in construction
 assert 'contentOffset' not in construction and '_react.recipes' not in construction
 assert "menus.LIGHT_RAIL" in construction and 'M.appendCategory' in bridge
+# Depot thumbnail is a transparent cutout. The large preview shows the entire yard.
+for name,size in [('depot.tga',(120,75)),('depot_preview.tga',(720,405))]:
+    image=(source/'content'/name).read_bytes()
+    width,height,bits=struct.unpack_from('<HHB',image,12)
+    assert (width,height)==size and bits==32 and image[:3]==b'\x00\x00\x02',name
+    assert image[17] in (8,40) and len(image)>=18+width*height*4,name
+    pixels=image[18:18+width*height*4]
+    alpha=pixels[3::4]
+    if name=='depot.tga':
+        assert max(alpha)==255 and all(alpha[i]==0 for i in [0,width-1,-width,-1]),name
+    else:
+        assert min(alpha)==255,'depot preview must be opaque'
+    assert len(set(pixels[1::4]))>16,'missing depot artwork'
 icon=(source/'content/gui/light_rail.tga').read_bytes()
 w,h,depth=struct.unpack_from('<HHB',icon,12)
 assert (w,h,depth)==(30,30,32) and len(icon)==18+w*h*4 and icon[17]==40

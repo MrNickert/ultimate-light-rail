@@ -1,8 +1,8 @@
 {
   "name": "Ultimate Light Rail",
-  "summary": "Build surface, underground and elevated light rail stations, including reversing terminus stations.",
-  "version": "2.3.2",
-  "revision": 135,
+  "summary": "Build light rail stations, tracks and a configurable depot for trams and light rail.",
+  "version": "2.4.0",
+  "revision": 137,
   "modId": "mrnickert_ultimate_metro",
   "suggestedSlug": "ultimate-light-rail",
   "homepage": "https://github.com/MrNickert/ultimate-light-rail",
@@ -16,11 +16,11 @@
     "Depot"
   ],
   "initialVisibility": "Hidden / Private while reviewing",
-  "primaryFile": "ultimate-light-rail-2.3.2.zip",
+  "primaryFile": "ultimate-light-rail-2.4.0.zip",
   "developerKit": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-developer-kit-1.0.0.zip",
   "exampleMod": "https://github.com/MrNickert/ultimate-light-rail/releases/download/v1.0.0/ultimate-light-rail-contract-example-1.0.0.zip",
   "creatorHub": "https://mrnickert.github.io/ultimate-light-rail/landing/",
-  "linkStatus": "Core 2.3.2 targets revision 135. Publication is pending. The Creator Hub provides the current kit and examples separately. The developerKit and exampleMod fields retain legacy URLs. Remote availability has not been newly checked.",
+  "linkStatus": "Core 2.4.0 targets revision 137. Publication is pending. The Creator Hub provides the current kit and examples separately. The developerKit and exampleMod fields retain legacy URLs. Remote availability has not been newly checked.",
   "mediaStatus": "Selected promotional cover and illustrated API overview, followed by two authentic gameplay captures. Artwork and screenshots are labelled separately.",
   "yearBoundaryTest": "Pending user confirmation: 1924 unavailable, 1925 available, with automatic menu refresh.",
   "logoImage": "_metadata/0.png",
@@ -31,7 +31,7 @@
     "_metadata/4.png"
   ],
   "richDescription": "_metadata/description.html",
-  "inGameValidation": "The owner connected track in the tested layout and accepted the restored approach and updated icons in preview builds. Other layouts remain unverified. Mod Hub validation and publication of revision 135 are pending.",
+  "inGameValidation": "The owner reported success with revision 137 and confirmed the Light Rail hall purchase list. Mod Hub validation and publication are pending.",
   "nativeDescriptionHtml": "modhub-description.html",
   "localLandingPage": "landing/index.html",
   "modioContentPreview": "modio-preview.html"

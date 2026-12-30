@@ -1,0 +1,8 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={3.72250,-30.00100,0.01700},bbMax={10.27750,69.00100,0.01900}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=360,node={name="RootNode",transf=id,
+   children={{name="rail_detail_tram_0",mesh="mrnickert_ultimate_metro::/rail_detail_tram_0.msh",materials={"mrnickert_ultimate_metro::/materials/rail_detail_steel.mtl"},transf=id}}}}}}
+end

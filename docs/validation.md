@@ -1,4 +1,12 @@
-# Validation status — 2.3.2 · revision 135
+# Validation status — 2.4.0 · revision 137
+
+## Revision 137 — Light Rail Depot
+
+Only the Light Rail hall requests the native `TRAM_TRACK` and `ELECTRIC_TRAM_TRACK` modes. TF3 determines vehicle compatibility. Compare a street-only tram and a rail-compatible tram at each hall, including in the combined layout.
+
+The owner reported success in revision 137 and confirmed the Light Rail hall purchase list. Mod Hub validation is pending. For regression checks, use a separate save. Check the Light Rail menu from 1940, the thumbnail and preview, and the original tram depot in its native menu. Place all three layouts. Verify that each available entrance can dispatch and receive trams on a connected route.
+
+Use an empty, disconnected depot for layout changes. Open **Configure**, change the layout and inspect the resulting halls and entrances. Check each hall's siding count, the Light Rail power supply and the rear road. Reopen **Configure** and reload the save to verify that the selections and physical layout agree. Preservation of vehicles and connected routes during layout changes is unverified.
 
 ## Revision 135 — Station approaches and icons
 
@@ -12,7 +20,7 @@ These observations cover the preview builds and the inspected layout only.
 Check the hover indicator before clicking and verify both tracks after building
 on the final candidate. Confirm the transition and supports at other entrances
 and reload an existing station. A previous validation run reported seven
-warnings for native textures. Mod Hub validation of revision 135 is pending.
+warnings for native textures. This evidence covers the station approach and icons only.
 
 ## Revision 131 — Station connections
 
@@ -118,8 +126,8 @@ Tools-only catalogue code passed QA, but removal from Rail Tools is not
 yet confirmed in game.
 Automated passes do not prove engine acceptance. Counts,
 Select All and refresh still need practical validation.
-Its station filter includes empty ULR constructions; its depot filter
-uses the shared native tram depot already in the catalogue. Finance is deferred.
+Its station filter includes empty ULR constructions. The depot filter originally
+matched the shared native tram depot. Revision 136 adds the Light Rail Depot. Finance is deferred.
 The new carrier rule excludes ULR lines, their assigned vehicles and ULR station
 groups from native Tram or Train alone. Combined selections form a union; no
 selection shows all. Shared tram depots remain in both ULR and native Tram
