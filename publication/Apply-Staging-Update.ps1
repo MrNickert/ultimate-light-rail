@@ -18,8 +18,8 @@ if ((Get-FileHash -LiteralPath $archivePath).Hash -ne $expected) { throw 'Core a
 $modId = 'mrnickert_ultimate_metro'
 $target = 'C:\Program Files (x86)\Steam\userdata\87691647\3493540\local\staging_area\mrnickert_ultimate_metro'
 $mod = Get-Content -LiteralPath (Join-Path $target 'mod.json') -Raw | ConvertFrom-Json
-if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 123, 131, 135, 136, 137)) {
-    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 90, 92, 93, 94, 123, 131, 135, 136 or 137."
+if ($mod.modId -ne $modId -or $mod.revision -notin @(73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 123, 131, 135, 136, 137, 138)) {
+    throw "Unexpected staging mod '$($mod.modId)' or revision '$($mod.revision)'. Expected ULR revision 73 through 90, 92, 93, 94, 123, 131, 135, 136, 137 or 138."
 }
 
 $retired = @(
@@ -46,7 +46,7 @@ try {
     if (-not $modEntry) { throw 'Missing archive mod.json.' }
     $reader = [IO.StreamReader]::new($modEntry.Open())
     try { $candidate = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-    if ($candidate.modId -ne $modId -or $candidate.revision -ne 137) { throw 'Unexpected release candidate.' }
+    if ($candidate.modId -ne $modId -or $candidate.revision -ne 138) { throw 'Unexpected release candidate.' }
 
     # Update mod.json after content, while leaving all listing metadata in place.
     $expectedRuntime = $runtimePaths + @('strings.json', 'credits.txt', 'mod.json')
@@ -135,6 +135,6 @@ try {
         }
         throw
     }
-    Write-Output "Staged Ultimate Light Rail 2.4.0 (revision 137). Prototype files removed: $($removals.Count). Backup: $backup"
+    Write-Output "Staged Ultimate Light Rail 2.4.0 (revision 138). Prototype files removed: $($removals.Count). Backup: $backup"
     Write-Output 'Refresh the Mod Hub and run validation before uploading.'
 } finally { $archive.Dispose() }

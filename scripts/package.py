@@ -222,7 +222,7 @@ CONTENT.update(f"content/{stem}.{ext}" for stem in (
     "yard_edges", "yard_edges_0", "yard_edges_1", "yard_link",
 ) for ext in ("mdl", "msh", "msh.blob"))
 CONTENT.update(f"content/{stem}.{ext}" for stem in (
-    "b2_far", "b2_rail_far", "rail_side_far", "tram_side_far",
+    "b2_far", "b2_rail_far", "rail_side_far", "tram_side_far", "yard_edges_far", "yard_edges_1_far",
 ) for ext in ("msh", "msh.blob"))
 CONTENT.update(f"content/materials/{stem}{suffix}" for stem in (
     "b2_anodised_panels", "b2_basalt_graphite", "b2_blue_steel", "b2_bright_aluminium",
@@ -239,16 +239,16 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 137
+assert mod["revision"] == 138
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100
 actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "content").rglob("*") if p.is_file()}
 assert actual == CONTENT, f"Unexpected or missing runtime files: {actual ^ CONTENT}"
-for mesh in DISTANT_MESHES:
+for mesh in DISTANT_MESHES | {p for p in CONTENT if p.endswith("_far.msh")}:
     size = (ROOT / (mesh + ".blob")).stat().st_size
     assert 0 < size <= 256 * 1024, f"Invalid distant mesh size for {mesh}: {size} bytes"
-    model = (ROOT / mesh.replace("_lod1.msh", ".mdl")).read_text(encoding="utf-8")
+    model = (ROOT / mesh.replace("_lod1.msh", ".mdl").replace("_far.msh", ".mdl")).read_text(encoding="utf-8")
     assert mod["modId"] + "::/" + mesh.removeprefix("content/") in model, f"Missing distant mesh in model: {mesh}"
 
 def check_entrance_glass(name, data, codec, block_bytes):

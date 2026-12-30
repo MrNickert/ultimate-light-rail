@@ -3,6 +3,8 @@ function data()
  return {version=2,metadata={},
   boundingInfo={bbMin={17,-54,-.026},bbMax={40.1,71,.498}},
   collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
-  lods={{visibleFrom=0,visibleTo=2400,node={name="RootNode",transf=id,
-   children={{name="yard_edges_1",mesh="mrnickert_ultimate_metro::/yard_edges_1.msh",materials={"mrnickert_ultimate_metro::/ulr_rail_tram_underlay.mtl"},transf=id}}}}}}
+  lods={{visibleFrom=0,visibleTo=180,node={name="RootNode",transf=id,
+   children={{name="yard_edges_1",mesh="mrnickert_ultimate_metro::/yard_edges_1.msh",materials={"mrnickert_ultimate_metro::/ulr_rail_tram_underlay.mtl"},transf=id}}}},
+  {visibleFrom=180,visibleTo=2400,node={name="RootNode",transf=id,
+   children={{name="yard_edges_1",mesh="mrnickert_ultimate_metro::/yard_edges_1_far.msh",materials={"mrnickert_ultimate_metro::/ulr_rail_tram_underlay.mtl"},transf=id}}}}}}
 end
