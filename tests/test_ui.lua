@@ -26,6 +26,25 @@ assert(all[4]~=track,"catalogue uses definition copies")
 assert(all[4].params==track.params and track.action=="NATIVE_ACTION","native builder data preserved")
 catalog.inject(result)
 assert(#result.LIGHT_RAIL==1 and #result.LIGHT_RAIL[1][2]==7,"no duplication or loss on repeat, including third-party stations")
+-- A dedicated Light Rail depot replaces only the catalogue copy.
+local own=def('mrnickert_ultimate_metro::/depot.con',1940)
+local neighbor=def('another_mod::/depot.con')
+local rail={own,neighbor}
+for _,stem in ipairs({'depot_rail','depot_third'})do
+ for _,prefix in ipairs({'mrnickert_ultimate_metro::/','::/trainstation_mrnickert_ultimate_metro__/'})do
+  rail[#rail+1]=def(prefix..stem..'.street_template')
+ end
+end
+local integrated={ROAD={{{category='road_buildings'},{depot2,depot3}}},
+ RAIL={{{category='rail_buildings'},rail}}}
+for i=1,2 do
+ catalog.inject(integrated)
+ local list=integrated.LIGHT_RAIL[1][2]
+ assert(#list==1 and list[1].resName==own.resName and list[1].params==own.params)
+ assert(#integrated.RAIL[1][2]==1 and integrated.RAIL[1][2][1]==neighbor)
+ local native=integrated.ROAD[1][2]
+ assert(#native==2 and native[1]==depot2 and native[2]==depot3)
+end
 -- Tools are a UI clone of the native action, not another placement backend.
 local tool=def('mrnickert_ultimate_metro::/ulr_rail_fence.edge')
 tool.action='ACTION_TRACK_EDGE_DECORATION_TOOL';tool.resIndex=37

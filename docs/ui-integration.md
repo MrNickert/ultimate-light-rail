@@ -18,6 +18,8 @@ The category adapter uses TF3's shared lazy state and construction catalogue hel
 
 The Light Rail button requests `light_rail` by category ID. The category adapter resolves its current index when opening it. No fixed Light Rail tab number is stored. Availability notifications are translated by category ID while the native notifications remain intact.
 
+The catalogue moves the Light Rail Depot from Rail buildings into Light Rail. The original tram depot stays in its native menu. Light Rail shows a copy of the native depot only if the dedicated depot definition is missing. Both hall entrances belong to one construction. Its five parameters use TF3's native **Configure** action. Layout determines which controls are visible.
+
 ## Tools
 
 The Light Rail catalogue has a separate **Tools** tab containing a clone of the
@@ -53,8 +55,8 @@ native carrier type.
 The implemented UI-only extension retains existing Line Manager controls and adds Light Rail
 filtering to the four native Statistics carrier overviews: lines, vehicles,
 stations and depots. Stations match their ULR construction, including empty
-stations. Depots use the shared native tram depot already present in the Light
-Rail catalogue, rather than a dedicated ULR depot type. This shared tram depot remains in both ULR and native Tram statistics filters. Finance is deferred.
+stations. The Light Rail depot filter recognises both the dedicated Light Rail
+Depot and the native tram depot. The native tram depot remains in both Light Rail and Tram statistics filters. Finance is deferred.
 Native search, capacity, visibility and sorting remain alongside the carrier
 filter; native line counts and bulk selection use the same carrier predicate.
 No separate manager or right-panel selectors are added. Developer focused tests

@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**GitHub release candidate 2.3.2 · mod revision 135 · Station APIs v1 and v2**
+**2.4.0 · mod revision 138 · Station APIs v1 and v2**
 
 Choose third rail or overhead wires for Light Rail Track and built-in configurable stations. Set the station and its connecting track separately.
 
@@ -37,7 +37,9 @@ Choose the setting before connecting track. TF3 can reject later changes in [Con
 
 ## Playing
 
-Open **Light Rail**, between Road and Rail. The tram depot, **Tram Track**, **Light Rail Track** and participating stations share one searchable catalogue.
+Open **Light Rail**, between Road and Rail. The **Light Rail Depot**, **Tram Track**, **Light Rail Track** and participating stations share one searchable catalogue.
+
+From 1940, choose **Tram**, **Light Rail** or **Combined** in the [depot settings](docs/installation.md#light-rail-depot). Both halls dispatch trams. The Light Rail hall requires rail-compatible trams.
 
 | Station | Surface and Elevated | Underground |
 | --- | --- | --- |
@@ -65,7 +67,7 @@ UI translations cover English, Dutch and Simplified Chinese (`zh_CN`).
 
 Each passenger terminal accommodates 35 waiting passengers per 20 m of platform length. Each cargo terminal has one unit of storage per metre. At 80 m that gives 140 passengers per passenger terminal and 80 cargo units per cargo terminal.
 
-ULR sets **1925** as the introduction year for bundled stations and the public light rail track. The tram depot retains its native availability dates.
+Bundled stations and the public light rail track are available from **1925**. The native tram depot keeps its own availability dates and remains in its original menu.
 
 Surface and Elevated offer one connection per open end for up to three tracks, up to two for four tracks and up to three for five or six tracks. Terminus and Through with Turnback support reversing without a visible turning loop. Use tram vehicles that fit the platform length. Overlong vehicles can block crossovers. Select terminals or add waypoints for a specific assignment. See [reconfiguring stations](docs/station-reconfiguration.md).
 
@@ -128,10 +130,13 @@ python scripts/test_native_layout.py
 & 'C:\Program Files\Teal\0.24.8\tl.exe' run tests/test_ui.lua
 & 'C:\Program Files\Teal\0.24.8\tl.exe' run tests/test_maintenance_migration.lua
 python scripts/check_ui.py
+python scripts/check_model_lods.py
 python scripts/package.py
 python scripts/package_contract_example.py
 python scripts/package_sdk.py
 ```
+
+Both CI jobs run the model level-of-detail check. To run it locally, use Teal 0.24.8 or Lua 5.4.
 
 Check that the revision pinned in `scripts/package.py` matches the Core manifest before packaging. These commands build the core, classic example and legacy v1 kit. Follow the [Creator Hub build guide](publication/landing/README.md) for the current kit and multi-track examples. The UI is part of the core. Native GUI adapters are generated from the installed game's sources; source hashes are included in the build manifest. [Architecture](docs/architecture.md) · [Credits](CREDITS.md).
 

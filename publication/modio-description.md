@@ -3,7 +3,7 @@
 
 ## Your city. Your light rail.
 
-Build your network at street level, above the city or underground. Ultimate Light Rail 2.0 lets you choose one to six tracks on configurable Ground and Elevated stations. Each underground level keeps two tracks.
+Build your network at street level, above the city or underground. Ultimate Light Rail lets you choose one to six tracks on configurable Ground and Elevated stations. Each underground level keeps two tracks.
 
 
 
@@ -17,7 +17,13 @@ Build your network at street level, above the city or underground. Ultimate Ligh
 
 - **One menu:** depot, Tram Track, Light Rail Track, Tools for fences and railway signals, bundled stations and compatible station packs. Filter ULR services separately in line management, vehicle management and statistics.
 
-**Available from 1925.** Stations and Tram Track follow the native modern tram track's introduction year. The native tram depot keeps its own availability dates.
+**Stations and track from 1925.** Stations and Tram Track follow the native modern tram track's introduction year. The native tram depot keeps its own availability dates.
+
+## Light Rail Depot
+
+From 1940, you can build a Light Rail Depot with a Tram hall, a Light Rail hall or both. Connect the Tram hall to a street with tram tracks and the Light Rail hall to Light Rail Track. Both halls dispatch trams. TF3 checks which trams can run on rail when you buy vehicles for the Light Rail hall.
+
+Choose up to two decorative sidings per hall, select overhead wires or third rail for the Light Rail hall and add an optional rear access road. Change the layout only when the depot is empty and disconnected.
 
 
 
@@ -66,7 +72,7 @@ The cover and API overview are illustrative promotional artwork. These two scree
 
 - Open **Light Rail** between Road and Rail on the construction bar.
 
-- Place a station, connect electric tram track and a tram depot.
+- Place a station, connect electric tram track and a compatible depot.
 
 - Create a line and assign tram vehicles that fit the platform length.
 

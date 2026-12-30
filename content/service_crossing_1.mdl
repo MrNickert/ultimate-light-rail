@@ -1,0 +1,8 @@
+function data()
+ local id={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}
+ return {version=2,metadata={},
+  boundingInfo={bbMin={10.74,-35.26,-.022},bbMax={49.16,1.26,.515}},
+  collider={type="BOX",params={halfExtents={0,0,0}},transf=id},
+  lods={{visibleFrom=0,visibleTo=2400,node={name="RootNode",transf=id,
+   children={{name="service_crossing_1",mesh="mrnickert_ultimate_metro::/service_crossing_1.msh",materials={"mrnickert_ultimate_metro::/materials/b2_asphalt_01.mtl","mrnickert_ultimate_metro::/materials/b2_safety_yellow.mtl"},transf=id}}}}}}
+end

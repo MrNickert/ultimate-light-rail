@@ -1,0 +1,16 @@
+function data()
+    local identity = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}
+    return {
+        version=2, metadata={},
+        boundingInfo={bbMin={-0.5,-0.5,0},bbMax={0.5,0.5,0.018}},
+        collider={type="BOX",params={halfExtents={0,0,0}},transf=identity},
+        lods={{visibleFrom=0,visibleTo=400,node={
+            name="Depot paint",transf=identity,children={{
+                name="Stripe",
+                mesh="::/infrastructure/shared/msh/cube_1x1_lod0.msh",
+                materials={"::/industries/sand_excavator/mat/plastic_yellow.mtl"},
+                transf={1,0,0,0, 0,1,0,0, 0,0,0.018,0, 0,0,0.009,1},
+            }},
+        }}},
+    }
+end

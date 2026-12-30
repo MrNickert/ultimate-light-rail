@@ -1,0 +1,1 @@
+Ultimate Light Rail 2.4.0 adds a configurable depot to the Light Rail menu. From 1940, you can build a Light Rail Depot with a Tram hall, a Light Rail hall or both. Connect the Tram hall to a street with tram tracks and the Light Rail hall to Light Rail Track. Both halls dispatch trams.

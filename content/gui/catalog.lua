@@ -31,6 +31,13 @@ local function passengerDefaults(params)
  end
  return rows
 end
+-- Depot track profiles are construction internals, including the engine's
+-- station aliases. They must not be offered as player upgrade targets.
+local privateTracks={}
+for _,stem in ipairs({"depot_rail","depot_third"})do
+ privateTracks[core..stem..".street_template"]=true
+ privateTracks["::/trainstation_mrnickert_ultimate_metro__/"..stem..".street_template"]=true
+end
 local function kind(def,category,menu)
  local name=def.resName or ""
  if name==core.."ulr_rail_fence.edge" then
@@ -48,18 +55,19 @@ local function kind(def,category,menu)
    end
   end
  end
+ if name==core.."depot.con" then return "ulrDepot" end
  if name:find("/depots/road/tram_depot/tram_depot.con",1,true) then return "depot" end
  if name==core.."lightrail_fenced.street_template" or name==core.."ulr_light_rail.street_template" then return "track" end
  if category=="ulr_stations" or category=="ulr_all" then return "station" end
 end
 function M.inject(menus)
- local buckets={depot={},track={},station={},tool={},signal={}}
- local seen={depot={},track={},station={},tool={},signal={}}
+ local buckets={depot={},ulrDepot={},track={},station={},tool={},signal={}}
+ local seen={depot={},ulrDepot={},track={},station={},tool={},signal={}}
  for menu,categories in pairs(menus) do
   for _,entry in ipairs(categories) do
    local kept={}
    for _,def in ipairs(entry[2]) do
-    local retired=def.resName==core.."ulr_double_rail_test.con"
+    local retired=privateTracks[def.resName] or def.resName==core.."ulr_double_rail_test.con"
      or def.resName==core.."ulr_n01.street_template" or def.resName==core.."ulr_n01.edge"
      or def.resName=="::/trainstation_mrnickert_ultimate_metro__/ulr_n01.street_template"
     local k=not retired and kind(def,entry[1].category,menu)or nil
@@ -105,6 +113,9 @@ function M.inject(menus)
  -- Keep the two ULR track choices adjacent, independent of native menu order.
  local trackOrder={[core.."ulr_light_rail.street_template"]=1,[core.."lightrail_fenced.street_template"]=2}
  table.sort(buckets.track,function(a,b)return trackOrder[a.resName]<trackOrder[b.resName]end)
+ -- Retain the native menu entries at source. Only use their ULR copies
+ -- if this catalogue did not supply the dedicated depot.
+ if #buckets.ulrDepot>0 then buckets.depot=buckets.ulrDepot end
  local all={}
  for _,k in ipairs({"depot","track","station"}) do
   for _,def in ipairs(buckets[k]) do all[#all+1]=def end
