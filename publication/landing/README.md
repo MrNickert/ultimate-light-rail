@@ -1,6 +1,6 @@
 # Ultimate Light Rail Creator Hub
 
-The [GitHub Pages site](https://mrnickert.github.io/ultimate-light-rail/landing/) introduces ULR for Transport Fever 3 and guides creators through Station API v1 and v2. ULR 2.0 adds configurable v1 stations and fixed v2 layouts.
+The [GitHub Pages site](https://mrnickert.github.io/ultimate-light-rail/landing/) introduces ULR for Transport Fever 3 and guides creators through Station API v1 and v2. ULR 2.5 adds freight tracks to fixed v2 layouts. Configurable v1 stations continue to serve passengers.
 
 ## Build locally
 
@@ -24,6 +24,9 @@ After building the site, run `node scripts/test_creator_hub.cjs`. This requires 
 
 For v2, select Underground (−1), Ground (0) and Elevated (+1) together.
 Check the combined plan, 3D view and Lua layers after editing each level.
+Select freight tracks on two levels and check the exported `cargoTracks`
+numbers against each level. Clear all freight selections and verify that
+the passenger-only export omits the field.
 Verify that both the fixed tracks archive and the developer kit include
 `fixed_tracks` and `mixed_tracks`, including the latter's `structure.mdl`.
 The explorer exports geometry. Creators supply models and connected access.

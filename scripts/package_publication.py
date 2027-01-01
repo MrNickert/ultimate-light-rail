@@ -3,12 +3,12 @@ from pathlib import Path
 import hashlib, json, re, struct, zipfile
 root=Path(__file__).resolve().parents[1]
 pub=root/'publication'
-CORE_VERSION='2.4.0'
+CORE_VERSION='2.5.0'
 # Creator Hub downloads are built and published separately.
 fields=json.loads((pub/'modio-fields.json').read_text(encoding='utf-8'))
 mod=json.loads((root/'mod.json').read_text(encoding='utf-8'))
 info=json.loads((root/'_metadata/modinfo.json').read_text(encoding='utf-8'))
-assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==138
+assert fields['modId']==mod['modId']=='mrnickert_ultimate_metro' and fields['revision']==mod['revision']==140
 assert fields['name']==info['name'] and fields['summary']==info['summary'] and len(info['summary'])<=100
 assert fields['version']==CORE_VERSION and info['url']==fields['homepage']
 assert fields['primaryFile']==f'ultimate-light-rail-{CORE_VERSION}.zip'
@@ -39,7 +39,7 @@ for name in names:
  with zipfile.ZipFile(root/'dist'/name) as z:
   assert z.testzip() is None
   if name==names[0]:
-   for file in ['mod.json','strings.json','credits.txt','_metadata/modinfo.json','_metadata/description.html',*[f'_metadata/{n}.png' for n in range(5)],'content/gui/native_construction.lua','content/gui/additive_line_filter.lua','content/gui/light_rail_line_filter.tga','content/passenger_crossing_util.lua','content/station_api_v1.lua','content/station_api_v2.lua','content/station_profile.lua']:
+   for file in ['mod.json','strings.json','credits.txt','_metadata/modinfo.json','_metadata/description.html',*[f'_metadata/{n}.png' for n in range(5)],'content/gui/native_construction.lua','content/gui/additive_line_filter.lua','content/gui/light_rail_line_filter.tga','content/passenger_crossing_util.lua','content/station_api_v1.lua','content/station_api_v2.lua','content/station_v2_double.street_template.lua','content/gui/ulr_builder/planner.lua','content/station_profile.lua']:
     assert z.read(mod['modId']+'/'+file)==(root/file).read_bytes(),'Rebuild the core package first: '+file
 checksums=''.join(hashlib.sha256((root/'dist'/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names)
 prefix=f'ultimate-light-rail-modio-upload-{CORE_VERSION}/'

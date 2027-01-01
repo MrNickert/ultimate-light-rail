@@ -44,7 +44,7 @@ Build an Underground Interchange with one to four layers. Choose a platform leng
 With Station API v1, supply platform and canopy modules on a 20 m grid. Players can choose one to six tracks on a single Ground or Elevated level. Core handles terminals, switches, access and pedestrian routes.
 
 
-With Station API v2, design a fixed building and connect its passenger paths. Choose one to six tracks independently on Ground and Elevated, and combine them with two-track underground levels. New configurable v1 stations and v2 layers with layout require Core revision 83.
+With Station API v2, design a fixed building and connect its passenger paths. Choose one to six tracks independently on Ground and Elevated, and combine them with two-track underground levels. Configurable v1 stations and v2 layers with layout require Core revision 83. From revision 140, use cargoTracks on any v2 level to select freight tracks. Remaining tracks serve passengers.
 
 
 **A stable dependency:** updates and extensions within the documented API v1 contract remain backward compatible. Breaking changes will introduce a new API version alongside v1. Existing conforming v1 station packs remain supported.

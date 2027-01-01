@@ -30,6 +30,18 @@
     return Object.fromEntries(Object.entries(data.profiles[key]).map(([k, i]) => [k, data[k][i]]));
   }
 
+  // The Core profile describes geometry. A service assignment always
+  // refers to a local, one-based track, even in a stacked construction.
+  const cargo = s => s.version===2 ? s.cargoTracks : [];
+  function cargoSetup(layers) {
+    if (!layers.some(s=>cargo(s).length)) return "";
+    const mixed = layers.some(s=>cargo(s).length<s.tracks);
+    return `-- Set revisionMin = 140 on the ULR Core dependency in mod.json.
+-- In the construction description, set cargoTypeSet.cargoClassesIncluded = {${mixed ? '"PASSENGERS", ' : ''}"UNIVERSAL"}.
+-- Supply a connected access.landings entry for every track, including cargo.
+`;
+  }
+
   function layerLua(s) {
     const profile = s.level < 0
         ? `platformWalkY = {${getProfile(s).tracks.map(track => track[1]).join(", ")}},`
@@ -40,7 +52,7 @@
     return `  {
     level = ${s.level}, center = {${s.x}, ${s.y}}, yaw = ${s.yaw},
     operation = "${s.operation}", platformLength = ${s.length},
-    ${profile}
+    ${profile}${cargo(s).length ? `\n    cargoTracks = {${cargo(s).join(", ")}},` : ""}
   },`;
   }
 
@@ -48,7 +60,7 @@
     if (s.version === 2) {
       return {"layout.lua": `-- Use as spec.layers in station.buildFixedStation(spec, capture, params).
 -- Supply spec.apiVersion = 2, models and connected access separately.
-local station = require "${core}station_api_v2.lua"
+${cargoSetup(layers)}local station = require "${core}station_api_v2.lua"
 local layers = {
 ${layers.map(layerLua).join("\n")}
 }
@@ -163,7 +175,8 @@ end
       art += text(mid,top+height+20*unit,visible.length===1 ? `${active.s.length} m platform` : "Visible levels");
     }
     const box = [left-48*unit,top-46*unit,width+96*unit,height+92*unit];
-    const summary = visible.map(({s,d})=>`${titles[s.level]} with ${s.tracks} tracks and ${d.platforms.length} platforms, ${d.ports.length} connection ports`);
+    const summary = visible.map(({s,d})=>`${titles[s.level]} with ${s.tracks} tracks and ${d.platforms.length} platforms, ${d.ports.length} connection ports`+
+      (cargo(s).length ? `, cargo on tracks ${cargo(s).join(", ")}` : ""));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" role="img" aria-label="${plan ? "Plan" : "Oblique view"} of ${summary.join(", ")}">${art}</svg>`;
   }
 
@@ -236,7 +249,11 @@ end
     d.tracks.forEach(([y,,,,,x],i) => {
       const labelX = crowded ? x + (i%2 ? 1 : -1)*16*unit : x;
       if (crowded) art += line([x,y],[labelX,y],"#112f41",2*unit);
-      art += badge(labelX,y,i+1,"#112f41");
+      if (cargo(s).includes(i+1)) {
+        const [u,v] = project(labelX,y);
+        art += `<rect x="${u-10*unit}" y="${v-10*unit}" width="${20*unit}" height="${20*unit}" rx="${2*unit}" fill="#9d3359" stroke="white" stroke-width="${unit*1.6}"/>` +
+          text(u,v,i+1,"white");
+      } else art += badge(labelX,y,i+1,"#112f41");
     });
     return art;
   }
@@ -255,13 +272,17 @@ end
     const sum = fn => layers.reduce((sum,layer)=>sum+fn(layer),0);
     return {
       bounds, tracks:sum(l=>l.s.tracks), platforms:sum(l=>l.d.platforms.length),
-      ports:sum(l=>l.d.ports.length), capacity:sum(l=>35*l.s.length/20*l.s.tracks)
+      ports:sum(l=>l.d.ports.length),
+      capacity:sum(({s})=>35*s.length/20*(s.tracks-cargo(s).length)),
+      cargoCapacity:sum(({s})=>s.length*cargo(s).length)
     };
   }
 
   function measurements(layers, stats) {
     const [l,b,r,u] = stats.bounds;
-    const summary = layers.length>1 ? `<p><strong>All levels · ${size(stats.bounds)}</strong> · ${stats.tracks} terminals · ${stats.platforms} platforms · ${stats.ports} ports · ${stats.capacity} waiting places</p>
+    const waiting = [stats.capacity && `${stats.capacity} waiting places`,
+      stats.cargoCapacity && `${stats.cargoCapacity} cargo units`].filter(Boolean).join(" · ");
+    const summary = layers.length>1 ? `<p><strong>All levels · ${size(stats.bounds)}</strong> · ${stats.tracks} terminals · ${stats.platforms} platforms · ${stats.ports} ports · ${waiting}</p>
       <p>Station bounds in metres, including hidden levels. X ${fmt(l)} to ${fmt(r)}, Y ${fmt(b)} to ${fmt(u)}.</p>` : "";
     // Core assigns terminal numbers independently of display and export order.
     return summary+layers.map(layer=>{
@@ -278,6 +299,11 @@ end
     const shift = s.version === 1 ? s.length/2 : 0;
     const [l,b,r,u] = d.bounds;
     const fixed = s.version===2;
+    const goods = cargo(s).length, passenger = s.tracks-goods;
+    const waiting = [
+      passenger && `${capacity} passengers per ${goods ? "passenger " : ""}terminal · ${capacity*passenger} total`,
+      goods && `${s.length} cargo units per cargo terminal · ${s.length*goods} total`
+    ].filter(Boolean).join(" / ");
     const station = fixed ? `
       <p>Centre (${s.x}, ${s.y}) m · Yaw ${s.yaw}° · Station bounds ${size(envelope(footprint))}.</p>
       <p>Footprint corners in station XY · ${footprint.map(p=>"("+pair(p)+")").join("  ")}</p>` : "";
@@ -287,10 +313,11 @@ end
       <p>Local metres. +X runs from start to end. X = 0 at the platform ${shift ? "start" : "midpoint"}.
       The local footprint spans X ${l+shift} to ${r+shift}, Y ${b} to ${u}. Allow extra space for architecture and access.</p>
       <p>Rail Z ${z} m &nbsp; · &nbsp; Platform Z ${floor} m &nbsp; · &nbsp; Wire Z ${wire} m</p>
-      <p><strong>Waiting capacity</strong> · ${capacity} passengers per terminal · ${capacity * d.tracks.length} total</p>
-      ${table("Terminals", ["Track",...(stacked ? ["Station terminal"] : []),"Stop X","Y","Direction","Platform","Side at +X",...(fixed ? ["Walk Y","Station stop XY","Station walk XY at X = 0"] : []),"Group"],
+      <p><strong>Waiting capacity</strong> · ${waiting}</p>
+      ${table("Terminals", ["Track",...(stacked ? ["Station terminal"] : []),...(fixed ? ["Service"] : []),"Stop X","Y","Direction","Platform","Side at +X",...(fixed ? ["Walk Y","Station stop XY","Station walk XY at X = 0"] : []),"Group"],
         d.tracks.map(([y,walk,p,g,dir,x],i) =>
-          [i+1, ...(stacked ? [offset+i+1] : []), x+shift, y, dir===0 ? "Both" : dir>0 ? "+X" : "−X", p, walk>y ? "Left" : "Right",
+          [i+1, ...(stacked ? [offset+i+1] : []), ...(fixed ? [cargo(s).includes(i+1) ? "Cargo" : "Passenger"] : []),
+            x+shift, y, dir===0 ? "Both" : dir>0 ? "+X" : "−X", p, walk>y ? "Left" : "Right",
             ...(fixed ? [walk,pair(world(x,y)),pair(world(0,walk))] : []), g]))}
       ${table("Platform bands", ["Platform","Min Y","Max Y","Tracks",...(fixed ? ["Station XY corners"] : [])],
         d.platforms.map(([lo,hi],i) => [i+1,lo,hi,d.tracks.flatMap((t,j) => t[2]===i+1 ? [j+1] : []).join(", "),
@@ -334,13 +361,13 @@ end
   }
 
   window.mountExplorer = function(root, version) {
-    const s = {version:version || 1, level:0, tracks:4, platforms:"standard", connections:1,
+    const s = {version:version || 1, level:0, tracks:4, cargoTracks:[], platforms:"standard", connections:1,
       operation:"through", length:80, view:"iso", angle:28, file:0, x:0, y:0, yaw:0, visible:true};
     // A single level can still switch placement. Adding levels creates
     // independent profiles, stored even if a layer leaves the export.
     const enabled = new Set([0]);
     const drafts = new Map();
-    const profileKeys = [...Object.keys(choices), "x", "y", "yaw", "visible"];
+    const profileKeys = [...Object.keys(choices), "cargoTracks", "x", "y", "yaw", "visible"];
     const snapshot = () => Object.fromEntries(profileKeys.map(k=>[k,s[k]]));
     const blank = snapshot();
     let active = 0;
@@ -369,6 +396,7 @@ end
       enabled.clear();
       enabled.add(level);
       Object.assign(s,{level,tracks:level<0 ? 2 : lastSurface.tracks,
+        cargoTracks:drafts.get(level)?.cargoTracks ?? [],
         platforms:level<0 ? "standard" : lastSurface.platforms,
         connections:level<0 ? 1 : lastSurface.connections,visible:true});
     }
@@ -396,6 +424,11 @@ end
           <span role="status"></span>
         </div>
         ${field("tracks","Tracks")}
+        <fieldset class="lx-cargo" hidden>
+          <legend class="lx-name"></legend>
+          <div>${tracks.map(n=>`<label><input type="checkbox" data-cargo-track="${n}">${n}</label>`).join("")}</div>
+          <small>Unchecked tracks serve passengers.</small>
+        </fieldset>
         ${field("platforms","Platform arrangement")}
         ${field("connections","Connections per open end")}
         ${field("operation","Operation")}
@@ -424,6 +457,7 @@ end
         </div>
         <div class="lx-legend">
           <span>Terminal</span><span>Platform</span><span>Port group</span><span>Switch reserve</span>
+          <span class="lx-goods-key" hidden>Cargo track</span>
         </div>
         <div class="lx-stats" aria-live="polite"></div>
       </div>
@@ -474,6 +508,8 @@ end
       select("[data-clip]").disabled = select("[data-save]").disabled = !valid;
       select(".lx-hint").textContent = s.version===1
         ? "Download each file separately. Set your mod ID and modules below. Add the Core dependency before testing both files in your mod."
+        : included().some(layer=>cargo(layer).length)
+        ? "Cargo requires ULR Core revision 140 or later. Connect every track landing to your entrances, including cargo tracks."
         : "This layer module needs your models, entrances and paths to every track. Connect it to your fixed station script and add the Core dependency.";
     }
 
@@ -492,6 +528,15 @@ end
       select(".lx-stack").hidden = select(".lx-transform").hidden = modular;
       const limit = modular ? kit.max : 6;
       s.tracks = Math.min(s.tracks,limit);
+      select(".lx-cargo").hidden = modular;
+      s.cargoTracks = cargo(s).filter(n=>n<=s.tracks);
+      select(".lx-cargo legend").textContent = `Cargo tracks · ${titles[s.level]}`;
+      for (const el of all("[data-cargo-track]")) {
+        const n = Number(el.dataset.cargoTrack);
+        el.parentElement.hidden = el.disabled = modular || n>s.tracks;
+        el.checked = s.cargoTracks.includes(n);
+        el.setAttribute("aria-label",`${titles[s.level]} track ${n} for cargo`);
+      }
       const island = !underground && s.tracks>1 && (!modular || kit.islands);
       if (!island) s.platforms="standard";
       const available = choices.connections.filter(n =>
@@ -539,8 +584,12 @@ end
       else {
         feedback.textContent = "";
         select(".lx-canvas").innerHTML = drawing(s,layers);
-        select(".lx-legend span:first-child").textContent = stacked ? "Track on level" : "Terminal";
-        select(".lx-legend span:last-child").hidden = !shown.some(l=>l.d.zones.length);
+        const focus = shown.find(l=>l.s.level===s.level) || shown[0];
+        const goods = cargo(focus.s).length;
+        select(".lx-goods-key").hidden = !goods;
+        select(".lx-legend span:first-child").hidden = goods===focus.s.tracks;
+        select(".lx-legend span:first-child").textContent = goods ? "Passenger track" : stacked ? "Track on level" : "Terminal";
+        select(".lx-legend span:nth-child(4)").hidden = !shown.some(l=>l.d.zones.length);
         select(".lx-legend span:nth-child(2)").hidden = shown.length>1;
       }
       const facts = {[stacked ? "All levels" : "Footprint"]:size(stats.bounds),"Platforms":stats.platforms,
@@ -551,6 +600,7 @@ end
         : underground
         ? "Level −1 has two tracks and two outside platforms. The exported layer uses platformWalkY to position the waiting lines."
         : "Positions are in station metres. Positive yaw rotates counterclockwise. Dimensions include every selected level.") +
+        (stats.cargoCapacity ? " Cargo needs Core revision 140 or later and a connected landing on every track." : "") +
         (s.tracks===1 && s.operation==="through" ? " A single through track is one-way." : "") +
         (s.operation==="throughTurnback" ? " Turnback enables reversals on a through layout." : "") +
         ` <a href="#api-v${s.version}">Read the v${s.version} guide →</a>`;
@@ -594,6 +644,12 @@ end
         }
       }
     });
+    for (const el of all("[data-cargo-track]")) {
+      el.onchange = () => {
+        s.cargoTracks = Array.from(all("[data-cargo-track]:checked"),box=>Number(box.dataset.cargoTrack));
+        render(false);
+      };
+    }
     for (const el of all("[data-layer-toggle]")) {
       el.onchange = () => {
         const n = Number(el.dataset.layerToggle);

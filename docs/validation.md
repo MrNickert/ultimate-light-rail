@@ -1,4 +1,10 @@
-# Validation status — 2.4.0 · revision 138
+# Validation status — 2.5.0 · revision 140
+
+## Revision 140 — Fixed v2 stations
+
+In-game acceptance is pending. Place a passenger-only v2 station with the field omitted, a freight station and a mixed station with freight on a shared platform. Check boarding, loading, unloading, street access, transfers and stop assignments after saving and reloading. Check the built-in Cargo and Combined stations as controls.
+
+Build Double from and towards a v2 station on level and elevated approaches. Check both rails, the snap indicator, the visible height at the join and a running tram separately. Compare the same connection on a standard ULR station. A working line alone does not establish a visually level join.
 
 ## Revision 138 — Model detail
 

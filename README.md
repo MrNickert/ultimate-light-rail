@@ -1,6 +1,6 @@
 # Ultimate Light Rail
 
-**2.4.0 · mod revision 138 · Station APIs v1 and v2**
+**2.5.0 · mod revision 140 · Station APIs v1 and v2**
 
 Choose third rail or overhead wires for Light Rail Track and built-in configurable stations. Set the station and its connecting track separately.
 
@@ -97,9 +97,9 @@ Use the yellow guides to connect pedestrian paths. Each access point has a 200 m
 
 ## Creating stations
 
-Station APIs v1 and v2 create passenger stations. Cargo and Combined are built-in Core choices. In v1, creators supply modules and players configure the station. The configurable v1 builder supports one to six tracks on one Surface or Elevated level. The separate [v1 multi-level profile](docs/multi-level-stations.md) uses two tracks per level. In v2, creators define a fixed building, entrances and passenger paths. Ground and Elevated each support one to six tracks independently, alongside two-track underground levels.
+Station API v1 creates modular passenger stations. Station API v2 supports fixed passenger, freight and mixed stations. In v1, creators supply modules and players configure the station. The configurable v1 builder supports one to six tracks on one Surface or Elevated level. The separate [v1 multi-level profile](docs/multi-level-stations.md) uses two tracks per level. In v2, creators define a fixed building, entrances and passenger paths. Ground and Elevated each support one to six tracks independently, alongside two-track underground levels.
 
-Set `revisionMin=83` for new v1 configurable stations and v2 layers with `layout`. Existing profiles retain their earlier requirements. The 2–4–4 example provides a starting point for connecting platforms across three levels.
+Set `revisionMin=83` for new v1 configurable stations and v2 layers with `layout`. To assign freight tracks on any v2 level, use [`cargoTracks`](docs/station-api-v2.md#freight-tracks) and set `revisionMin=140`. Existing profiles retain their earlier requirements. The 2–4–4 example provides a starting point for connecting platforms across three levels.
 
 - [Developer kit and Layout Explorer](https://mrnickert.github.io/ultimate-light-rail/landing/)
 - [Classic v1 developer kit](docs/developer-kit-readme.md)

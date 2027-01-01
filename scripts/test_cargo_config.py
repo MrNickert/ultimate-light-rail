@@ -10,6 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--game", type=Path, default=Path(r"C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3"))
 parser.add_argument("--teal", default=r"C:\Program Files\Teal\0.24.8\tl.exe")
 parser.add_argument("--baseline", type=Path, help="Optional trusted previous cargo_station.lua for nonvisual equivalence")
+parser.add_argument("--same-selector", action="store_true", help="Compare a current-selector release baseline, including models")
 args = parser.parse_args()
 with tempfile.TemporaryDirectory(prefix="ulr-config-") as temp:
     with zipfile.ZipFile(args.game / "base/content/scripts.zip") as archive:
@@ -19,6 +20,8 @@ with tempfile.TemporaryDirectory(prefix="ulr-config-") as temp:
         command = [args.teal, "run", f"tests/{suite}.lua", temp]
         if suite == "test_cargo_config" and args.baseline:
             command.append(str(args.baseline.resolve(strict=True)))
+            if args.same_selector:
+                command.append("same-selector")
         subprocess.run(command, cwd=root, check=True)
 
 for suffix in (".tga", "_preview.tga"):

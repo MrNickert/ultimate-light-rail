@@ -33,6 +33,8 @@ The core's release number, numeric mod revision and station API version have dif
 
 Use `revisionMin` to require the first core revision containing the features your add-on uses. The 1.0.0 developer kit requires revision 49. `revisionMax=-1` leaves later compatible core revisions available. When opting into a new v1 feature, increase the minimum revision only if that feature requires it. State the required minimum in your add-on documentation. The numeric level and v1 multi-level builder require Core revision 78. Set `revisionMin=83` for `buildConfigurableStation()` in v1 or `layer.layout` in v2. Original profiles keep their existing requirements.
 
+Set `revisionMin=140` for any v2 layer that declares [`cargoTracks`](station-api-v2.md#freight-tracks), even an empty array. Omitting the field keeps every track on that level in passenger service. Core does not automatically convert existing stations to freight. Keep each track’s service and terminal assignment stable for saved lines. Give a different service split a new construction resource ID and retain the original construction and script for existing saves.
+
 ## Scope of the promise
 
 Compatibility concerns documented API behaviour and model interfaces; it does not freeze every visual detail of the standard kit. Standard decorations and implementation details may receive fixes or improvements while preserving the v1 contract and reference profiles. Use explicit custom component models when a design needs its own fixed appearance.

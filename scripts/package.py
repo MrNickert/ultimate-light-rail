@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 CONTENT = {
     "content/station_menu.lua",
     "content/maintenance_migration.gs.lua",
@@ -81,6 +81,7 @@ CONTENT = {
     "content/surface_underpass_infill.mdl",
     "content/twin_terminus.script.lua",
     "content/lightrail_double.street_template.lua",
+    "content/station_v2_double.street_template.lua",
     "content/terminus_util.lua",
     "content/surface_station_util.lua",
     "content/surface_platform.mdl",
@@ -145,6 +146,7 @@ CONTENT.update({
     "content/cargo_light_rail_station.con.lua",
     "content/combi_light_rail_station.con.lua",
     "content/cargo_station.lua",
+    "content/cargo_terminal.lua",
     "content/cargo_platform.lua",
     "content/cargo_platform.mdl",
     "content/ui/cargo_light_rail_station.tga",
@@ -239,7 +241,7 @@ mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))
 info = json.loads((ROOT / "_metadata/modinfo.json").read_text(encoding="utf-8"))
 strings = json.loads((ROOT / "strings.json").read_text(encoding="utf-8"))
 assert mod["modId"] == "mrnickert_ultimate_metro"
-assert mod["revision"] == 138
+assert mod["revision"] == 140
 assert mod["severityRemove"] == "Critical"
 assert "runScript" not in mod and "postRunScript" not in mod
 assert len(info["name"]) <= 32 and len(info["summary"]) <= 100

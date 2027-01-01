@@ -1,10 +1,12 @@
-# Architecture — Ultimate Light Rail 2.4.0
+# Architecture — Ultimate Light Rail 2.5.0
 
 ## Runtime
 
 Bundled configurable stations opt into `station_power_row.lua`. Their update scripts apply `station_surface_power.lua` when `ulrPowerSupply` is 2. Underground Interchange applies the choice to each level before rotating and assembling the levels. Missing values retain overhead wires. The station approaches remain electric STREET connections. The free-track tools operate separately on ULR Light Rail Track. Neither Station API exposes this setting.
 
-The catalogue uses `configurable_light_rail_station.con.lua` for passenger stations. The legacy `light_rail_station.con.lua` remains available for existing stations. The Cargo and Combined resources use `cargo_station_config.lua` for settings and `cargo_station.lua` to adapt terminals on a fresh station layout. See [variable stations](variable-station-core.md) for the shared planner and service split. Both public Station APIs remain passenger-only.
+The catalogue uses `configurable_light_rail_station.con.lua` for passenger stations. The legacy `light_rail_station.con.lua` remains available for existing stations. The Cargo and Combined resources use `cargo_station_config.lua` for settings and `cargo_station.lua` to adapt terminals on a fresh station layout. See [variable stations](variable-station-core.md) for the shared planner and service split. Station API v1 serves passengers. The fixed v2 builder applies `cargo_terminal.lua` to selected terminals after assembling all levels, when the final lane indices are known. The catalogue stations use the same helper. Each freight terminal keeps its rail stop and gets its own storage lane.
+
+For fixed v2 approaches that used the native double tram template, Core selects `station_v2_double.street_template`. It retains the native tram profile and gives the parallel builder a recognisable port across creator mods. Single lanes and existing ULR approach profiles keep their resource IDs. This identification does not establish that TF3 renders every join flush.
 
 `station_surface_architecture.lua` adds visual models to the bundled Surface passenger result after layout generation. The catalogue enables canopies and the Terminus hall for new placements. The construction descriptor defaults both options to off for older saves with missing values. Passenger underpasses can request Compact access through a private build flag. Neither public API exposes these choices.
 

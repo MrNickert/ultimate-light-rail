@@ -1,6 +1,6 @@
 # Station API v2
 
-Station API v2 supports passenger stations only. Core introduced the built-in Cargo and Combined stations in revision 84. The API exposes no freight terminal or cargo track settings.
+Station API v2 supports fixed passenger, freight and mixed stations. Passenger service is the default. To assign freight tracks, use [`cargoTracks`](#freight-tracks) and require Core 2.5.0 or later (`revisionMin=140`).
 
 Station API v2 builds a fixed station from external architecture and standard Ultimate Light Rail track profiles. An asset mod supplies the building, level frames, entrances and passenger paths. The original profiles require platform walking lines. A Ground or Elevated layer with `layout` can derive them automatically. ULR creates the vehicle network, track visuals, turnback switches, terminal references, platform capacity and links to the public street network. Station API v1 remains the entry point for modular stations.
 
@@ -37,11 +37,33 @@ Choose `layout` independently for Ground (0) and Elevated (+1). Either or both c
 
 Coordinates are in metres. The track bundle is centred on `center` at the midpoint of the boarding length. Local X runs along the tracks. Local Y increases with track number. The local boarding interval is −L/2 to +L/2. A positive `yaw` rotates the layer counterclockwise in degrees. Platform floors sit 0.25 m above the track base.
 
-Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre towards the served track. To override them, supply one local Y per track strictly inside its 5 m platform band. Each island line must stay on the half nearest its own track. Provide a reachable landing for **each track**. A shared stair may use one landing node with authored paths branching to both track landings. Core creates one terminal per track with 35 waiting places per 20 m.
+Omit `platformWalkY` for default waiting lines 1.5 m from each platform centre towards the served track. To override them, supply one local Y per track strictly inside its 5 m platform band. Each island line must stay on the half nearest its own track. Provide a reachable landing for **each track**. A shared stair may use one landing node with authored paths branching to both track landings. Core creates one terminal per track. Passenger terminals have 35 waiting places per 20 m.
+
+### Freight tracks
+
+Add `cargoTracks` to a layer alongside `level` and `operation`. For example, this station receives freight on tracks 1 and 3. Tracks 2 and 4 serve passengers.
+
+```lua
+local layers = {{
+  level=0, center={0,0}, yaw=0, operation="throughTurnback", platformLength=80,
+  layout={tracks=4, platforms="island", connections=2},
+  cargoTracks={1,3},
+}}
+```
+
+In your construction description (`.con.lua`), set `description.cargoTypeSet.cargoClassesIncluded` to `{"PASSENGERS","UNIVERSAL"}` for the mixed example or `{"UNIVERSAL"}` if every level carries only freight. When adapting the passenger example, set `configureHudIconsScript.params.cargo=true` for the native cargo HUD. Keep the service split in the layer definitions.
+
+- Number tracks from 1 independently on each level, including the original two-track and underground profiles. Use a dense array of distinct integers within the level’s track count. Array order does not change terminal order.
+- List every track for a freight-only level. Omit the field for passenger service. An empty array also selects no freight tracks and still requires revision 140.
+- Keep a reachable landing for every track, including freight. Supply the platform models and keep the loading areas clear. Core creates a separate storage lane with one unit per metre, so each freight track in the example holds 80 units. A track serves one service type at a time.
+- Pass the same layers to both entry points. `describeLayout()` validates the selection and returns the usual geometry. Read service assignments from your input. `buildFixedStation()` applies them after joining the levels.
+- Use a new construction ID for a different service split. Check line stops, freight transfers and passenger access in TF3, then save and reload.
+
+Core automatically identifies eligible double tram approaches with a dedicated v2 template. Use the returned connection positions and leave the approach resources to Core.
 
 ### Combine levels in one building
 
-In the v2 Layout Explorer, select any combination of −1, 0 and +1. Set each level’s centre, yaw, operation and length, then choose the track and platform arrangement for each Ground or Elevated level. Check the combined plan and 3D view before copying the Lua `layers` table. The explorer supplies geometry only. Add your own models and connect every track landing to the shared access network, including routes between levels.
+In the v2 Layout Explorer, select any combination of −1, 0 and +1. Set each level’s centre, yaw, operation and length, then choose the track and platform arrangement for each Ground or Elevated level. Check the combined plan and 3D view before copying the Lua `layers` table. Select any freight tracks on each level before exporting. The explorer supplies the layer definitions. Add your own models and connect every track landing to the shared access network, including routes between levels.
 
 The mixed tracks example in `examples/mixed_tracks/` combines three parallel 80 m termini. Its 2–4–4 label describes two underground tracks, four at ground level and four elevated. Terminal positions follow Core order, so Ground comes first, then Elevated, then Underground. Use this example as a starting point for connecting all ten boarding positions to one entrance. Adapt the building and passenger paths together when moving a level.
 
@@ -92,6 +114,7 @@ An interchange uses one entry per logical level. The levels may use different le
 | `apiVersion` | The number `2`. |
 | `models` | Nonempty array of `{id, position = {x,y,z}, yaw}`. Use mod-qualified `.mdl` IDs. Models are placed once and should contain no transport providers, terminal data or pedestrian lanes. |
 | `layers` | Nonempty array of `{level, center = {x,y}, yaw, operation, platformLength, platformWalkY = {track1Y, track2Y}}`. On each layer using a [Ground or Elevated layout](#fixed-layouts-with-one-to-six-tracks), add `layout` and omit or adapt `platformWalkY`. |
+| `layers[].cargoTracks` | Optional array of one-based track numbers local to this level. Requires Core revision 140. See [freight tracks](#freight-tracks). |
 | `access.nodes` | Map of named points in construction coordinates, `id = {x,y,z}`. Add points at real landings and changes of direction. |
 | `access.landings` | Map of named platform joins, `id = {level, track, along}`. The signed `along` runs from −L/2 to +L/2. ULR inserts a matching point into the platform walking lane. Each track needs a reachable landing. |
 | `access.paths` | Array of `{kind = "walk" or "stairs", via = {nodeId, ...}}`. Paths are bidirectional. Both regular nodes and platform landing IDs are valid references. Supply horizontal run for every segment, including stairs. |

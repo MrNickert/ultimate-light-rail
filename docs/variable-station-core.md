@@ -6,7 +6,7 @@ Surface and Elevated support one to six tracks for Passenger and Cargo, and two 
 
 `cargo_station_config.lua` reuses the standard station rows. Combined reads the numeric value of `ulrCombiTracks` as the total. Only the matching `ulrCargoTracksN` row appears, with choices from one to N−1. Two tracks fix the cargo count at one. Combined Through forces Turnback to provide bidirectional access.
 
-`cargo_station.lua` calls `station_config_util.lua` and adapts the fresh result. Cargo uses every terminal. Combined assigns the selected number of highest-numbered terminals to cargo, leaving the lower-numbered terminals for passengers. Each freight terminal has a native `CARGO` lane in 10 m segments, capacity equal to platform length in metres and a `UNIVERSAL` transfer rule with load speed modifier 1. Its vehicle edges exclude approaches. `cargo_platform.lua` applies the freight finish. These internal settings are outside both public Station APIs.
+`cargo_station.lua` calls `station_config_util.lua` and adapts the fresh result. Cargo uses every terminal. Combined assigns the selected number of highest-numbered terminals to cargo, leaving the lower-numbered terminals for passengers. Each freight terminal has a native `CARGO` lane in 10 m segments, capacity equal to platform length in metres and a `UNIVERSAL` transfer rule with load speed modifier 1. Its vehicle edges exclude approaches. `cargo_platform.lua` applies the freight finish. These catalogue controls are internal. [Station API v2](station-api-v2.md#freight-tracks) uses the same terminal helper with an explicit track selection per level. The creator supplies the freight platform models.
 
 ## Compatibility
 
