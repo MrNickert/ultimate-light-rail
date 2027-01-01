@@ -1,8 +1,8 @@
-# Ultimate Light Rail 2.4.0 — publication package
+# Ultimate Light Rail 2.5.0 — publication package
 
-Ultimate Light Rail 2.4.0 targets mod revision 138. The configurable Light Rail Depot joins the Light Rail menu from 1940. Station APIs v1 and v2 remain unchanged. Packaging does not publish the mod.
+Ultimate Light Rail 2.5.0 targets mod revision 140. Station API v2 now supports passenger, freight and mixed stations. Creators can select freight tracks independently on each level. Every other track continues to serve passengers. Station API v1 is unchanged. Packaging does not publish the mod.
 
-The upload bundle contains only the 2.4.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check.
+The upload bundle contains only the 2.5.0 core. The [Creator Hub](landing/README.md) builds its own SDK and example downloads. Legacy URLs are retained separately. Remote availability still requires a check.
 
 ## Visual direction and gallery
 
@@ -29,7 +29,7 @@ Script Mod, Tram, Road Station, Road Construction, Depot. These labels were pres
 
 ## Validation
 
-The owner tested revision 137 and confirmed the Light Rail hall purchase list. Mod Hub showed 22 warnings. Revision 138 addresses four model detail warnings and awaits revalidation. See the [validation record](../docs/validation.md) for scope and open issues.
+The owner tested revision 137 and confirmed the Light Rail hall purchase list. Mod Hub showed 22 warnings. Revision 138 addressed four model detail warnings. Repeat Mod Hub validation for revision 140. See the [validation record](../docs/validation.md) for scope and open issues.
 
 - **Connected stations.** TF3 can reject Configure changes after track is connected. Select Power supply before connecting track.
 - **Parallel connections.** Check both tracks after Double placement and verify vehicle routing separately. This release does not resolve the parallel connection issue.
@@ -38,7 +38,7 @@ The owner tested revision 137 and confirmed the Light Rail hall purchase list. M
 
 ### Earlier validation records
 
-The following checks and open questions refer to previous builds. They do not establish validation of revision 138.
+The following checks and open questions refer to previous builds. They do not establish validation of revision 140.
 
 The owner tested the 4 m profile on revision 93 before packaging revision 94. The curved bridge decks appeared continuous. The owner also tested a level crossing and switches and confirmed that the native upgrade tool converted older track. These observations cover the layouts tested. Check mast support on other bridge types and run Mod Hub validation on the final package.
 
@@ -86,13 +86,13 @@ The [Pages workflow](../.github/workflows/pages.yml) publishes the Creator Hub a
 
 Publication requires owner approval. Keep the existing mod.io listing linked when staging an update.
 
-1. Check that the source manifest, packaging checks, staging script and publication fields target revision 138. Keep the fallback in a separate directory. Build UI and artwork, then the 2.4.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
-2. Compare the staged runtime with the clean 2.4.0 / revision 138 release core. Verify that the archive, publication fields and staging script all target revision 138 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core. Keep local diagnostic resources out of the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
+1. Check that the source manifest, packaging checks, staging script and publication fields target revision 140. Keep the fallback in a separate directory. Build UI and artwork, then the 2.5.0 core and core-only publication bundle with the scripts under `scripts/`. Do not include developer-kit or example ZIPs in this bundle.
+2. Compare the staged runtime with the clean 2.5.0 / revision 140 release core. Verify that the archive, publication fields and staging script all target revision 140 before using `Apply-Staging-Update.ps1`. Preserve the existing listing metadata and linkage while replacing runtime files with the clean core. Keep local diagnostic resources out of the upload. Before updating a prototype staging copy, remove its temporary stations from any test save you want to keep. The updater backs up and removes obsolete prototype resources.
 3. Refresh the Mod Hub. Check the cover, selected gallery, concise description and five tags. Check the three entrance footprints and the yellow pedestrian guides. Record the new validation result. Revision 89 had zero errors and five base-game texture warnings.
 4. Load the staged core. Check Third Rail and Overhead Wires on Light Rail Track, including side selection, 110 and 100 km/h limits and fence retention. Check Power supply on Passenger, Cargo, Combined and Underground Interchange stations. Separate SDK/example validation is outside this core upload preparation.
 5. Merge the reviewed release PR into `main`. Check the [GitHub release workflow](#github-releases) and verify that the release links to the expected commit and offers the Core ZIP and its checksum.
-6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.4.0-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
+6. Nick runs final Mod Hub validation and uploads the staged core through Mod Hub. Confirm the dialog says it will update the existing listing. Use `ulr-2.5.0-changelog.txt` for the single changelog field. Leave Update Metadata off if keeping the current listing copy and artwork. The web description is available separately.
 
-7. The in-game uploader reads the integer revision in `mod.json` and offers a changelog field. It exposes no setting for the separate mod.io file version. Put `2.4.0` in the changelog. The mod.io Version column may still show `1.0`.
+7. The in-game uploader reads the integer revision in `mod.json` and offers a changelog field. It exposes no setting for the separate mod.io file version. Put `2.5.0` in the changelog. The mod.io Version column may still show `1.0`.
 
 The developer kit is documentation and source; it is not a directly installable mod. The example is an optional add-on requiring the core. Updates within the documented API v1 contract remain backward compatible; breaking changes use a new API version alongside v1.

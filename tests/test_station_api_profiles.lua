@@ -158,6 +158,11 @@ local function checkFixed(layer,expected)
  assert(doors==1,"v2 must expose only the authored entrance")
  local layout=layer.layout
  local n=layout.tracks
+ local template=layer.operation=="terminus" and "lightrail_double" or
+    n==1 and layer.operation=="through" and "lightrail_single_station" or "station_v2_double"
+ for _,edge in ipairs(r.edgeLists) do
+  assert(edge.params.type=="mrnickert_ultimate_metro::/"..template..".street_template",edge.params.type)
+ end
  local stops=inspect(r,n,layer.level,layer.platformLength,layout.connections or 1,layer.operation)
  assert(#description.tracks==n and #description.approaches==#r.edgeLists)
  assert(#description.platforms==math.floor((n+(layout.platforms=="island" and 1 or 2))/2))
@@ -534,6 +539,86 @@ local explicit=copy(layer);explicit.platformWalkY={-12,-1,1,12}
 checkFixed(explicit,ys(4,false))
 explicit.platformWalkY={-12,1,-1,12}
 reject(v2.describeLayout,{explicit})
+-- Exercise the exported final lane references after merges and rotation.
+local function cargoProfile(...)
+ local spec=fixed(...)
+ local passenger=v2.buildFixedStation(spec)
+ for _,layer in ipairs(spec.layers) do layer.cargoTracks={} end
+ same(passenger,v2.buildFixedStation(spec))
+ local function selectTracks(all)
+  local expected={}
+  for _,layer in ipairs(spec.layers) do
+   local tracks=layer.layout and layer.layout.tracks or 2
+   layer.cargoTracks={}
+   for i=tracks,1,-1 do
+    if all or i%2==1 then table.insert(layer.cargoTracks,i) end
+   end
+   expected[layer.level]=layer
+  end
+  local original=copy(spec)
+  local result=v2.buildFixedStation(spec)
+  same(spec,original)
+  same(result.edgeLists,passenger.edgeLists)
+  same(result.snapPoint,passenger.snapPoint)
+  local sub=result.subconstructions[1]
+  local base=passenger.subconstructions[1]
+  same(sub.models,base.models)
+  local n,index=0,0
+  for _,level in ipairs({0,1,-1,-2,-3,-4}) do
+   local layer=expected[level]
+   if layer then
+    local len=layer.platformLength
+    local tracks=layer.layout and layer.layout.tracks or 2
+    for i=1,tracks do
+     n=n+1
+     local t=sub.station.terminals[n]
+     local old=base.station.terminals[n]
+     same(t.vehicleNode,old.vehicleNode)
+     if all or i%2==1 then
+      index=index+1
+      assert(t.cargo and not t.passengers and t.capacity==len)
+      assert(#t.personEdges==len/10 and #t.personNodes==len/5)
+      local rail=sub.laneLists[t.vehicleNode[1]+1]
+      local stop=rail.nodes[t.vehicleNode[2]+1][1]
+      local storage=sub.laneLists[t.personEdges[1][1]+1]
+      same(storage.transportModes,{"CARGO"})
+      assert(not storage.linkable and #storage.nodes==len/5)
+      local side=layer.layout and layer.layout.platforms=="island"
+      local shared=layer.layout and ((side and (i<tracks or i%2==0)) or (not side and i>1 and (i<tracks or i%2==1)))
+      local offset=shared and 2.5 or 4
+      for j,r in ipairs(t.personNodes) do
+       assert(r[1]==t.personEdges[1][1] and r[2]==j-1)
+       local node=storage.nodes[j]
+       local p=node[1]
+       local a=math.rad(layer.yaw)
+       local y=(p[2]-stop[2])*math.cos(a)-(p[1]-stop[1])*math.sin(a)
+       assert(math.abs(math.abs(y)-offset)<1e-5 and math.abs(node[3]-(shared and 1.9 or 4))<1e-6,
+        tracks.." "..i.." "..tostring(side).." "..y.." "..node[3])
+       assert(math.abs(p[3]-stop[3]-(level<0 and .35 or .25))<1e-6)
+      end
+      for j,r in ipairs(t.personEdges) do assert(r[1]==t.personEdges[1][1] and r[2]==j-1) end
+      local span=0
+      for _,r in ipairs(t.vehicleEdges) do
+       assert(r[1]==t.vehicleNode[1])
+       local u,v=rail.nodes[2*r[2]+1][1],rail.nodes[2*r[2]+2][1]
+       span=span+math.sqrt((u[1]-v[1])^2+(u[2]-v[2])^2)
+      end
+      assert(math.abs(span-len)<1e-5,span)
+      same(t.cargoTransferSpeeds,{{cargoTypeSet={cargoClassesIncluded={"UNIVERSAL"}},loadSpeedModifier=1,length=len}})
+     else same(t,old) end
+    end
+   end
+  end
+  assert(#sub.laneLists==#base.laneLists+index)
+  for _,layer in ipairs(spec.layers) do table.sort(layer.cargoTracks) end
+  same(result,v2.buildFixedStation(spec))
+ end
+ selectTracks(false)
+ selectTracks(true)
+end
+cargoProfile({level=-3,center={0,42},yaw=33,operation="through",platformLength=80,platformWalkY={-4.01,8.99}},
+ {level=1,center={15,7},yaw=90,operation="throughTurnback",platformLength=100,layout={tracks=4,platforms="island",connections=2}},
+ {level=0,center={0,0},yaw=180,operation="terminus",platformLength=120,layout={tracks=3,platforms="standard",connections=1}})
 local cases=0
 for level=0,1 do
  for n=1,6 do
@@ -547,7 +632,11 @@ for level=0,1 do
      local spec={level=level,center={7,-9},yaw=({0,90,35,-90})[cases%4+1],operation=operation,platformLength=length,
       layout={tracks=n,connections=connections,platforms=island and "island" or "standard"}}
      checkFixed(spec,expected)
+     cargoProfile(copy(spec))
      local r=modular(level,n,island,connections,operation,index)
+     for _,edge in ipairs(r.edgeLists) do
+      assert(edge.params.type~="mrnickert_ultimate_metro::/station_v2_double.street_template")
+     end
      streetAccess(r.subconstructions[1],n,island,length,level==1,operation=="terminus",false,false)
      local stops=inspect(r,n,level,length,connections,operation)
      for i,y in ipairs(expected) do point(stops[i],{length/2,y,level*12}) end

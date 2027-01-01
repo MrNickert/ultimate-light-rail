@@ -67,6 +67,7 @@ return function()
     local edge=result.edgeLists[approachIndex]
     local index=edge.snapNodes[1]+1
     same(edge.freeNodes,edge.snapNodes)
+    assert(edge.params.type=="mrnickert_ultimate_metro::/"..(terminus and "lightrail_double" or "station_v2_double")..".street_template")
     assert(edge.maxNodeSnapAngle==0 and edge.params.tramTrackType=="ELECTRIC")
     assert(edge.edgeType==(layer.level<0 and "TUNNEL" or layer.level==1 and "BRIDGE" or nil))
     assert(key(edge.edges[index][1])==key(port.position))
@@ -203,6 +204,18 @@ return function()
  same(approaches[2].approaches[2].position,{0,120,12})
  assert(#old.buildInterchange({apiVersion=1,layers={{level=-1},{level=0},{level=1}}}).subconstructions[1].station.terminals==6)
  for level,z in pairs({[-4]=-72,[-3]=-54,[-2]=-36,[-1]=-18,[0]=0,[1]=12}) do
+  for _,operation in ipairs({"through","throughTurnback","terminus"}) do
+   local spec=copy(single)
+   spec.layers[1].level=level
+   spec.layers[1].operation=operation
+   for _,landing in pairs(spec.access.landings) do landing.level=level end
+   local result=checkStation(spec)
+   for _,edge in ipairs(result.edgeLists) do
+    for _,node in ipairs(edge.edges) do
+     assert(node[1][3]==z and node[2][3]==0)
+    end
+   end
+  end
   for length=40,120,20 do
    local layer=copy(single.layers[1])
    layer.level=level
@@ -212,6 +225,12 @@ return function()
    same(description.tracks[1].start,{-length/2,-2.5,z})
    same(description.tracks[2].finish,{length/2,2.5,z})
   end
+ end
+ for _,bad in ipairs({true,false,1,"1",{0},{3},{1,1},{1.5},{"1"},{-1},{[2]=1},{track=1},{math.huge}}) do
+  invalid(single,function(s)s.layers[1].cargoTracks=bad end,"layers[1].cargoTracks")
+  local layer=copy(single.layers[1])
+  layer.cargoTracks=bad
+  assert(not pcall(api.describeLayout,{layer}))
  end
  invalid(single,function(s)s.apiVersion=1 end,"apiVersion must be 2")
  invalid(single,function(s)s.models[1].id="hall.mdl" end,"mod-qualified")

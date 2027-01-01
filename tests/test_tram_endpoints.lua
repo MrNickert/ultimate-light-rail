@@ -9,12 +9,12 @@ return function(planner,shared,world,prototype,copy,equal)
  local root="mrnickert_ultimate_metro::/"
  local native="::/infrastructure/street/tram/tram_new.street_template"
  local profile,tram,ownerFile
- local function selectProfile(name,file)
+ local function selectProfile(name,file,qualified)
   local env=setmetatable({},{__index=_G})
   assert(loadfile("content/"..name..".street_template.lua","t",env))()
   tram=env.data()
   tram.roadType=api.type.enum.RoadType.STREET
-  profile=file and native or root..name..".street_template"
+  profile=qualified or file and native or root..name..".street_template"
   ownerFile=file
  end
  local getTemplate=api.res.streetTemplateRep.get
@@ -65,7 +65,7 @@ return function(planner,shared,world,prototype,copy,equal)
   end
   return c
  end
- local function scenario(direction,preview,kind)
+ local function scenario(direction,preview,kind,height)
   clear()
   if ownerFile then world[420]={construction={fileName=ownerFile}}end
   local function at(x,y)
@@ -73,12 +73,14 @@ return function(planner,shared,world,prototype,copy,equal)
     -- Normal to a measured 2.5 m offset, with millimetre precision.
     return{x=direction*(.988*x-.1548*y),y=direction*(.1548*x+.988*y),z=.877}
    end
-   return{x=x*direction,y=y*direction,z=1.25}
+   return{x=x*direction,y=y*direction,z=height or 1.25}
   end
   local side=kind=="wrong-side" and -2.5 or 2.5
-  node(10,at(-60,side));node(11,at(0,side))
-  local street=edge(10,11,at(-60,side),at(0,side),true)
-  if direction<0 then street=edge(11,10,at(0,side),at(-60,side),true)end
+  local join=height and -10 or -60
+  node(10,at(join,side));node(11,at(0,side))
+  local street=edge(10,11,at(join,side),at(0,side),true)
+  if direction<0 then street=edge(11,10,at(0,side),at(join,side),true)end
+  if kind=="foreign-v2" then street.roadTemplate="other_mod::/station_v2_double.street_template" end
   if kind=="foreign" then street.roadTemplate=native end
   if kind=="other-mod" then street.roadTemplate="other_mod::/lightrail_double.street_template" end
   if kind=="single" then street.roadTemplate=root.."station_power_single.street_template" end
@@ -87,6 +89,10 @@ return function(planner,shared,world,prototype,copy,equal)
   if kind=="unknown-owner" then world[420].construction.fileName=root.."nonstation.con" end
   if kind=="stale-owner" then world[420]=nil end
   if kind=="one-lane" then street.laneConfigs[2]=nil end
+  if kind=="within" or kind=="beyond" then
+   world[11].node.position.z=height+(kind=="within" and .049 or .051)
+   street["position"..(direction<0 and 0 or 1)].z=world[11].node.position.z
+  end
   if kind=="elevation" then world[11].node.position.z=2 end
   if kind=="crossing" then
    world[10].node.position=at(0,-60)
@@ -142,7 +148,20 @@ return function(planner,shared,world,prototype,copy,equal)
   end
   local before,originalWorld=copy(raw),copy(world)
   local drawn=planner.collectDrawnSegments(raw,api.type.enum.RoadType.TRACK)
-  local proposal,stats=planner.makeProposal(drawn,{-5},nil,false,opts)
+  local joins={}
+  local function logger(text)
+   if string.find(text,"  join node ",1,true) then joins[#joins+1]=text end
+  end
+  local proposal,stats=planner.makeProposal(drawn,{-5},height and logger or nil,false,opts)
+  assert(#joins<=2)
+  if preview then assert(#joins==0) end
+  if height and not preview and kind=="continuation" then
+   assert(#joins==1 and joins[1]:find("join node 11 port 201 "..root.."station_v2_double.street_template primary 101 mate=shared",1,true),tostring(joins[1]))
+   assert(joins[1]:find("portT=",1,true) and joins[1]:find("railT=",1,true) and #joins[1]<400)
+   local streetZ,railZ=joins[1]:match("profileZ=([%d%.]+)/([%d%.]+)$")
+   assert(tonumber(streetZ)==0 and math.abs(tonumber(railZ)-.53)<1e-6,joins[1])
+   assert(joins[1]:find(string.format("centreZ=%.3f portZ=%.3f railZ=%.3f lateral=2.500",height,height,height),1,true),joins[1])
+  end
   equal(raw,before,"live primary");equal(world,originalWorld,"existing network")
   local label=profile.." "..kind.." "..(preview and "preview" or "applied").." direction="..direction
   if kind=="free" then
@@ -155,7 +174,7 @@ return function(planner,shared,world,prototype,copy,equal)
    for i=2,#sp.edgesToAdd do
     assert(sp.edgesToAdd[i-1].comp.node1==sp.edgesToAdd[i].comp.node0,label.." disconnected parallel")
    end
-  elseif target or kind=="continuation" then
+  elseif target or kind=="continuation" or kind=="within" then
    assert(#stats.problems==0,label.." refused")
    local sp=proposal.streetProposal
    assert(#sp.edgesToAdd==1 and #sp.nodesToAdd==0,label.." created a detached mate")
@@ -195,6 +214,20 @@ return function(planner,shared,world,prototype,copy,equal)
      scenario(direction,preview,kind)
     end
    end
+   -- Exercise a v2 creator's ten-metre approach. The native profile used
+   -- by old saves remains protected unless a known Core owner is present.
+   local external="mrnickert_metropolitan_exchange::/mx_station.con"
+   selectProfile("station_v2_double",external,root.."station_v2_double.street_template")
+   for _,height in ipairs({-72,-54,-36,-18,0,12}) do
+    for _,kind in ipairs({"continuation","free","both","foreign-v2","occupied","one-lane",
+                          "within","beyond","bad-angle","ambiguous","wrong-side","crossing"}) do
+     scenario(direction,preview,kind,height)
+    end
+   end
+   selectProfile("station_v2_double",external)
+   scenario(direction,preview,"foreign",12)
+   selectProfile("station_v2_double")
+   scenario(direction,preview,"foreign",12)
    -- The through port without a fence uses the native two-lane tram profile.
    -- The same profile on a loose road or a foreign station must not opt in.
    for _,suffix in ipairs({".con",".con.lua"})do

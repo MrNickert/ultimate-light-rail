@@ -77,7 +77,7 @@ local function normalizeLayers(layers)
  local byLevel={}
  for i,spec in ipairs(layers) do
   local label="layers["..i.."]"
-  fields(spec,{level=true,center=true,yaw=true,operation=true,platformLength=true,platformWalkY=true,layout=true},label)
+  fields(spec,{level=true,center=true,yaw=true,operation=true,platformLength=true,platformWalkY=true,layout=true,cargoTracks=true},label)
   local level,length=spec.level,spec.platformLength
   check(finite(level) and levels.trackZ(level),label..".level must be -4, -3, -2, -1, 0 or 1")
   check(not byLevel[level],"duplicate level "..level)
@@ -95,9 +95,19 @@ local function normalizeLayers(layers)
    check(walkY[1]>-9 and walkY[1]<-4 and walkY[2]>4 and walkY[2]<9,
     label..".platformWalkY must place track 1 within (-9,-4) and track 2 within (4,9)")
   end
+  local cargo={}
+  if spec.cargoTracks~=nil then
+   array(spec.cargoTracks,label..".cargoTracks")
+   for j,index in ipairs(spec.cargoTracks) do
+    local field=label..".cargoTracks["..j.."]"
+    check(finite(index) and index%1==0 and walkY[index],field.." needs a valid track on this level")
+    check(not cargo[index],field.." duplicates a cargo track")
+    cargo[index]=true
+   end
+  end
   local z=levels.trackZ(level)
   byLevel[level]={c,s,x=center[1],y=center[2],level=level,length=length,data=data,
-   operation=spec.operation,trackZ=z,platformZ=z+(level<0 and 0.35 or 0.25),walkY=walkY}
+   operation=spec.operation,trackZ=z,platformZ=z+(level<0 and 0.35 or 0.25),walkY=walkY,cargo=cargo}
  end
  local sorted={}
  for _,level in ipairs(levelOrder) do if byLevel[level] then sorted[#sorted+1]=byLevel[level] end end
@@ -327,6 +337,14 @@ local function buildLevel(layer,waiting)
  local lanes,edges=trackLayout(layer)
  local vehicleCount=#lanes
  local models,terminals=prepareTracks(layer,lanes,edges),{}
+ -- Give the native double tram approach a distinct resource ID so the
+ -- parallel builder recognises a V2 port regardless of the creator's mod.
+ -- Existing ULR profiles (including single lanes) keep their own IDs.
+ for _,edge in ipairs(edges) do
+  if edge.params.type==nativeTram then
+   edge.params.type=root.."station_v2_double.street_template"
+  end
+ end
  for side=1,#layer.walkY do
   local group=waiting[platformKey(layer.level,side)]
   local along={[-layer.length/2]=true,[0]=true,[layer.length/2]=true}
@@ -464,6 +482,20 @@ function api.buildFixedStation(spec,capture,params)
   local level=buildLevel(layers[i],waiting)
   interchange.appendLevel(result,level)
   interchange.append(sub.terrainAlignmentLists,level.subconstructions[1].terrainAlignmentLists)
+ end
+ -- Only now are lane indices final. Traverse in canonical order, independent
+ -- of the order in which the creator selected cargo tracks.
+ local terminalIndex=0
+ for _,layer in ipairs(layers) do
+  local plan=layer.data and layer.data.plan
+  for i=1,#layer.walkY do
+   terminalIndex=terminalIndex+1
+   if layer.cargo[i] then
+    local shared=plan and #plan.platforms[plan.tracks[i].platform].tracks==2
+    local cargoTerminal=require "mrnickert_ultimate_metro::/cargo_terminal.lua"
+    cargoTerminal(sub,sub.station.terminals[terminalIndex],layer.length,false,shared and 2.5 or 4)
+   end
+  end
  end
  interchange.append(sub.models,authored)
  interchange.append(sub.laneLists,paths)

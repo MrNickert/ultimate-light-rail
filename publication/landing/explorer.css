@@ -102,6 +102,25 @@
 .ulr-explorer .lx-sidebar {padding:23px;display:grid;gap:14px;border-right:1px solid var(--lx-line)}
 .ulr-explorer .lx-title {font-size:1.22rem;letter-spacing:-.03em;font-weight:700}
 .ulr-explorer .lx-name {font-size:.875rem;font-weight:600;margin-bottom:5px}
+.ulr-explorer .lx-cargo {border:0;min-width:0;margin:0;padding:0}
+.ulr-explorer .lx-cargo legend {padding:0}
+.ulr-explorer .lx-cargo div {display:flex;gap:3px}
+.ulr-explorer .lx-cargo label {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  flex:1;
+  cursor:pointer;
+  min-height:33px;
+  font-size:.875rem;
+  font-weight:600;
+  background:var(--lx-paper);
+  border-radius:6px;
+}
+.ulr-explorer .lx-cargo label:has(:checked) {background:#fce6ed;color:#812447}
+.ulr-explorer .lx-cargo input {margin:0;accent-color:#9d3359;cursor:pointer;width:16px;height:16px}
+.ulr-explorer .lx-cargo small {color:#39545e;font-size:.8rem}
 .ulr-explorer .lx-board {min-width:0;display:flex;flex-direction:column}
 .ulr-explorer .lx-tools {padding:15px 20px;justify-content:space-between;border-bottom:1px solid var(--lx-line)}
 .ulr-explorer .lx-tools button {padding:7px 15px}
@@ -141,6 +160,10 @@
 .ulr-explorer .lx-legend span:nth-child(2):before {background:#79e5c4;border:1px solid var(--lx-teal);border-radius:1px}
 .ulr-explorer .lx-legend span:nth-child(3):before {background:#99470c}
 .ulr-explorer .lx-legend span:nth-child(4):before {background:#f7d8a3;border-radius:1px}
+.ulr-explorer .lx-legend .lx-goods-key:before {background:#9d3359;border-radius:2px}
+@media print {
+  .ulr-explorer .lx-legend span:before {print-color-adjust:exact;border:1px solid currentColor}
+}
 .ulr-explorer .lx-stats {display:grid;grid-template-columns:1.5fr repeat(3,1fr);background:var(--lx-nav);padding:17px 5px}
 .ulr-explorer .lx-stats div {border-left:1px solid #ffffff30;color:#d9e7e8;padding-inline:clamp(10px,2vw,32px);font-size:.8rem}
 .ulr-explorer .lx-stats div:first-child {border-left:0}

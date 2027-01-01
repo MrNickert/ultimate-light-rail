@@ -1,10 +1,10 @@
 # Ultimate Light Rail Developer Kit
 
-This ULR 2.0 kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
+This kit contains station guides, example source files and reference declarations for Transport Fever 3. Install Ultimate Light Rail Core separately. Keep the kit outside the game's active mod folders.
 
-The kit and Layout Explorer cover passenger stations. The built-in Cargo and Combined stations introduced in Core revision 84 have no equivalent in either Station API.
+For a fixed freight or mixed station, select freight tracks in the v2 Layout Explorer and set `revisionMin=140` in your mod. For example, `cargoTracks={2}` on a two-track level assigns track 2 to freight and leaves track 1 for passengers. Number tracks from 1 on each level and connect every landing. See the [v2 freight guide](docs/station-api-v2.md#freight-tracks). API v1 remains passenger-only.
 
-**Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin=83` for v1 configurable layouts and v2 layers with `layout`. Existing two-track profiles keep their earlier requirements. Core release numbers and Station API versions are independent.
+**Compatibility** — The modular and fixed track examples require ULR Core 2.0 or later. Set `revisionMin=83` for v1 configurable layouts and v2 layers with `layout` unless you also use `cargoTracks`. Existing two-track profiles keep their earlier requirements. Core release numbers and Station API versions are independent.
 
 ## Pick a starting point
 
@@ -26,6 +26,6 @@ Use the 2–4–4 example as a starting point for shared access across three lev
 2. Follow the README for your example to copy its construction description and update script into your mod. Mixed tracks also requires `structure.mdl`. Keep Core resource references intact.
 3. Give each new layout its own construction ID. Keep existing construction IDs available to saved games. Read the [compatibility policy](docs/compatibility.md) before changing an existing add-on.
 4. For v1, check your modules against the dimensions in the asset kit. For v2, use `describeLayout(layers)` to position your models and routes, then pass the same layers to `buildFixedStation()`.
-5. Check the station in the Light Rail menu. Build a working line, test pedestrian access and boarding, inspect switches and overhead wires, then save and reload. For configurable stations, check edits after placement too.
+5. Check the station in the Light Rail menu. Build a working line, test pedestrian access, boarding and freight transfers as applicable, inspect switches and overhead wires, then save and reload. For configurable stations, check edits after placement too.
 
 The [reference folder](reference/) includes the platform and canopy declarations, standard station kit and shared menu helper for inspection. The game loads the runtime and its assets from Core.

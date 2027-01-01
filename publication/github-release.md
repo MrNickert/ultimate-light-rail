@@ -1,16 +1,16 @@
-# Ultimate Light Rail 2.4.0 · revision 138
+# Ultimate Light Rail 2.5.0 · revision 140
 
-From 1940, you can build a Light Rail Depot with a Tram hall, a Light Rail hall or both. Connect the Tram hall to a street with tram tracks and the Light Rail hall to Light Rail Track. Both halls dispatch trams. TF3 checks which trams can run on rail when you buy vehicles for the Light Rail hall.
+Station API v2 now supports passenger, freight and mixed stations. Creators can select freight tracks independently on each level. Every other track continues to serve passengers.
 
-Choose up to two decorative sidings per hall, select overhead wires or third rail for the Light Rail hall and add an optional rear access road. Change the layout only when the depot is empty and disconnected.
+Set `revisionMin=140` when using `layers[].cargoTracks`. Track numbers start at 1 on each level. Omit the field for existing passenger layouts. Station API v1 is unchanged.
 
-Station APIs v1 and v2 remain unchanged.
+The parallel track builder can identify double approaches on fixed v2 stations through a dedicated Core template. The approach keeps the native tram profile.
 
 ## Downloads
 
-- `ultimate-light-rail-2.4.0.zip` contains the complete main mod and its construction UI.
+- `ultimate-light-rail-2.5.0.zip` contains the complete main mod and its construction UI.
 - `SHA256SUMS.txt` provides the checksum for the core archive.
 
-The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Set `revisionMin=83` for v1 configurable stations and v2 layers using `layout`. The separate 2–4–4 SDK example provides a starting point for connecting platforms across three levels. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
+The [Creator Hub](https://mrnickert.github.io/ultimate-light-rail/landing/) provides both API guides, the developer kit and separate examples. Configurable v1 stations and v2 layers using `layout` without `cargoTracks` still require revision 83. The separate 2–4–4 SDK example provides a starting point for connecting platforms across three levels. Current in-game testing uses Windows/Steam. The core and third-party asset mods must remain installed while their objects are used in a save.
 
 [API compatibility policy](https://github.com/MrNickert/ultimate-light-rail/blob/main/docs/compatibility.md)

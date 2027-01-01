@@ -13,11 +13,12 @@ local function callback(ref)
  local run=assert(resource(file..".lua")[fn],ref.fileName)
  return function(p)return run(ref.params or {},p)end
 end
-local function same(a,b)
- assert(type(a)==type(b))
- if type(a)~="table" then assert(a==b);return end
- for k,v in pairs(a)do same(v,b[k])end
- for k in pairs(b)do assert(a[k]~=nil)end
+local function same(a,b,path)
+ path=path or "result"
+ assert(type(a)==type(b),path.." types "..type(a).." and "..type(b))
+ if type(a)~="table" then assert(a==b,path.." "..tostring(a).." vs "..tostring(b));return end
+ for k,v in pairs(a)do same(v,b[k],path.."."..tostring(k))end
+ for k in pairs(b)do assert(a[k]~=nil,path.." missing "..tostring(k))end
 end
 local function has(list,v)
  for _,x in ipairs(list)do if x==v then return true end end
@@ -202,11 +203,11 @@ local function check(mixed)
    -- P2 interpreted the selected total as a synthetic button index.
    -- Compare the same physical station with only that historical input changed.
    local prior={};for k,v in pairs(p)do prior[k]=v end
-   if mixed and p.ulrCombiTracks~=nil then prior.ulrCombiTracks=n-1 end
-   local previous=baseline({},prior,mixed)
+   if arg[3]~="same-selector" and mixed and p.ulrCombiTracks~=nil then prior.ulrCombiTracks=n-1 end
+   local previous=baseline(arg[3]=="same-selector" and desc.updateScript.params or {},prior,mixed)
    local sub=r.subconstructions[1]
    local models=sub.models
-   sub.models=previous.subconstructions[1].models
+   if arg[3]~="same-selector" then sub.models=previous.subconstructions[1].models end
    same(r,previous)
    sub.models=models
   end

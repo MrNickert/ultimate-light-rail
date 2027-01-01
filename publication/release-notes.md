@@ -1,3 +1,13 @@
+# Ultimate Light Rail 2.5.0
+
+## Revision 140
+
+Station API v2 now supports passenger, freight and mixed stations. Creators can select freight tracks independently on each level. Every other track continues to serve passengers.
+
+Set `revisionMin=140` when using `layers[].cargoTracks`. Track numbers start at 1 on each level. Omit the field for existing passenger layouts. Station API v1 is unchanged.
+
+The parallel track builder can identify double approaches on fixed v2 stations through a dedicated Core template. The approach keeps the native tram profile.
+
 # Ultimate Light Rail 2.4.0
 
 ## Revision 138

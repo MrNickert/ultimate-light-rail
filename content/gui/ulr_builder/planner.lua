@@ -1242,6 +1242,7 @@ end
 
 -- Only these two-lane station ports share the Tram Track geometry.
 local doublePorts = {
+	station_v2_double = true,
 	lightrail_double = true, lightrail_station_approach = true,
 	station_power_through = true, station_power_through_fenced = true,
 	station_power_terminus = true, station_power_terminus_fenced = true,
@@ -1311,6 +1312,26 @@ local function tramMate(d, entity, position, tangent, atStart, mate)
 		return nil
 	end
 	return { entity = entity, position = reflected }
+end
+
+-- Apply only, after the primary rail exists. Profile heights are nominal,
+-- not measurements of rendered surfaces. The mate is still a proposal here.
+local function logTramJoin(log, segments, d, entity, position, tangent, reused)
+	if overlay or not segments or #segments ~= 2 then return end
+	local other = segments[1] == d.entity and segments[2] or segments[1]
+	local port = getEdgeComp(other)
+	if not port or not isStreet(port.roadType) then return end
+	local centre = nodePosition(entity)
+	local start = port.node0 == entity
+	local endpoint = start and port.position0 or port.position1
+	local direction = start and port.tangent0 or port.tangent1
+	local rail = laneHeightsOf(templateOf(d))
+	local street = laneHeightsOf(port.roadTemplate)
+	log(string.format("  join node %d port %d %s primary %d mate=%s centreZ=%.3f portZ=%.3f railZ=%.3f lateral=%.3f portT=%s railT=%s profileZ=%s/%s",
+		entity, other, tostring(port.roadTemplate), d.entity, reused and "shared" or "fallback",
+		centre.z, endpoint.z, position.z, geometry.horizontalDistance(position, centre),
+		shared.vecToString(direction), shared.vecToString(tangent),
+		tostring(street and street.high), tostring(rail and rail.high)))
 end
 
 -- The loose end (a node with a single edge of the planned kind) nearest to the
@@ -2357,6 +2378,9 @@ local function makeProposalIn(drawn, offsets, log, planOnly, options)
 				-- dev aid: how each end of the run was placed
 				if logging and useCount[entity] == 1 then
 					local segments = getNode2Segments()[entity]
+					if not pcall(logTramJoin, log, segments, drawnEdge, entity, position, tangent, tramEnds[entity]) then
+						log("  join node " .. entity .. ": world details unavailable")
+					end
 					log(string.format("  run end: drawn node %d (%d world edges) at %s -> our node %d at %s%s%s", entity,
 						segments and #segments or 0, shared.vecToString(position), node.entity, shared.vecToString(node.position),
 						slidFrom and " (slid)" or "", corners[node.entity] and " (corner)" or ""))
